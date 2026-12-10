@@ -1,5 +1,7 @@
 use std::f32::consts::{PI, TAU};
 
+pub mod wasm;
+
 pub const W: usize = 256;
 pub const H: usize = 144;
 const NEST_RADIUS: i32 = 4;

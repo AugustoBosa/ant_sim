@@ -1,0 +1,56 @@
+const $ = (id) => document.getElementById(id);
+const params = [...document.querySelectorAll('[data-param]')];
+
+try {
+  const { default: init, App } = await import('./pkg/ant_sim.js');
+  await init();
+  start(App);
+} catch (e) {
+  $('info').textContent = '';
+  $('erro').textContent = `Não foi possível carregar a simulação: ${e.message}`;
+}
+
+function start(App) {
+  const canvas = $('tela');
+  const ctx = canvas.getContext('2d');
+  let app, paused = false, frames = 0, fps = 0, last = performance.now();
+
+  function reset() {
+    app?.free();
+    app = new App(Number($('seed').value) >>> 0, Number($('formigas').value));
+    for (const el of params) app.set_param(el.dataset.param, Number(el.value));
+  }
+
+  let lastX, lastY;
+  function paint(e, from) {
+    const box = canvas.getBoundingClientRect();
+    const x = Math.floor((e.clientX - box.left) * canvas.width / box.width);
+    const y = Math.floor((e.clientY - box.top) * canvas.height / box.height);
+    const [x0, y0] = from ? [lastX, lastY] : [x, y];
+    // Preenche a linha desde o último ponto, para um arraste rápido não deixar buracos.
+    const n = Math.max(Math.abs(x - x0), Math.abs(y - y0), 1);
+    for (let i = 1; i <= n; i++) {
+      app.paint(Math.round(x0 + (x - x0) * i / n), Math.round(y0 + (y - y0) * i / n), Number($('raio').value), Number($('pincel').value));
+    }
+    [lastX, lastY] = [x, y];
+  }
+
+  canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); paint(e, false); });
+  canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) paint(e, true); });
+  $('pausa').onclick = () => { paused = !paused; $('pausa').textContent = paused ? 'Continuar' : 'Pausar'; };
+  $('reiniciar').onclick = reset;
+  $('formigas').oninput = (e) => app.set_ants(Number(e.target.value));
+  for (const el of params) el.oninput = () => app.set_param(el.dataset.param, Number(el.value));
+
+  function frame(now) {
+    if (!paused) app.step(Number($('velocidade').value));
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
+    frames++;
+    if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
+    $('info').textContent = `tick ${app.tick()} · coletada ${app.collected()} · ${fps} FPS`;
+    requestAnimationFrame(frame);
+  }
+
+  reset();
+  requestAnimationFrame(frame);
+}

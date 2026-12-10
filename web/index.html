@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ant_sim</title>
+<style>
+  body { margin: 0; padding: 16px; background: #111; color: #ddd; font: 14px system-ui; display: flex; gap: 16px; flex-wrap: wrap; }
+  canvas { width: min(1024px, 100%); aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+  #painel { display: flex; flex-direction: column; gap: 8px; min-width: 220px; }
+  label { display: flex; flex-direction: column; gap: 2px; }
+  #erro { color: #f88; }
+</style>
+</head>
+<body>
+<canvas id="tela" width="256" height="144" aria-label="Simulação de formigas"></canvas>
+<div id="painel">
+  <div id="info" aria-live="off">carregando…</div>
+  <div id="erro" role="alert"></div>
+  <button id="pausa">Pausar</button>
+  <label>Seed <input id="seed" type="number" value="1" min="0"></label>
+  <button id="reiniciar">Reiniciar</button>
+  <label>Pincel
+    <select id="pincel">
+      <option value="2">Comida</option>
+      <option value="1">Parede</option>
+      <option value="0">Borracha</option>
+    </select>
+  </label>
+  <label>Tamanho do pincel <input id="raio" type="range" min="0" max="10" value="3"></label>
+  <label>Velocidade <input id="velocidade" type="range" min="1" max="10" value="1"></label>
+  <label>Formigas <input id="formigas" type="range" min="0" max="5000" step="100" value="1000"></label>
+  <label>Persistência do feromônio <input data-param="evaporation" type="range" min="0.97" max="1" step="0.001" value="0.995"></label>
+  <label>Ângulo dos sensores <input data-param="sensor_angle" type="range" min="0.1" max="1.5" step="0.05" value="0.6"></label>
+  <label>Distância dos sensores <input data-param="sensor_dist" type="range" min="2" max="15" step="1" value="5"></label>
+  <label>Força do giro <input data-param="turn" type="range" min="0.05" max="1" step="0.05" value="0.35"></label>
+  <label>Ruído <input data-param="noise" type="range" min="0" max="1" step="0.05" value="0.15"></label>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
