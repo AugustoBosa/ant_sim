@@ -1,4 +1,4 @@
-use std::f32::consts::TAU;
+use std::f32::consts::{PI, TAU};
 
 pub const W: usize = 256;
 pub const H: usize = 144;
@@ -48,7 +48,31 @@ impl Rng {
     }
 }
 
+#[derive(Clone, Copy)]
+struct Params {
+    /// Fração do feromônio que sobra a cada tick.
+    evaporation: f32,
+    sensor_angle: f32,
+    sensor_dist: f32,
+    turn: f32,
+    noise: f32,
+}
+
+const DEFAULT_PARAMS: Params = Params {
+    evaporation: 0.995,
+    sensor_angle: 0.6,
+    sensor_dist: 5.0,
+    turn: 0.35,
+    noise: 0.15,
+};
+
+fn index(x: f32, y: f32) -> Option<usize> {
+    (x >= 0.0 && y >= 0.0 && x < W as f32 && y < H as f32)
+        .then(|| y as usize * W + x as usize)
+}
+
 pub struct Sim {
+    params: Params,
     cells: Vec<Cell>,
     home: Vec<f32>,
     food: Vec<f32>,
@@ -71,6 +95,7 @@ impl Sim {
             }
         }
         let mut sim = Sim {
+            params: DEFAULT_PARAMS,
             cells,
             home: vec![0.0; W * H],
             food: vec![0.0; W * H],
@@ -136,6 +161,112 @@ impl Sim {
                 };
             }
         }
+    }
+
+    pub fn set_param(&mut self, name: &str, value: f32) {
+        if !value.is_finite() {
+            return;
+        }
+        let p = &mut self.params;
+        match name {
+            "evaporation" => p.evaporation = value.clamp(0.9, 1.0),
+            "sensor_angle" => p.sensor_angle = value.clamp(0.1, 1.5),
+            "sensor_dist" => p.sensor_dist = value.clamp(2.0, 15.0),
+            "turn" => p.turn = value.clamp(0.05, 1.0),
+            "noise" => p.noise = value.clamp(0.0, 1.0),
+            _ => {}
+        }
+    }
+
+    /// Força do que a formiga procura em volta de um ponto. Parede vale -1.
+    fn sense(&self, x: f32, y: f32, carrying: bool) -> f32 {
+        match index(x, y) {
+            Some(i) if self.cells[i] != Cell::Wall => {}
+            _ => return -1.0,
+        }
+        let field = if carrying { &self.home } else { &self.food };
+        let mut best = 0.0f32;
+        for dy in -1..=1 {
+            for dx in -1..=1 {
+                let Some(i) = index(x + dx as f32, y + dy as f32) else {
+                    continue;
+                };
+                let target = match self.cells[i] {
+                    Cell::Nest => carrying,
+                    Cell::Food(_) => !carrying,
+                    _ => false,
+                };
+                if target {
+                    return f32::INFINITY;
+                }
+                best = best.max(field[i]);
+            }
+        }
+        best
+    }
+
+    pub fn step(&mut self) {
+        let p = self.params;
+        for n in 0..self.ants.len() {
+            let mut a = self.ants[n];
+
+            let look = |offset: f32| {
+                let d = a.dir + offset;
+                self.sense(
+                    a.x + libm::cosf(d) * p.sensor_dist,
+                    a.y + libm::sinf(d) * p.sensor_dist,
+                    a.carrying,
+                )
+            };
+            let (left, front, right) = (look(-p.sensor_angle), look(0.0), look(p.sensor_angle));
+            if front < left || front < right {
+                a.dir += if left > right { -p.turn } else { p.turn };
+            }
+            a.dir += (self.rng.f32() * 2.0 - 1.0) * p.noise;
+
+            let (nx, ny) = (a.x + libm::cosf(a.dir), a.y + libm::sinf(a.dir));
+            match index(nx, ny) {
+                Some(i) if self.cells[i] != Cell::Wall => (a.x, a.y) = (nx, ny),
+                _ => a.dir = self.rng.f32() * TAU,
+            }
+
+            let i = a.y as usize * W + a.x as usize;
+            match self.cells[i] {
+                Cell::Food(left) if !a.carrying => {
+                    self.cells[i] = if left > 1 {
+                        Cell::Food(left - 1)
+                    } else {
+                        Cell::Empty
+                    };
+                    a.carrying = true;
+                    a.age = 0;
+                    a.dir += PI;
+                }
+                Cell::Nest => {
+                    if a.carrying {
+                        self.collected += 1;
+                        a.carrying = false;
+                        a.dir += PI;
+                    }
+                    a.age = 0;
+                }
+                _ => {}
+            }
+
+            let strength = libm::expf(-(a.age as f32) * 0.005);
+            let field = if a.carrying {
+                &mut self.food
+            } else {
+                &mut self.home
+            };
+            field[i] = field[i].max(strength);
+            a.age = a.age.saturating_add(1);
+            self.ants[n] = a;
+        }
+        for v in self.home.iter_mut().chain(self.food.iter_mut()) {
+            *v *= p.evaporation;
+        }
+        self.tick += 1;
     }
 
     pub fn cell(&self, x: usize, y: usize) -> Cell {
