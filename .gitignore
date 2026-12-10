@@ -1,0 +1,8 @@
+graphify-out/cache/
+.graphify_*
+node_modules/
+__pycache__/
+.venv/
+.claude/settings.local.json
+sim/target/
+web/pkg/
