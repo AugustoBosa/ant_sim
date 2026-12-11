@@ -1,0 +1,34 @@
+# Ant Sim: ant colony simulator online
+[![en](https://img.shields.io/badge/lang-en-red.svg)](README.md) [![pt-br](https://img.shields.io/badge/lang-pt--br-green.svg)](README.pt-br.md)
+
+Ant colony simulation in the browser. Ants forage with no map and no memory: they follow and lay pheromone trails, and routes to the food emerge. Two colonies can compete for the same food, grow with what they bring home, starve and fight. Interface in Brazilian Portuguese.
+
+**Open:** https://augustobosa.github.io/ant_sim/
+
+## What you can do
+
+- **Watch and paint:** draw food, walls or erase them with the brush; change speed, seed and number of ants per colony.
+- **Tune behavior:** pheromone persistence, sensor angle and distance, turn strength, noise and aggression, for both colonies or for blue and orange separately.
+- **Two colonies:** nests on the left and right, competing for the same food. The score shows what each one collected.
+- **Growth:** delivered food becomes new ants; with no food the colony's reserve runs out and ants die (a colony can go extinct).
+- **Combat:** enemy ants next to each other fight with each colony's aggression. The loser dies and drops its food, which is never lost.
+- **Experiment:** compare configuration A and B over many seeds, each alone on the map or both in a duel on the same map. Collection curves with mean and range, time to half the food, wins per seed and final ant counts. Runs in a Web Worker, on the map you painted but with the food intact.
+
+The simulation is deterministic: the same seed and settings give the same result.
+
+## Run locally
+
+Requires Rust (with the `wasm32-unknown-unknown` target), [wasm-pack](https://rustwasm.github.io/wasm-pack/), Node and Python.
+
+```bash
+wasm-pack build sim --target web --out-dir ../web/pkg
+python -m http.server 8000 -d web      # open http://localhost:8000
+cargo test --manifest-path sim/Cargo.toml
+node --test tests-web/*.test.mjs       # needs web/pkg
+```
+
+## Deploy
+
+Every push to `main` runs the Rust and JS tests, builds the WASM and publishes `web/` to GitHub Pages (`.github/workflows/pages.yml`).
+
+Stack: Rust compiled to WebAssembly (`wasm-bindgen`), plain JavaScript, canvas, no framework and no server.

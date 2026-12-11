@@ -1,0 +1,34 @@
+# Ant Sim: simulador de colônia de formigas online
+[![en](https://img.shields.io/badge/lang-en-red.svg)](README.md) [![pt-br](https://img.shields.io/badge/lang-pt--br-green.svg)](README.pt-br.md)
+
+Simulação de colônia de formigas no navegador. As formigas buscam comida sem mapa e sem memória: seguem e deixam trilhas de feromônio, e as rotas até a comida surgem disso. Duas colônias podem disputar a mesma comida, crescer com o que levam ao ninho, morrer de fome e lutar.
+
+**Abrir:** https://augustobosa.github.io/ant_sim/
+
+## O que dá para fazer
+
+- **Assistir e desenhar:** pinte comida e paredes ou apague com o pincel; mude velocidade, seed e formigas por colônia.
+- **Ajustar o comportamento:** persistência do feromônio, ângulo e distância dos sensores, força do giro, ruído e agressividade, para as duas colônias ou para a azul e a laranja em separado.
+- **Duas colônias:** ninhos à esquerda e à direita, disputando a mesma comida. O placar mostra o que cada uma coletou.
+- **Crescimento:** comida entregue vira formigas novas; sem comida, a reserva da colônia acaba e as formigas morrem (a colônia pode ser extinta).
+- **Combate:** formigas inimigas lado a lado lutam com a agressividade de cada colônia. A que perde morre e larga a comida, que nunca se perde.
+- **Experimento:** compare as configurações A e B em várias seeds, cada uma sozinha no mapa ou as duas em duelo no mesmo mapa. Curvas de coleta com média e faixa, tempo até metade da comida, vitórias por seed e formigas no fim. Roda num Web Worker, no mapa que você desenhou, mas com a comida inteira.
+
+A simulação é determinística: mesma seed e mesmos ajustes dão o mesmo resultado.
+
+## Rodar localmente
+
+Precisa de Rust (com o target `wasm32-unknown-unknown`), [wasm-pack](https://rustwasm.github.io/wasm-pack/), Node e Python.
+
+```bash
+wasm-pack build sim --target web --out-dir ../web/pkg
+python -m http.server 8000 -d web      # abra http://localhost:8000
+cargo test --manifest-path sim/Cargo.toml
+node --test tests-web/*.test.mjs       # precisa de web/pkg
+```
+
+## Deploy
+
+Cada push na `main` roda os testes Rust e JS, compila o WASM e publica `web/` no GitHub Pages (`.github/workflows/pages.yml`).
+
+Stack: Rust compilado para WebAssembly (`wasm-bindgen`), JavaScript puro, canvas, sem framework e sem servidor.
