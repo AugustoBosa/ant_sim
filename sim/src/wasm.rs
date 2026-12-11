@@ -50,6 +50,14 @@ impl App {
         self.sim.set_colony_param(colony as usize, name, value);
     }
 
+    pub fn set_growth(&mut self, on: bool) {
+        self.sim.set_growth(on);
+    }
+
+    pub fn ants_of(&self, colony: u32) -> u32 {
+        self.sim.ants_of(colony as usize) as u32
+    }
+
     pub fn collected_by(&self, colony: u32) -> u32 {
         self.sim.collected_by(colony as usize)
     }

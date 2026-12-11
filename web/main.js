@@ -22,6 +22,7 @@ function start(App) {
     const k = Number($('colonias').value);
     app = App.with_colonies(Number($('seed').value) >>> 0, Number($('formigas').value), k);
     for (const el of params) app.set_param(el.dataset.param, Number(el.value));
+    app.set_growth($('crescimento').checked);
     // Comida no meio, à mesma distância dos dois ninhos.
     if (k > 1) app.paint(canvas.width / 2, canvas.height / 2, 8, 2);
     $('ajustar-label').hidden = k < 2;
@@ -52,6 +53,7 @@ function start(App) {
   $('pausa').onclick = () => { paused = !paused; $('pausa').textContent = paused ? 'Continuar' : 'Pausar'; };
   $('reiniciar').onclick = reset;
   $('colonias').onchange = reset;
+  $('crescimento').onchange = (e) => app.set_growth(e.target.checked);
   $('formigas').oninput = (e) => app.set_ants(Number(e.target.value));
   for (const el of params) el.oninput = () => setParam(el);
 
@@ -60,9 +62,15 @@ function start(App) {
     ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
+    // Com crescimento, mostra também quantas formigas cada colônia tem agora.
+    const growth = $('crescimento').checked;
+    const team = (name, c) => {
+      const n = app.ants_of(c);
+      return `${name}${app.collected_by(c)}${growth ? ` (${n ? `${n} formigas` : 'extinta'})` : ''}`;
+    };
     const placar = $('colonias').value === '2'
-      ? `azul ${app.collected_by(0)} · laranja ${app.collected_by(1)}`
-      : `coletada ${app.collected()}`;
+      ? `${team('azul ', 0)} · ${team('laranja ', 1)}`
+      : team('coletada ', 0);
     $('info').textContent = `tick ${app.tick()} · ${placar} · ${fps} FPS`;
     requestAnimationFrame(frame);
   }

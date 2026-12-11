@@ -8,6 +8,7 @@
   canvas { width: min(1024px, 100%); aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
   #painel { display: flex; flex-direction: column; gap: 8px; min-width: 220px; }
   label { display: flex; flex-direction: column; gap: 2px; }
+  label.caixa { flex-direction: row; align-items: center; gap: 6px; }
   #erro, #exp-erro { color: #f88; }
   #experimento { flex-basis: 100%; display: flex; flex-direction: column; gap: 12px; max-width: 1024px; }
   #experimento h2 { margin: 0; font-size: 18px; }
@@ -33,6 +34,9 @@
   <label>Seed <input id="seed" type="number" value="1" min="0"></label>
   <label>Colônias
     <select id="colonias"><option value="1">1</option><option value="2">2 (competindo)</option></select>
+  </label>
+  <label class="caixa" title="Comida entregue vira formigas novas; sem comida, a reserva acaba e as formigas morrem">
+    <input id="crescimento" type="checkbox"> Crescimento
   </label>
   <button id="reiniciar">Reiniciar</button>
   <label>Pincel

@@ -7,6 +7,8 @@ pub const H: usize = 144;
 const NEST_RADIUS: i32 = 4;
 const FOOD_PER_CELL: u16 = 20;
 const MAX_ANTS: usize = 5000;
+/// Com crescimento, a colônia só se reproduz com reserva para este número de ticks de custo.
+const RESERVE_TICKS: f32 = 3000.0;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Cell {
@@ -60,6 +62,8 @@ struct Params {
     sensor_dist: f32,
     turn: f32,
     noise: f32,
+    /// Comida que cada formiga gasta da reserva por tick (só com crescimento ligado).
+    upkeep: f32,
 }
 
 const DEFAULT_PARAMS: Params = Params {
@@ -68,6 +72,7 @@ const DEFAULT_PARAMS: Params = Params {
     sensor_dist: 5.0,
     turn: 0.35,
     noise: 0.15,
+    upkeep: 0.0005,
 };
 
 fn index(x: f32, y: f32) -> Option<usize> {
@@ -82,6 +87,8 @@ struct Colony {
     home: Vec<f32>,
     food: Vec<f32>,
     collected: u32,
+    /// Comida entregue e ainda não gasta. Só é usada com crescimento ligado.
+    store: f32,
 }
 
 pub struct Sim {
@@ -90,6 +97,7 @@ pub struct Sim {
     ants: Vec<Ant>,
     rng: Rng,
     tick: u64,
+    growth: bool,
 }
 
 impl Sim {
@@ -124,40 +132,90 @@ impl Sim {
                     home: vec![0.0; W * H],
                     food: vec![0.0; W * H],
                     collected: 0,
+                    // Começa com a reserva-alvo: folga contra a fome, sem nascimentos de saída.
+                    store: ants.min(MAX_ANTS) as f32 * DEFAULT_PARAMS.upkeep * RESERVE_TICKS,
                 })
                 .collect(),
             cells,
             ants: Vec::new(),
             rng: Rng(seed),
             tick: 0,
+            growth: false,
         };
         sim.set_ants(ants);
         sim
     }
 
-    /// `n` formigas por colônia. A lista fica intercalada: o índice i é da colônia i % k,
+    /// `n` formigas por colônia. As novas entram alternando as colônias,
     /// para nenhuma colônia agir sempre primeiro.
     pub fn set_ants(&mut self, n: usize) {
-        let k = self.colonies.len();
-        let total = n.min(MAX_ANTS) * k;
-        while self.ants.len() > total {
-            // A comida de uma formiga removida conta como entregue.
-            if let Some(a) = self.ants.pop().filter(|a| a.carrying) {
-                self.colonies[a.colony as usize].collected += 1;
+        let n = n.min(MAX_ANTS);
+        for c in 0..self.colonies.len() {
+            while self.ants_of(c) > n {
+                // A comida de uma formiga removida conta como entregue.
+                if self.remove_ant(c) {
+                    self.colonies[c].collected += 1;
+                }
             }
         }
-        while self.ants.len() < total {
-            let colony = self.ants.len() % k;
-            let (x, y) = self.colonies[colony].nest;
-            let dir = self.rng.f32() * TAU;
-            self.ants.push(Ant {
-                x,
-                y,
-                dir,
-                carrying: false,
-                age: 0,
-                colony: colony as u8,
-            });
+        while (0..self.colonies.len()).any(|c| self.ants_of(c) < n) {
+            for c in 0..self.colonies.len() {
+                if self.ants_of(c) < n {
+                    self.spawn(c);
+                }
+            }
+        }
+        // Uma reserva feita para mais formigas não pode virar nascimentos de graça.
+        for c in &mut self.colonies {
+            c.store = c.store.min(n as f32 * c.params.upkeep * RESERVE_TICKS);
+        }
+    }
+
+    /// Liga ou desliga o crescimento: comida entregue vira formigas, e a fome mata.
+    pub fn set_growth(&mut self, on: bool) {
+        self.growth = on;
+    }
+
+    pub fn ants_of(&self, colony: usize) -> usize {
+        self.ants.iter().filter(|a| a.colony as usize == colony).count()
+    }
+
+    fn spawn(&mut self, colony: usize) {
+        let (x, y) = self.colonies[colony].nest;
+        let dir = self.rng.f32() * TAU;
+        self.ants.push(Ant {
+            x,
+            y,
+            dir,
+            carrying: false,
+            age: 0,
+            colony: colony as u8,
+        });
+    }
+
+    /// Remove a última formiga da colônia. Devolve se ela carregava comida.
+    fn remove_ant(&mut self, colony: usize) -> bool {
+        match self.ants.iter().rposition(|a| a.colony as usize == colony) {
+            Some(i) => self.ants.remove(i).carrying,
+            None => false,
+        }
+    }
+
+    /// Paga o custo das formigas. Com reserva acima do alvo nasce uma; com dívida morre uma.
+    /// No máximo um nascimento ou uma morte por colônia a cada tick.
+    fn grow(&mut self) {
+        for c in 0..self.colonies.len() {
+            let n = self.ants_of(c);
+            let col = &mut self.colonies[c];
+            let cost = n as f32 * col.params.upkeep;
+            col.store -= cost;
+            if col.store >= cost * RESERVE_TICKS + 1.0 && n < MAX_ANTS {
+                col.store -= 1.0;
+                self.spawn(c);
+            } else if col.store < 0.0 && n > 0 {
+                col.store += 1.0;
+                self.remove_ant(c); // a comida que ela carregava se perde
+            }
         }
     }
 
@@ -217,6 +275,7 @@ impl Sim {
             "sensor_dist" => p.sensor_dist = value.clamp(2.0, 15.0),
             "turn" => p.turn = value.clamp(0.05, 1.0),
             "noise" => p.noise = value.clamp(0.0, 1.0),
+            "upkeep" => p.upkeep = value.clamp(0.0, 0.05),
             _ => {}
         }
     }
@@ -290,6 +349,7 @@ impl Sim {
                 Cell::Nest(c) if c == a.colony => {
                     if a.carrying {
                         self.colonies[c as usize].collected += 1;
+                        self.colonies[c as usize].store += 1.0;
                         a.carrying = false;
                         a.dir += PI;
                     }
@@ -304,6 +364,9 @@ impl Sim {
             field[i] = field[i].max(strength);
             a.age = a.age.saturating_add(1);
             self.ants[n] = a;
+        }
+        if self.growth {
+            self.grow();
         }
         for c in &mut self.colonies {
             let e = c.params.evaporation;
@@ -403,6 +466,7 @@ impl Sim {
         mix(self.tick);
         for c in &self.colonies {
             mix(c.collected as u64);
+            mix(c.store.to_bits() as u64);
         }
         for a in &self.ants {
             mix(a.x.to_bits() as u64);
