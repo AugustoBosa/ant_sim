@@ -41,6 +41,12 @@ export function setup(sim) {
     return inputs;
   });
   forms[1].noise.value = '0.6'; // B começa diferente de A, para o primeiro clique já comparar algo
+  // No duelo, as duas colônias têm o mesmo número de formigas: vale o de A.
+  $('modo').onchange = () => {
+    const duel = $('modo').value === 'duelo';
+    forms[1].ants.disabled = duel;
+    forms[1].ants.title = duel ? 'No duelo, as duas colônias usam as formigas de A' : '';
+  };
 
   const clamp = (input) => {
     const v = Math.min(Math.max(Number(input.value) || 0, Number(input.min)), Number(input.max));
@@ -55,6 +61,7 @@ export function setup(sim) {
       for (const f of list) if (f.key !== 'ants') params[f.key] = clamp(inputs[f.key]);
       return { ants: clamp(inputs.ants), params };
     });
+    const duel = $('modo').value === 'duelo';
     const seeds = clamp($('seeds'));
     const ticks = clamp($('ticks'));
     $('rodar').disabled = true;
@@ -75,15 +82,26 @@ export function setup(sim) {
       if (data.type === 'progress') $('progresso').textContent = `run ${data.done} de ${data.total}`;
       if (data.type === 'error') fail(data.message);
       if (data.type === 'done') {
-        $('progresso').textContent = `${seeds} seeds × 2 configurações em ${fmt((performance.now() - t0) / 1000, 1)} s`;
+        const what = duel ? `${seeds} duelos` : `${seeds} seeds × 2 configurações`;
+        $('progresso').textContent = `${what} em ${fmt((performance.now() - t0) / 1000, 1)} s`;
         $('rodar').disabled = false;
-        show(data.curves.map((runs) => stats(runs, food)), ticks, food);
+        show(data.curves.map((runs) => stats(runs, food)), ticks, food, duel && wins(data.curves));
       }
     };
     const map = sim.map();
     const food = map.reduce((sum, v) => sum + (v >= 3 ? v - 3 : 0), 0);
-    worker.postMessage({ map, configs, seeds, ticks, every: EVERY });
+    worker.postMessage({ map, configs, seeds, ticks, every: EVERY, duel });
   };
+}
+
+// Vitórias por seed no duelo, pela coleta final de cada colônia.
+function wins([a, b]) {
+  const w = { a: 0, b: 0, tie: 0, n: a.length };
+  a.forEach((run, s) => {
+    const d = run.at(-1) - b[s].at(-1);
+    if (d > 0) w.a++; else if (d < 0) w.b++; else w.tie++;
+  });
+  return w;
 }
 
 // Média, mínimo e máximo por amostra, entre as seeds; desvio padrão do valor final.
@@ -105,7 +123,7 @@ function stats(runs, food) {
   };
 }
 
-function show(series, ticks, food) {
+function show(series, ticks, food, duel) {
   $('resultado').hidden = false;
   const rows = series.map((s, i) =>
     `<tr><th scope="row"><span class="amostra" style="background:${COLORS[i]}"></span> ${NAMES[i]}</th>` +
@@ -117,6 +135,12 @@ function show(series, ticks, food) {
   const speed = ha && hb ? ` A metade da comida foi coletada no tick ${fmt(ha)} por A e ${fmt(hb)} por B.` : '';
   const out = series.reduce((sum, s) => sum + s.exhausted, 0);
   const warn = out ? ` Atenção: a comida do mapa (${fmt(food)}) acabou em ${out} dos ${series.length * series[0].half.runs} runs, então o total final pouco distingue A de B; compare a velocidade.` : '';
+  if (duel && food) {
+    const tie = duel.tie ? `, empate em ${duel.tie}` : '';
+    $('resumo').textContent = `Duelo no mesmo mapa (A no ninho da esquerda, B no da direita): A venceu ${duel.a} e B venceu ${duel.b} de ${duel.n} seeds${tie}. ` +
+      `Coleta média ao fim de ${fmt(ticks)} ticks: A ${fmt(a, 1)}, B ${fmt(b, 1)}.`;
+    return draw(series);
+  }
   $('resumo').textContent = (food === 0
     ? 'O mapa não tem comida: pinte comida na tela antes de rodar.'
     : a === 0

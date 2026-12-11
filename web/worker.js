@@ -6,7 +6,8 @@ const ready = init();
 onmessage = async ({ data }) => {
   try {
     await ready;
-    const { map, configs, seeds, ticks, every } = data;
+    const { map, configs, seeds, ticks, every, duel } = data;
+    if (duel) return postMessage({ type: 'done', curves: duelCurves(map, configs, seeds, ticks, every) });
     const total = configs.length * seeds;
     let done = 0;
     const curves = configs.map((c) => {
@@ -26,3 +27,23 @@ onmessage = async ({ data }) => {
     postMessage({ type: 'error', message: e.message });
   }
 };
+
+// A e B no mesmo mapa, como colônias 0 e 1. Formigas por colônia: o valor de A.
+// Devolve o mesmo formato do modo separado: curves[config][seed][amostra].
+function duelCurves(map, configs, seeds, ticks, every) {
+  const curves = configs.map(() => []);
+  for (let seed = 1; seed <= seeds; seed++) {
+    const app = App.with_colonies(seed, configs[0].ants, 2);
+    app.set_map(map);
+    configs.forEach((c, i) => { for (const [name, value] of Object.entries(c.params)) app.set_colony_param(i, name, value); });
+    const runs = configs.map(() => []);
+    for (let t = every; t <= ticks; t += every) {
+      app.step(every);
+      runs.forEach((r, i) => r.push(app.collected_by(i)));
+    }
+    runs.forEach((r, i) => curves[i].push(r));
+    app.free();
+    postMessage({ type: 'progress', done: seed, total: seeds });
+  }
+  return curves;
+}

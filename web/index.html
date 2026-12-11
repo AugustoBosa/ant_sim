@@ -59,6 +59,9 @@
   <p>Roda A e B no mapa atual da tela, com as seeds de 1 a N, e compara a comida coletada.</p>
   <div id="configs"></div>
   <div class="linha">
+    <label>Modo
+      <select id="modo"><option value="separado">Separadas: cada uma sozinha no mapa</option><option value="duelo">Duelo: as duas no mesmo mapa</option></select>
+    </label>
     <label>Seeds <input id="seeds" type="number" min="1" max="30" value="10"></label>
     <label>Ticks <input id="ticks" type="number" min="100" max="20000" step="100" value="3000"></label>
     <button id="rodar">Rodar experimento</button>
