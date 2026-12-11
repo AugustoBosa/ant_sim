@@ -13,7 +13,8 @@ pub enum Cell {
     Empty,
     Wall,
     Food(u16),
-    Nest,
+    /// Ninho da colônia indicada.
+    Nest(u8),
 }
 
 #[derive(Clone, Copy)]
@@ -30,6 +31,7 @@ pub struct Ant {
     pub dir: f32,
     pub carrying: bool,
     pub age: u32,
+    pub colony: u8,
 }
 
 /// SplitMix64: pequeno, determinístico e igual em nativo e WASM.
@@ -73,59 +75,88 @@ fn index(x: f32, y: f32) -> Option<usize> {
         .then(|| y as usize * W + x as usize)
 }
 
-pub struct Sim {
+/// Uma colônia: ninho, parâmetros, feromônios próprios e placar.
+struct Colony {
+    nest: (f32, f32),
     params: Params,
-    cells: Vec<Cell>,
     home: Vec<f32>,
     food: Vec<f32>,
+    collected: u32,
+}
+
+pub struct Sim {
+    colonies: Vec<Colony>,
+    cells: Vec<Cell>,
     ants: Vec<Ant>,
     rng: Rng,
     tick: u64,
-    collected: u32,
 }
 
 impl Sim {
     pub fn new(seed: u64, ants: usize) -> Self {
+        Self::with_colonies(seed, ants, 1)
+    }
+
+    /// `colonies` entre 1 e 2; `ants` é o número por colônia.
+    pub fn with_colonies(seed: u64, ants: usize, colonies: usize) -> Self {
+        let nests: &[i32] = if colonies >= 2 {
+            &[W as i32 / 4, 3 * W as i32 / 4]
+        } else {
+            &[W as i32 / 2]
+        };
+        let cy = H as i32 / 2;
         let mut cells = vec![Cell::Empty; W * H];
-        for dy in -NEST_RADIUS..=NEST_RADIUS {
-            for dx in -NEST_RADIUS..=NEST_RADIUS {
-                if dx * dx + dy * dy <= NEST_RADIUS * NEST_RADIUS {
-                    let x = (W as i32 / 2 + dx) as usize;
-                    let y = (H as i32 / 2 + dy) as usize;
-                    cells[y * W + x] = Cell::Nest;
+        for (c, &cx) in nests.iter().enumerate() {
+            for dy in -NEST_RADIUS..=NEST_RADIUS {
+                for dx in -NEST_RADIUS..=NEST_RADIUS {
+                    if dx * dx + dy * dy <= NEST_RADIUS * NEST_RADIUS {
+                        cells[(cy + dy) as usize * W + (cx + dx) as usize] = Cell::Nest(c as u8);
+                    }
                 }
             }
         }
         let mut sim = Sim {
-            params: DEFAULT_PARAMS,
+            colonies: nests
+                .iter()
+                .map(|&cx| Colony {
+                    nest: (cx as f32, cy as f32),
+                    params: DEFAULT_PARAMS,
+                    home: vec![0.0; W * H],
+                    food: vec![0.0; W * H],
+                    collected: 0,
+                })
+                .collect(),
             cells,
-            home: vec![0.0; W * H],
-            food: vec![0.0; W * H],
             ants: Vec::new(),
             rng: Rng(seed),
             tick: 0,
-            collected: 0,
         };
         sim.set_ants(ants);
         sim
     }
 
+    /// `n` formigas por colônia. A lista fica intercalada: o índice i é da colônia i % k,
+    /// para nenhuma colônia agir sempre primeiro.
     pub fn set_ants(&mut self, n: usize) {
-        let n = n.min(MAX_ANTS);
-        while self.ants.len() > n {
+        let k = self.colonies.len();
+        let total = n.min(MAX_ANTS) * k;
+        while self.ants.len() > total {
             // A comida de uma formiga removida conta como entregue.
-            if self.ants.pop().is_some_and(|a| a.carrying) {
-                self.collected += 1;
+            if let Some(a) = self.ants.pop().filter(|a| a.carrying) {
+                self.colonies[a.colony as usize].collected += 1;
             }
         }
-        while self.ants.len() < n {
+        while self.ants.len() < total {
+            let colony = self.ants.len() % k;
+            let (x, y) = self.colonies[colony].nest;
             let dir = self.rng.f32() * TAU;
             self.ants.push(Ant {
-                x: W as f32 / 2.0,
-                y: H as f32 / 2.0,
+                x,
+                y,
                 dir,
                 carrying: false,
                 age: 0,
+                colony: colony as u8,
             });
         }
     }
@@ -142,7 +173,7 @@ impl Sim {
                     continue;
                 }
                 let i = py as usize * W + px as usize;
-                if self.cells[i] == Cell::Nest {
+                if matches!(self.cells[i], Cell::Nest(_)) {
                     continue;
                 }
                 self.cells[i] = match brush {
@@ -156,8 +187,10 @@ impl Sim {
                         if occupied {
                             continue;
                         }
-                        self.home[i] = 0.0;
-                        self.food[i] = 0.0;
+                        for c in &mut self.colonies {
+                            c.home[i] = 0.0;
+                            c.food[i] = 0.0;
+                        }
                         Cell::Wall
                     }
                 };
@@ -165,11 +198,19 @@ impl Sim {
         }
     }
 
+    /// Muda o parâmetro de todas as colônias.
     pub fn set_param(&mut self, name: &str, value: f32) {
-        if !value.is_finite() {
+        for c in 0..self.colonies.len() {
+            self.set_colony_param(c, name, value);
+        }
+    }
+
+    /// Muda o parâmetro de uma colônia. Colônia inexistente é ignorada.
+    pub fn set_colony_param(&mut self, colony: usize, name: &str, value: f32) {
+        if !value.is_finite() || colony >= self.colonies.len() {
             return;
         }
-        let p = &mut self.params;
+        let p = &mut self.colonies[colony].params;
         match name {
             "evaporation" => p.evaporation = value.clamp(0.9, 1.0),
             "sensor_angle" => p.sensor_angle = value.clamp(0.1, 1.5),
@@ -181,12 +222,13 @@ impl Sim {
     }
 
     /// Força do que a formiga procura em volta de um ponto. Parede vale -1.
-    fn sense(&self, x: f32, y: f32, carrying: bool) -> f32 {
+    fn sense(&self, x: f32, y: f32, carrying: bool, colony: u8) -> f32 {
         match index(x, y) {
             Some(i) if self.cells[i] != Cell::Wall => {}
             _ => return -1.0,
         }
-        let field = if carrying { &self.home } else { &self.food };
+        let c = &self.colonies[colony as usize];
+        let field = if carrying { &c.home } else { &c.food };
         let mut best = 0.0f32;
         for dy in -1..=1 {
             for dx in -1..=1 {
@@ -194,7 +236,7 @@ impl Sim {
                     continue;
                 };
                 let target = match self.cells[i] {
-                    Cell::Nest => carrying,
+                    Cell::Nest(n) => carrying && n == colony,
                     Cell::Food(_) => !carrying,
                     _ => false,
                 };
@@ -208,9 +250,9 @@ impl Sim {
     }
 
     pub fn step(&mut self) {
-        let p = self.params;
         for n in 0..self.ants.len() {
             let mut a = self.ants[n];
+            let p = self.colonies[a.colony as usize].params;
 
             let look = |offset: f32| {
                 let d = a.dir + offset;
@@ -218,6 +260,7 @@ impl Sim {
                     a.x + libm::cosf(d) * p.sensor_dist,
                     a.y + libm::sinf(d) * p.sensor_dist,
                     a.carrying,
+                    a.colony,
                 )
             };
             let (left, front, right) = (look(-p.sensor_angle), look(0.0), look(p.sensor_angle));
@@ -244,9 +287,9 @@ impl Sim {
                     a.age = 0;
                     a.dir += PI;
                 }
-                Cell::Nest => {
+                Cell::Nest(c) if c == a.colony => {
                     if a.carrying {
-                        self.collected += 1;
+                        self.colonies[c as usize].collected += 1;
                         a.carrying = false;
                         a.dir += PI;
                     }
@@ -256,17 +299,17 @@ impl Sim {
             }
 
             let strength = libm::expf(-(a.age as f32) * 0.005);
-            let field = if a.carrying {
-                &mut self.food
-            } else {
-                &mut self.home
-            };
+            let c = &mut self.colonies[a.colony as usize];
+            let field = if a.carrying { &mut c.food } else { &mut c.home };
             field[i] = field[i].max(strength);
             a.age = a.age.saturating_add(1);
             self.ants[n] = a;
         }
-        for v in self.home.iter_mut().chain(self.food.iter_mut()) {
-            *v *= p.evaporation;
+        for c in &mut self.colonies {
+            let e = c.params.evaporation;
+            for v in c.home.iter_mut().chain(c.food.iter_mut()) {
+                *v *= e;
+            }
         }
         self.tick += 1;
     }
@@ -278,7 +321,7 @@ impl Sim {
             .map(|c| match c {
                 Cell::Empty => 0,
                 Cell::Wall => 1,
-                Cell::Nest => 2,
+                Cell::Nest(_) => 2,
                 Cell::Food(n) => 3 + *n as u8,
             })
             .collect()
@@ -290,7 +333,7 @@ impl Sim {
             return;
         }
         for (i, &v) in map.iter().enumerate() {
-            if self.cells[i] == Cell::Nest {
+            if matches!(self.cells[i], Cell::Nest(_)) {
                 continue;
             }
             self.cells[i] = match v {
@@ -311,7 +354,7 @@ impl Sim {
         for t in 1..=ticks {
             self.step();
             if t % every == 0 {
-                out.push(self.collected);
+                out.push(self.collected());
             }
         }
         out
@@ -335,8 +378,18 @@ impl Sim {
             .sum()
     }
 
+    /// Total coletado por todas as colônias.
     pub fn collected(&self) -> u32 {
-        self.collected
+        self.colonies.iter().map(|c| c.collected).sum()
+    }
+
+    /// Coletado pela colônia indicada (0 se não existir).
+    pub fn collected_by(&self, colony: usize) -> u32 {
+        self.colonies.get(colony).map_or(0, |c| c.collected)
+    }
+
+    pub fn colonies(&self) -> usize {
+        self.colonies.len()
     }
 
     pub fn tick(&self) -> u64 {
@@ -348,21 +401,26 @@ impl Sim {
         let mut h = 0xcbf2_9ce4_8422_2325u64;
         let mut mix = |v: u64| h = (h ^ v).wrapping_mul(0x0100_0000_01b3);
         mix(self.tick);
-        mix(self.collected as u64);
+        for c in &self.colonies {
+            mix(c.collected as u64);
+        }
         for a in &self.ants {
             mix(a.x.to_bits() as u64);
             mix(a.y.to_bits() as u64);
             mix(a.dir.to_bits() as u64);
             mix(a.carrying as u64);
             mix(a.age as u64);
+            mix(a.colony as u64);
         }
         for i in 0..W * H {
-            mix(self.home[i].to_bits() as u64);
-            mix(self.food[i].to_bits() as u64);
+            for c in &self.colonies {
+                mix(c.home[i].to_bits() as u64);
+                mix(c.food[i].to_bits() as u64);
+            }
             mix(match self.cells[i] {
                 Cell::Empty => 0,
                 Cell::Wall => 1,
-                Cell::Nest => 2,
+                Cell::Nest(c) => 1000 + c as u64,
                 Cell::Food(n) => 3 + n as u64,
             });
         }

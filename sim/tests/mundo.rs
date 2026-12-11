@@ -16,7 +16,7 @@ fn ignora_fora_da_grade_e_protege_o_ninho() {
     let mut s = Sim::new(1, 0);
     s.paint(-50, 9999, 3, Brush::Wall);
     s.paint(W as i32 / 2, H as i32 / 2, 0, Brush::Wall);
-    assert_eq!(s.cell(W / 2, H / 2), Cell::Nest);
+    assert_eq!(s.cell(W / 2, H / 2), Cell::Nest(0));
 }
 
 #[test]

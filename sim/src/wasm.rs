@@ -1,6 +1,11 @@
 use crate::{Brush, Cell, Sim, H, W};
 use wasm_bindgen::prelude::*;
 
+/// Azul #338ced e laranja #e76624, as cores de A e B no experimento.
+const TINT: [[u8; 3]; 2] = [[51, 140, 237], [231, 102, 36]];
+/// Versões claras para as formigas se destacarem do rastro.
+const ANT_TINT: [[u8; 3]; 2] = [[170, 210, 255], [255, 200, 160]];
+
 #[wasm_bindgen]
 pub struct App {
     sim: Sim,
@@ -12,6 +17,13 @@ impl App {
     pub fn new(seed: u32, ants: u32) -> App {
         App {
             sim: Sim::new(seed as u64, ants as usize),
+        }
+    }
+
+    /// Sim com `colonies` colônias (1 ou 2) e `ants` formigas por colônia.
+    pub fn with_colonies(seed: u32, ants: u32, colonies: u32) -> App {
+        App {
+            sim: Sim::with_colonies(seed as u64, ants as usize, colonies as usize),
         }
     }
 
@@ -32,6 +44,14 @@ impl App {
 
     pub fn set_param(&mut self, name: &str, value: f32) {
         self.sim.set_param(name, value);
+    }
+
+    pub fn set_colony_param(&mut self, colony: u32, name: &str, value: f32) {
+        self.sim.set_colony_param(colony as usize, name, value);
+    }
+
+    pub fn collected_by(&self, colony: u32) -> u32 {
+        self.sim.collected_by(colony as usize)
     }
 
     pub fn set_ants(&mut self, n: u32) {
@@ -60,15 +80,29 @@ impl App {
 
     /// Imagem RGBA de W x H.
     pub fn render(&self) -> Vec<u8> {
+        let cols = &self.sim.colonies;
+        let duel = cols.len() > 1;
         let mut px = Vec::with_capacity(W * H * 4);
         for i in 0..W * H {
             let rgb = match self.sim.cells[i] {
                 Cell::Wall => [120, 120, 130],
                 Cell::Food(_) => [80, 220, 90],
-                Cell::Nest => [200, 140, 60],
+                Cell::Nest(c) if duel => TINT[c as usize],
+                Cell::Nest(_) => [200, 140, 60],
+                Cell::Empty if duel => {
+                    // Rastro de cada colônia na sua cor; o de comida pesa mais que o de casa.
+                    let mut rgb = [15.0f32, 15.0, 20.0];
+                    for (c, t) in cols.iter().zip(TINT) {
+                        let v = (c.food[i] * 0.8).max(c.home[i] * 0.3);
+                        for k in 0..3 {
+                            rgb[k] += t[k] as f32 * v;
+                        }
+                    }
+                    rgb.map(|v| v.min(255.0) as u8)
+                }
                 Cell::Empty => {
-                    let food = (self.sim.food[i] * 200.0) as u8;
-                    let home = (self.sim.home[i] * 160.0) as u8;
+                    let food = (cols[0].food[i] * 200.0) as u8;
+                    let home = (cols[0].home[i] * 160.0) as u8;
                     [15 + food / 4, 15 + food, 20 + home]
                 }
             };
@@ -78,6 +112,8 @@ impl App {
             let i = (a.y as usize * W + a.x as usize) * 4;
             let rgb = if a.carrying {
                 [160, 255, 160]
+            } else if duel {
+                ANT_TINT[a.colony as usize]
             } else {
                 [255, 255, 255]
             };

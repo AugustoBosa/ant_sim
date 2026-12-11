@@ -19,8 +19,18 @@ function start(App) {
 
   function reset() {
     app?.free();
-    app = new App(Number($('seed').value) >>> 0, Number($('formigas').value));
+    const k = Number($('colonias').value);
+    app = App.with_colonies(Number($('seed').value) >>> 0, Number($('formigas').value), k);
     for (const el of params) app.set_param(el.dataset.param, Number(el.value));
+    // Comida no meio, à mesma distância dos dois ninhos.
+    if (k > 1) app.paint(canvas.width / 2, canvas.height / 2, 8, 2);
+    $('ajustar-label').hidden = k < 2;
+  }
+
+  function setParam(el) {
+    const c = Number($('ajustar').value);
+    if (c < 0) app.set_param(el.dataset.param, Number(el.value));
+    else app.set_colony_param(c, el.dataset.param, Number(el.value));
   }
 
   let lastX, lastY;
@@ -41,15 +51,19 @@ function start(App) {
   canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) paint(e, true); });
   $('pausa').onclick = () => { paused = !paused; $('pausa').textContent = paused ? 'Continuar' : 'Pausar'; };
   $('reiniciar').onclick = reset;
+  $('colonias').onchange = reset;
   $('formigas').oninput = (e) => app.set_ants(Number(e.target.value));
-  for (const el of params) el.oninput = () => app.set_param(el.dataset.param, Number(el.value));
+  for (const el of params) el.oninput = () => setParam(el);
 
   function frame(now) {
     if (!paused) app.step(Number($('velocidade').value));
     ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
-    $('info').textContent = `tick ${app.tick()} · coletada ${app.collected()} · ${fps} FPS`;
+    const placar = $('colonias').value === '2'
+      ? `azul ${app.collected_by(0)} · laranja ${app.collected_by(1)}`
+      : `coletada ${app.collected()}`;
+    $('info').textContent = `tick ${app.tick()} · ${placar} · ${fps} FPS`;
     requestAnimationFrame(frame);
   }
 

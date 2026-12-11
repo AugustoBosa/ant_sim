@@ -28,7 +28,7 @@ fn ignora_mapa_invalido() {
     lixo[0] = 2;
     s.set_map(&lixo);
     assert_eq!(s.cell(0, 0), Cell::Empty);
-    assert_eq!(s.cell(W / 2, H / 2), Cell::Nest);
+    assert_eq!(s.cell(W / 2, H / 2), Cell::Nest(0));
     assert_eq!(s.food_left(), 0);
 }
 

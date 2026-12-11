@@ -31,6 +31,9 @@
   <div id="erro" role="alert"></div>
   <button id="pausa">Pausar</button>
   <label>Seed <input id="seed" type="number" value="1" min="0"></label>
+  <label>Colônias
+    <select id="colonias"><option value="1">1</option><option value="2">2 (competindo)</option></select>
+  </label>
   <button id="reiniciar">Reiniciar</button>
   <label>Pincel
     <select id="pincel">
@@ -41,7 +44,10 @@
   </label>
   <label>Tamanho do pincel <input id="raio" type="range" min="0" max="10" value="3"></label>
   <label>Velocidade <input id="velocidade" type="range" min="1" max="10" value="1"></label>
-  <label>Formigas <input id="formigas" type="range" min="0" max="5000" step="100" value="1000"></label>
+  <label>Formigas por colônia <input id="formigas" type="range" min="0" max="5000" step="100" value="1000"></label>
+  <label id="ajustar-label" hidden>Ajustar
+    <select id="ajustar"><option value="-1">Ambas</option><option value="0">Azul</option><option value="1">Laranja</option></select>
+  </label>
   <label>Persistência do feromônio <input data-param="evaporation" type="range" min="0.97" max="1" step="0.001" value="0.995"></label>
   <label>Ângulo dos sensores <input data-param="sensor_angle" type="range" min="0.1" max="1.5" step="0.05" value="0.6"></label>
   <label>Distância dos sensores <input data-param="sensor_dist" type="range" min="2" max="15" step="1" value="5"></label>
