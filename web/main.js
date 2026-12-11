@@ -15,16 +15,23 @@ try {
 function start(App) {
   const canvas = $('tela');
   const ctx = canvas.getContext('2d');
-  let app, paused = false, frames = 0, fps = 0, last = performance.now();
+  // `base` recebe as mesmas pinceladas, mas não roda: guarda o mapa sem a comida já consumida.
+  let app, base, paused = false, frames = 0, fps = 0, last = performance.now();
+
+  const draw = (x, y, r, brush) => { app.paint(x, y, r, brush); base.paint(x, y, r, brush); };
 
   function reset() {
     app?.free();
+    base?.free();
     const k = Number($('colonias').value);
-    app = App.with_colonies(Number($('seed').value) >>> 0, Number($('formigas').value), k);
+    const seed = Number($('seed').value) >>> 0;
+    app = App.with_colonies(seed, Number($('formigas').value), k);
+    base = App.with_colonies(seed, 0, k);
     for (const el of params) app.set_param(el.dataset.param, Number(el.value));
     app.set_growth($('crescimento').checked);
-    // Comida no meio, à mesma distância dos dois ninhos.
-    if (k > 1) app.paint(canvas.width / 2, canvas.height / 2, 8, 2);
+    // Comida inicial: no meio, à mesma distância dos dois ninhos; com 1 colônia, a meio caminho da borda.
+    if (k > 1) draw(canvas.width / 2, canvas.height / 2, 8, 2);
+    else draw(canvas.width * 3 / 4, canvas.height / 4, 6, 2);
     $('ajustar-label').hidden = k < 2;
   }
 
@@ -43,7 +50,7 @@ function start(App) {
     // Preenche a linha desde o último ponto, para um arraste rápido não deixar buracos.
     const n = Math.max(Math.abs(x - x0), Math.abs(y - y0), 1);
     for (let i = 1; i <= n; i++) {
-      app.paint(Math.round(x0 + (x - x0) * i / n), Math.round(y0 + (y - y0) * i / n), Number($('raio').value), Number($('pincel').value));
+      draw(Math.round(x0 + (x - x0) * i / n), Math.round(y0 + (y - y0) * i / n), Number($('raio').value), Number($('pincel').value));
     }
     [lastX, lastY] = [x, y];
   }
@@ -62,7 +69,6 @@ function start(App) {
     ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
-    // Com crescimento, mostra também quantas formigas cada colônia tem agora.
     // Com crescimento ou duelo (onde há combate), mostra quantas formigas cada colônia tem agora.
     const counts = $('crescimento').checked || $('colonias').value === '2';
     const team = (name, c) => {
@@ -78,5 +84,5 @@ function start(App) {
 
   reset();
   requestAnimationFrame(frame);
-  setup({ map: () => app.map() });
+  setup({ map: () => base.map() });
 }

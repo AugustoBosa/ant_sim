@@ -6,3 +6,6 @@ __pycache__/
 .claude/settings.local.json
 sim/target/
 web/pkg/
+Docs/
+.claude/
+graphify-out/

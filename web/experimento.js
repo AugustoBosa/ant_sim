@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const COLORS = ['#338ced', '#e76624']; // paleta categórica escura validada (slots 1 e 2)
 const NAMES = ['A', 'B'];
-const EVERY = 50;
+export const EVERY = 50;
 const fmt = (n, d = 0) => n.toLocaleString('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: d });
 
 // Os campos de cada configuração reaproveitam os controles da tela (rótulo, faixa e passo).
@@ -90,7 +90,7 @@ export function setup(sim) {
 }
 
 // Vitórias por seed no duelo, pela coleta final de cada colônia.
-function wins([a, b]) {
+export function wins([a, b]) {
   const w = { a: 0, b: 0, tie: 0, n: a.length };
   a.forEach((run, s) => {
     const d = run.at(-1) - b[s].at(-1);
@@ -100,7 +100,7 @@ function wins([a, b]) {
 }
 
 // Média, mínimo e máximo por amostra, entre as seeds; desvio padrão do valor final.
-function stats(runs, food) {
+export function stats(runs, food) {
   const n = runs[0].length;
   const at = (i) => runs.map((r) => r[i]);
   const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -246,7 +246,7 @@ function draw(series) {
   canvas.onpointerleave = () => { frame(null); tip.hidden = true; };
 }
 
-function niceMax(v) {
+export function niceMax(v) {
   const p = 10 ** Math.floor(Math.log10(v));
   return [1, 1.2, 1.6, 2, 2.4, 3.2, 4, 5, 6, 8, 10].map((m) => m * p).find((m) => m >= v); // todos divisíveis em 4 marcas redondas
 }

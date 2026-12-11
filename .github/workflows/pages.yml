@@ -24,6 +24,7 @@ jobs:
         with:
           tool: wasm-pack
       - run: cargo test --manifest-path sim/Cargo.toml
+      - run: node --test tests-web/*.test.mjs
       - run: wasm-pack build sim --target web --out-dir ../web/pkg
       - run: rm -f web/pkg/.gitignore
       - uses: actions/configure-pages@v5

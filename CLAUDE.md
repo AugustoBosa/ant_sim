@@ -3,7 +3,7 @@
 Simulação de formigas (colônia, feromônios, forrageamento). Stack: app web com a simulação em Rust compilado para WASM; foco em comportamento rico, não em milhões de agentes.
 
 ## Comandos
-- Testes: `cargo test --manifest-path sim/Cargo.toml`
+- Testes: `cargo test --manifest-path sim/Cargo.toml` e `node --test tests-web/*.test.mjs`
 - Build web: `wasm-pack build sim --target web --out-dir ../web/pkg`
 - Rodar: `python -m http.server 8000 -d web` e abrir http://localhost:8000
 - Toolchain: `stable-x86_64-pc-windows-msvc`. Se `cargo` não estiver no PATH, usar `%USERPROFILE%\.cargo\bin`.
