@@ -1,0 +1,7 @@
+# graphify usa isto no lugar do .gitignore (gitignore=False em graphify-out/.graphify_build.json)
+sim/target/
+web/pkg/
+graphify-out/
+node_modules/
+.claude/settings.local.json
+Docs/_fontes/
