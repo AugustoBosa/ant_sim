@@ -1,3 +1,5 @@
+import { setup } from './experimento.js';
+
 const $ = (id) => document.getElementById(id);
 const params = [...document.querySelectorAll('[data-param]')];
 
@@ -53,4 +55,5 @@ function start(App) {
 
   reset();
   requestAnimationFrame(frame);
+  setup({ map: () => app.map() });
 }
