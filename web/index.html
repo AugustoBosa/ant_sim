@@ -56,6 +56,7 @@
   <label>Ângulo dos sensores <input data-param="sensor_angle" type="range" min="0.1" max="1.5" step="0.05" value="0.6"></label>
   <label>Distância dos sensores <input data-param="sensor_dist" type="range" min="2" max="15" step="1" value="5"></label>
   <label>Força do giro <input data-param="turn" type="range" min="0.05" max="1" step="0.05" value="0.35"></label>
+  <label title="Chance de atacar uma formiga inimiga na mesma célula; com crescimento, cada formiga custa mais">Agressividade <input data-param="aggression" type="range" min="0" max="1" step="0.05" value="0"></label>
   <label>Ruído <input data-param="noise" type="range" min="0" max="1" step="0.05" value="0.15"></label>
 </div>
 <section id="experimento">
@@ -66,6 +67,7 @@
     <label>Modo
       <select id="modo"><option value="separado">Separadas: cada uma sozinha no mapa</option><option value="duelo">Duelo: as duas no mesmo mapa</option></select>
     </label>
+    <label class="caixa"><input id="exp-crescimento" type="checkbox"> Com crescimento</label>
     <label>Seeds <input id="seeds" type="number" min="1" max="30" value="10"></label>
     <label>Ticks <input id="ticks" type="number" min="100" max="20000" step="100" value="3000"></label>
     <button id="rodar">Rodar experimento</button>

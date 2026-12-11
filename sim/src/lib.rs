@@ -64,6 +64,8 @@ struct Params {
     noise: f32,
     /// Comida que cada formiga gasta da reserva por tick (só com crescimento ligado).
     upkeep: f32,
+    /// Chance de atacar uma formiga inimiga na mesma célula. 0 desliga o combate.
+    aggression: f32,
 }
 
 const DEFAULT_PARAMS: Params = Params {
@@ -73,6 +75,7 @@ const DEFAULT_PARAMS: Params = Params {
     turn: 0.35,
     noise: 0.15,
     upkeep: 0.0005,
+    aggression: 0.0,
 };
 
 fn index(x: f32, y: f32) -> Option<usize> {
@@ -171,6 +174,24 @@ impl Sim {
         }
     }
 
+    /// `n` formigas só na colônia indicada. Colônia inexistente é ignorada.
+    pub fn set_colony_ants(&mut self, colony: usize, n: usize) {
+        if colony >= self.colonies.len() {
+            return;
+        }
+        let n = n.min(MAX_ANTS);
+        while self.ants_of(colony) > n {
+            if self.remove_ant(colony) {
+                self.colonies[colony].collected += 1;
+            }
+        }
+        while self.ants_of(colony) < n {
+            self.spawn(colony);
+        }
+        let c = &mut self.colonies[colony];
+        c.store = c.store.min(n as f32 * c.params.upkeep * RESERVE_TICKS);
+    }
+
     /// Liga ou desliga o crescimento: comida entregue vira formigas, e a fome mata.
     pub fn set_growth(&mut self, on: bool) {
         self.growth = on;
@@ -207,7 +228,8 @@ impl Sim {
         for c in 0..self.colonies.len() {
             let n = self.ants_of(c);
             let col = &mut self.colonies[c];
-            let cost = n as f32 * col.params.upkeep;
+            // Soldados comem mais: a agressividade encarece cada formiga.
+            let cost = n as f32 * col.params.upkeep * (1.0 + col.params.aggression);
             col.store -= cost;
             if col.store >= cost * RESERVE_TICKS + 1.0 && n < MAX_ANTS {
                 col.store -= 1.0;
@@ -276,6 +298,7 @@ impl Sim {
             "turn" => p.turn = value.clamp(0.05, 1.0),
             "noise" => p.noise = value.clamp(0.0, 1.0),
             "upkeep" => p.upkeep = value.clamp(0.0, 0.05),
+            "aggression" => p.aggression = value.clamp(0.0, 1.0),
             _ => {}
         }
     }
@@ -365,6 +388,9 @@ impl Sim {
             a.age = a.age.saturating_add(1);
             self.ants[n] = a;
         }
+        if self.colonies.iter().any(|c| c.params.aggression > 0.0) {
+            self.fight();
+        }
         if self.growth {
             self.grow();
         }
@@ -375,6 +401,45 @@ impl Sim {
             }
         }
         self.tick += 1;
+    }
+
+    /// Formigas inimigas na mesma célula: a que chegou depois ataca com a chance da sua
+    /// colônia; se não atacar, a outra ataca com a sua. O perdedor morre e larga a comida.
+    fn fight(&mut self) {
+        const FREE: u32 = u32::MAX;
+        let mut occupant = vec![FREE; W * H];
+        let mut dead = vec![false; self.ants.len()];
+        for n in 0..self.ants.len() {
+            let a = self.ants[n];
+            let i = a.y as usize * W + a.x as usize;
+            let o = occupant[i];
+            if o == FREE || self.ants[o as usize].colony == a.colony {
+                occupant[i] = n as u32;
+                continue;
+            }
+            let aggr = |c: u8| self.colonies[c as usize].params.aggression;
+            let loser = if self.rng.f32() < aggr(a.colony) {
+                o as usize
+            } else if self.rng.f32() < aggr(self.ants[o as usize].colony) {
+                n
+            } else {
+                continue;
+            };
+            dead[loser] = true;
+            occupant[i] = if loser == n { o } else { n as u32 };
+            if self.ants[loser].carrying {
+                self.cells[i] = match self.cells[i] {
+                    Cell::Empty => Cell::Food(1),
+                    Cell::Food(k) if k < FOOD_PER_CELL => Cell::Food(k + 1),
+                    other => other, // em ninho ou monte cheio, a comida se perde
+                };
+            }
+        }
+        let mut k = 0;
+        self.ants.retain(|_| {
+            k += 1;
+            !dead[k - 1]
+        });
     }
 
     /// Mapa como bytes: 0 vazio, 1 parede, 2 ninho, 3 + n comida com n unidades.

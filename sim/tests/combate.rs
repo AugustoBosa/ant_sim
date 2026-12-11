@@ -1,0 +1,66 @@
+use ant_sim::{Brush, Sim, H, W};
+
+fn duelo(seed: u64, ants: usize) -> Sim {
+    let mut s = Sim::with_colonies(seed, ants, 2);
+    s.paint(W as i32 / 2, H as i32 / 2, 8, Brush::Food);
+    s
+}
+
+fn rodar(s: &mut Sim, ticks: u32) {
+    for _ in 0..ticks {
+        s.step();
+    }
+}
+
+fn carregando(s: &Sim) -> u32 {
+    s.ants().iter().filter(|a| a.carrying).count() as u32
+}
+
+#[test]
+fn formigas_por_colonia() {
+    let mut s = Sim::with_colonies(1, 100, 2);
+    s.set_colony_ants(1, 40);
+    assert_eq!((s.ants_of(0), s.ants_of(1)), (100, 40));
+    s.set_colony_ants(1, 250);
+    s.set_colony_ants(7, 10); // colônia inexistente: ignora
+    assert_eq!((s.ants_of(0), s.ants_of(1)), (100, 250));
+}
+
+#[test]
+fn sem_agressividade_ninguem_morre() {
+    let mut s = duelo(2, 150);
+    rodar(&mut s, 3000);
+    assert_eq!((s.ants_of(0), s.ants_of(1)), (150, 150));
+}
+
+#[test]
+fn colonia_agressiva_mata_a_pacifica() {
+    let mut s = duelo(3, 150);
+    s.set_colony_param(0, "aggression", 1.0);
+    rodar(&mut s, 3000);
+    assert_eq!(s.ants_of(0), 150, "a pacífica nunca ataca");
+    assert!(s.ants_of(1) < 150, "laranja={}", s.ants_of(1));
+}
+
+#[test]
+fn comida_de_quem_morre_cai_no_chao() {
+    let mut s = duelo(4, 150);
+    s.set_param("aggression", 1.0);
+    let inicial = s.food_left();
+    rodar(&mut s, 3000);
+    let total = s.food_left() + s.collected() + carregando(&s);
+    // Só se perde comida largada em ninho ou em monte cheio, o que é raro.
+    assert!(total <= inicial && total + 20 >= inicial, "inicial={inicial} total={total}");
+}
+
+#[test]
+fn determinismo_com_combate() {
+    let hash = |seed| {
+        let mut s = duelo(seed, 100);
+        s.set_param("aggression", 0.5);
+        rodar(&mut s, 1500);
+        s.hash()
+    };
+    assert_eq!(hash(5), hash(5));
+    assert_ne!(hash(5), hash(6));
+}

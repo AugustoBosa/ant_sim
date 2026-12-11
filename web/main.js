@@ -63,10 +63,11 @@ function start(App) {
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
     // Com crescimento, mostra também quantas formigas cada colônia tem agora.
-    const growth = $('crescimento').checked;
+    // Com crescimento ou duelo (onde há combate), mostra quantas formigas cada colônia tem agora.
+    const counts = $('crescimento').checked || $('colonias').value === '2';
     const team = (name, c) => {
       const n = app.ants_of(c);
-      return `${name}${app.collected_by(c)}${growth ? ` (${n ? `${n} formigas` : 'extinta'})` : ''}`;
+      return `${name}${app.collected_by(c)}${counts ? ` (${n ? `${n} formigas` : 'extinta'})` : ''}`;
     };
     const placar = $('colonias').value === '2'
       ? `${team('azul ', 0)} · ${team('laranja ', 1)}`

@@ -41,12 +41,6 @@ export function setup(sim) {
     return inputs;
   });
   forms[1].noise.value = '0.6'; // B começa diferente de A, para o primeiro clique já comparar algo
-  // No duelo, as duas colônias têm o mesmo número de formigas: vale o de A.
-  $('modo').onchange = () => {
-    const duel = $('modo').value === 'duelo';
-    forms[1].ants.disabled = duel;
-    forms[1].ants.title = duel ? 'No duelo, as duas colônias usam as formigas de A' : '';
-  };
 
   const clamp = (input) => {
     const v = Math.min(Math.max(Number(input.value) || 0, Number(input.min)), Number(input.max));
@@ -62,6 +56,7 @@ export function setup(sim) {
       return { ants: clamp(inputs.ants), params };
     });
     const duel = $('modo').value === 'duelo';
+    const growth = $('exp-crescimento').checked;
     const seeds = clamp($('seeds'));
     const ticks = clamp($('ticks'));
     $('rodar').disabled = true;
@@ -85,12 +80,12 @@ export function setup(sim) {
         const what = duel ? `${seeds} duelos` : `${seeds} seeds × 2 configurações`;
         $('progresso').textContent = `${what} em ${fmt((performance.now() - t0) / 1000, 1)} s`;
         $('rodar').disabled = false;
-        show(data.curves.map((runs) => stats(runs, food)), ticks, food, duel && wins(data.curves));
+        show(data.curves.map((runs) => stats(runs, food)), ticks, food, duel && wins(data.curves), growth && data.ants);
       }
     };
     const map = sim.map();
     const food = map.reduce((sum, v) => sum + (v >= 3 ? v - 3 : 0), 0);
-    worker.postMessage({ map, configs, seeds, ticks, every: EVERY, duel });
+    worker.postMessage({ map, configs, seeds, ticks, every: EVERY, duel, growth });
   };
 }
 
@@ -123,7 +118,10 @@ function stats(runs, food) {
   };
 }
 
-function show(series, ticks, food, duel) {
+function show(series, ticks, food, duel, ants) {
+  // Com crescimento, o tamanho final das colônias também conta a história.
+  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const size = ants ? ` Formigas no fim (média): A ${fmt(mean(ants[0]))}, B ${fmt(mean(ants[1]))}.` : '';
   $('resultado').hidden = false;
   const rows = series.map((s, i) =>
     `<tr><th scope="row"><span class="amostra" style="background:${COLORS[i]}"></span> ${NAMES[i]}</th>` +
@@ -138,14 +136,14 @@ function show(series, ticks, food, duel) {
   if (duel && food) {
     const tie = duel.tie ? `, empate em ${duel.tie}` : '';
     $('resumo').textContent = `Duelo no mesmo mapa (A no ninho da esquerda, B no da direita): A venceu ${duel.a} e B venceu ${duel.b} de ${duel.n} seeds${tie}. ` +
-      `Coleta média ao fim de ${fmt(ticks)} ticks: A ${fmt(a, 1)}, B ${fmt(b, 1)}.`;
+      `Coleta média ao fim de ${fmt(ticks)} ticks: A ${fmt(a, 1)}, B ${fmt(b, 1)}.` + size;
     return draw(series);
   }
   $('resumo').textContent = (food === 0
     ? 'O mapa não tem comida: pinte comida na tela antes de rodar.'
     : a === 0
     ? 'A não coletou nada; não dá para calcular a diferença percentual.'
-    : `B coletou ${fmt(Math.abs(b / a - 1) * 100, 1)}% ${b >= a ? 'mais' : 'menos'} que A, em média, ao fim de ${fmt(ticks)} ticks.`) + (food ? speed + warn : '');
+    : `B coletou ${fmt(Math.abs(b / a - 1) * 100, 1)}% ${b >= a ? 'mais' : 'menos'} que A, em média, ao fim de ${fmt(ticks)} ticks.`) + (food ? speed + warn + size : '');
   draw(series);
 }
 

@@ -50,6 +50,10 @@ impl App {
         self.sim.set_colony_param(colony as usize, name, value);
     }
 
+    pub fn set_colony_ants(&mut self, colony: u32, n: u32) {
+        self.sim.set_colony_ants(colony as usize, n as usize);
+    }
+
     pub fn set_growth(&mut self, on: bool) {
         self.sim.set_growth(on);
     }
