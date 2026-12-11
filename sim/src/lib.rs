@@ -271,6 +271,52 @@ impl Sim {
         self.tick += 1;
     }
 
+    /// Mapa como bytes: 0 vazio, 1 parede, 2 ninho, 3 + n comida com n unidades.
+    pub fn map(&self) -> Vec<u8> {
+        self.cells
+            .iter()
+            .map(|c| match c {
+                Cell::Empty => 0,
+                Cell::Wall => 1,
+                Cell::Nest => 2,
+                Cell::Food(n) => 3 + *n as u8,
+            })
+            .collect()
+    }
+
+    /// Troca o mapa, menos o ninho. Ignora tamanho errado; valores inválidos viram vazio.
+    pub fn set_map(&mut self, map: &[u8]) {
+        if map.len() != W * H {
+            return;
+        }
+        for (i, &v) in map.iter().enumerate() {
+            if self.cells[i] == Cell::Nest {
+                continue;
+            }
+            self.cells[i] = match v {
+                1 => Cell::Wall,
+                3..=23 => Cell::Food((v - 3) as u16),
+                _ => Cell::Empty,
+            };
+            if self.cells[i] == Cell::Food(0) {
+                self.cells[i] = Cell::Empty;
+            }
+        }
+    }
+
+    /// Roda `ticks` passos e devolve a coleta acumulada a cada `every` ticks.
+    pub fn curve(&mut self, ticks: u32, every: u32) -> Vec<u32> {
+        let every = every.max(1);
+        let mut out = Vec::with_capacity((ticks / every) as usize);
+        for t in 1..=ticks {
+            self.step();
+            if t % every == 0 {
+                out.push(self.collected);
+            }
+        }
+        out
+    }
+
     pub fn cell(&self, x: usize, y: usize) -> Cell {
         self.cells[y * W + x]
     }

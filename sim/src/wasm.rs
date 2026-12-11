@@ -46,6 +46,18 @@ impl App {
         self.sim.collected()
     }
 
+    pub fn map(&self) -> Vec<u8> {
+        self.sim.map()
+    }
+
+    pub fn set_map(&mut self, map: &[u8]) {
+        self.sim.set_map(map);
+    }
+
+    pub fn curve(&mut self, ticks: u32, every: u32) -> Vec<u32> {
+        self.sim.curve(ticks, every)
+    }
+
     /// Imagem RGBA de W x H.
     pub fn render(&self) -> Vec<u8> {
         let mut px = Vec::with_capacity(W * H * 4);
