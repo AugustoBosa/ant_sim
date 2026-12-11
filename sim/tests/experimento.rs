@@ -23,10 +23,8 @@ fn ignora_mapa_invalido() {
     s.set_map(&[1, 2, 3]);
     assert_eq!(s.map(), antes);
 
-    // Valores fora do formato viram vazio, e o ninho não pode ser apagado nem criado.
-    let mut lixo = vec![255u8; W * H];
-    lixo[0] = 2;
-    s.set_map(&lixo);
+    // Ninho vindo de fora vira vazio, e o ninho da sim não pode ser apagado nem criado.
+    s.set_map(&vec![2u8; W * H]);
     assert_eq!(s.cell(0, 0), Cell::Empty);
     assert_eq!(s.cell(W / 2, H / 2), Cell::Nest(0));
     assert_eq!(s.food_left(), 0);
@@ -45,4 +43,14 @@ fn curva_de_coleta() {
     assert!(*c.last().unwrap() > 0);
     assert_eq!(c, rodar(3));
     assert_eq!(Sim::new(1, 10).curve(10, 0).len(), 10);
+}
+
+#[test]
+fn monte_grande_cabe_no_mapa() {
+    let mut s = Sim::new(1, 0);
+    let mut m = s.map();
+    m[0] = 255; // 252 unidades: o máximo de um monte com comida largada
+    s.set_map(&m);
+    assert_eq!(s.cell(0, 0), Cell::Food(252));
+    assert_eq!(s.map()[0], 255);
 }

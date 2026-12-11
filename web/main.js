@@ -73,7 +73,7 @@ function start(App) {
     const counts = $('crescimento').checked || $('colonias').value === '2';
     const team = (name, c) => {
       const n = app.ants_of(c);
-      return `${name}${app.collected_by(c)}${counts ? ` (${n ? `${n} formigas` : 'extinta'})` : ''}`;
+      return `${name}${app.collected_by(c)}${counts ? ` (${n ? `${n} formiga${n > 1 ? 's' : ''}` : 'extinta'})` : ''}`;
     };
     const placar = $('colonias').value === '2'
       ? `${team('azul ', 0)} · ${team('laranja ', 1)}`

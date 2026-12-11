@@ -48,9 +48,8 @@ fn comida_de_quem_morre_cai_no_chao() {
     s.set_param("aggression", 1.0);
     let inicial = s.food_left();
     rodar(&mut s, 3000);
-    let total = s.food_left() + s.collected() + carregando(&s);
-    // Só se perde comida largada em ninho ou em monte cheio, o que é raro.
-    assert!(total <= inicial && total + 20 >= inicial, "inicial={inicial} total={total}");
+    // Nada se perde: no chão vira monte, num ninho conta como entregue.
+    assert_eq!(s.food_left() + s.collected() + carregando(&s), inicial);
 }
 
 #[test]

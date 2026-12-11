@@ -6,6 +6,8 @@ pub const W: usize = 256;
 pub const H: usize = 144;
 const NEST_RADIUS: i32 = 4;
 const FOOD_PER_CELL: u16 = 20;
+/// Máximo numa célula: cabe no byte do mapa (3 + n). Comida largada pode passar de FOOD_PER_CELL.
+const MAX_FOOD: u16 = 252;
 const MAX_ANTS: usize = 5000;
 /// Com crescimento, a colônia só se reproduz com reserva para este número de ticks de custo.
 const RESERVE_TICKS: f32 = 3000.0;
@@ -403,36 +405,40 @@ impl Sim {
         self.tick += 1;
     }
 
-    /// Formigas inimigas na mesma célula: a que chegou depois ataca com a chance da sua
-    /// colônia; se não atacar, a outra ataca com a sua. O perdedor morre e larga a comida.
+    /// Formigas inimigas em células vizinhas (3x3): a que age depois ataca com a chance da
+    /// sua colônia; se não atacar, a outra ataca com a sua. O perdedor morre e larga a comida.
     fn fight(&mut self) {
         const FREE: u32 = u32::MAX;
         let mut occupant = vec![FREE; W * H];
         let mut dead = vec![false; self.ants.len()];
         for n in 0..self.ants.len() {
             let a = self.ants[n];
-            let i = a.y as usize * W + a.x as usize;
-            let o = occupant[i];
-            if o == FREE || self.ants[o as usize].colony == a.colony {
-                occupant[i] = n as u32;
+            let (x, y) = (a.x as i32, a.y as i32);
+            let enemy = (-1..=1)
+                .flat_map(|dy| (-1..=1).map(move |dx| (x + dx, y + dy)))
+                .filter(|&(px, py)| px >= 0 && py >= 0 && px < W as i32 && py < H as i32)
+                .map(|(px, py)| occupant[py as usize * W + px as usize])
+                .find(|&o| o != FREE && self.ants[o as usize].colony != a.colony);
+            occupant[y as usize * W + x as usize] = n as u32;
+            let Some(o) = enemy.map(|o| o as usize) else {
                 continue;
-            }
+            };
             let aggr = |c: u8| self.colonies[c as usize].params.aggression;
             let loser = if self.rng.f32() < aggr(a.colony) {
-                o as usize
-            } else if self.rng.f32() < aggr(self.ants[o as usize].colony) {
+                o
+            } else if self.rng.f32() < aggr(self.ants[o].colony) {
                 n
             } else {
                 continue;
             };
             dead[loser] = true;
-            occupant[i] = if loser == n { o } else { n as u32 };
-            if self.ants[loser].carrying {
-                self.cells[i] = match self.cells[i] {
-                    Cell::Empty => Cell::Food(1),
-                    Cell::Food(k) if k < FOOD_PER_CELL => Cell::Food(k + 1),
-                    other => other, // em ninho ou monte cheio, a comida se perde
-                };
+            let l = self.ants[loser];
+            let li = l.y as usize * W + l.x as usize;
+            if occupant[li] == loser as u32 {
+                occupant[li] = FREE;
+            }
+            if l.carrying {
+                self.drop_food(li);
             }
         }
         let mut k = 0;
@@ -440,6 +446,20 @@ impl Sim {
             k += 1;
             !dead[k - 1]
         });
+    }
+
+    /// Comida de uma formiga morta: no chão vira monte; num ninho conta para o dono do ninho.
+    fn drop_food(&mut self, i: usize) {
+        match self.cells[i] {
+            Cell::Empty => self.cells[i] = Cell::Food(1),
+            Cell::Food(k) => self.cells[i] = Cell::Food((k + 1).min(MAX_FOOD)),
+            Cell::Nest(c) => {
+                let col = &mut self.colonies[c as usize];
+                col.collected += 1;
+                col.store += 1.0;
+            }
+            Cell::Wall => {}
+        }
     }
 
     /// Mapa como bytes: 0 vazio, 1 parede, 2 ninho, 3 + n comida com n unidades.
@@ -466,7 +486,7 @@ impl Sim {
             }
             self.cells[i] = match v {
                 1 => Cell::Wall,
-                3..=23 => Cell::Food((v - 3) as u16),
+                3..=255 => Cell::Food((v - 3) as u16),
                 _ => Cell::Empty,
             };
             if self.cells[i] == Cell::Food(0) {
