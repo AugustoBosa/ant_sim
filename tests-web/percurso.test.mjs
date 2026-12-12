@@ -19,6 +19,17 @@ test('course: ninhos e aglomerados de comida, cada ninho ligado ao controle mais
   assert.equal(c.legs[1][1], c.foods[1]);
 });
 
+test('overprint: camadas desligadas somem do SVG', () => {
+  const m = map();
+  put(m, 10, 70, 2);
+  for (let x = 30; x < 34; x++) put(m, x, 70, 5);
+  const c = course(m);
+  const svg = overprint(c, { nests: true, foods: false, legs: false });
+  assert.doesNotMatch(svg, /<circle/);
+  assert.match(svg, /<path/);
+  assert.equal(overprint(c, { nests: false, foods: false, legs: false }), '');
+});
+
 test('course: sem comida, só os ninhos e nenhum percurso', () => {
   const m = map();
   put(m, 10, 70, 2);

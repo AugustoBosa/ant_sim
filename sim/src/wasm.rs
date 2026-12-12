@@ -1,19 +1,44 @@
 use crate::{Brush, Cell, Sim, H, W};
 use wasm_bindgen::prelude::*;
 
-// Paleta de mapa de orientação (ver DESIGN.md): papel branco, paredes pretas, comida verde,
-// colônia azul (água) e laranja (curva de nível). Rastro = mistura do papel com a cor clara.
-const PAPER: [f32; 3] = [255.0, 255.0, 255.0];
-const WALL: [u8; 3] = [26, 26, 26];
-const FOOD: [u8; 3] = [73, 164, 71];
-const CARRY: [u8; 3] = [46, 122, 44];
-/// Ninho, a mesma cor de A e B no experimento: #1f8fd0 e #b8611d.
-const TINT: [[u8; 3]; 2] = [[31, 143, 208], [184, 97, 29]];
-const TRAIL: [[f32; 3]; 2] = [[159.0, 208.0, 238.0], [232.0, 185.0, 143.0]];
-/// Versões escuras para as formigas se destacarem do rastro.
-const ANT_TINT: [[u8; 3]; 2] = [[14, 95, 145], [122, 58, 11]];
-/// Uma colônia: rastro de comida verde-claro, rastro de casa azul-claro.
-const SOLO_TRAIL: [[f32; 3]; 2] = [[176.0, 219.0, 168.0], [184.0, 218.0, 240.0]];
+/// Paleta de mapa de orientação (ver DESIGN.md): papel, paredes, comida, colônia azul (água)
+/// e laranja (curva de nível). Rastro = mistura do papel com a cor do rastro.
+struct Palette {
+    paper: [f32; 3],
+    wall: [u8; 3],
+    food: [u8; 3],
+    carry: [u8; 3],
+    /// Ninho, a mesma cor de A e B no experimento.
+    nest: [[u8; 3]; 2],
+    trail: [[f32; 3]; 2],
+    /// Formigas em contraste com o rastro.
+    ant: [[u8; 3]; 2],
+    /// Uma colônia: rastro de comida e rastro de casa.
+    solo: [[f32; 3]; 2],
+}
+
+const LIGHT: Palette = Palette {
+    paper: [255.0, 255.0, 255.0],
+    wall: [26, 26, 26],
+    food: [73, 164, 71],
+    carry: [46, 122, 44],
+    nest: [[31, 143, 208], [184, 97, 29]],
+    trail: [[159.0, 208.0, 238.0], [232.0, 185.0, 143.0]],
+    ant: [[14, 95, 145], [122, 58, 11]],
+    solo: [[176.0, 219.0, 168.0], [184.0, 218.0, 240.0]],
+};
+
+/// Mapa noturno: papel escuro, paredes cor de giz, cores das colônias mais claras.
+const DARK: Palette = Palette {
+    paper: [27.0, 29.0, 26.0],
+    wall: [214, 207, 188],
+    food: [108, 195, 106],
+    carry: [150, 220, 140],
+    nest: [[91, 179, 230], [217, 138, 74]],
+    trail: [[40.0, 84.0, 112.0], [110.0, 70.0, 38.0]],
+    ant: [[180, 222, 246], [246, 204, 164]],
+    solo: [[56.0, 98.0, 52.0], [40.0, 70.0, 92.0]],
+};
 
 fn mix(base: [f32; 3], to: [f32; 3], a: f32) -> [f32; 3] {
     let a = a.clamp(0.0, 1.0);
@@ -23,6 +48,7 @@ fn mix(base: [f32; 3], to: [f32; 3], a: f32) -> [f32; 3] {
 #[wasm_bindgen]
 pub struct App {
     sim: Sim,
+    dark: bool,
 }
 
 #[wasm_bindgen]
@@ -31,13 +57,20 @@ impl App {
     pub fn new(seed: u32, ants: u32) -> App {
         App {
             sim: Sim::new(seed as u64, ants as usize),
+            dark: false,
         }
+    }
+
+    /// Troca a paleta do render entre o mapa claro e o noturno; não afeta a simulação.
+    pub fn set_dark(&mut self, on: bool) {
+        self.dark = on;
     }
 
     /// Sim com `colonies` colônias (1 ou 2) e `ants` formigas por colônia.
     pub fn with_colonies(seed: u32, ants: u32, colonies: u32) -> App {
         App {
             sim: Sim::with_colonies(seed as u64, ants as usize, colonies as usize),
+            dark: false,
         }
     }
 
@@ -108,31 +141,32 @@ impl App {
     pub fn render(&self) -> Vec<u8> {
         let cols = &self.sim.colonies;
         let duel = cols.len() > 1;
+        let p = if self.dark { &DARK } else { &LIGHT };
         let mut px = Vec::with_capacity(W * H * 4);
         for i in 0..W * H {
             let rgb = match self.sim.cells[i] {
-                Cell::Wall => WALL,
-                Cell::Food(_) => FOOD,
-                Cell::Nest(c) => TINT[c as usize],
+                Cell::Wall => p.wall,
+                Cell::Food(_) => p.food,
+                Cell::Nest(c) => p.nest[c as usize],
                 Cell::Empty if duel => {
                     // Rastro de cada colônia na sua cor; o de comida pesa mais que o de casa.
-                    let mut rgb = PAPER;
-                    for (c, t) in cols.iter().zip(TRAIL) {
+                    let mut rgb = p.paper;
+                    for (c, t) in cols.iter().zip(p.trail) {
                         // No papel branco o rastro de casa cobre tudo; fica bem mais claro que o de comida.
                         rgb = mix(rgb, t, (c.food[i] * 1.1).max(c.home[i] * 0.2));
                     }
                     rgb.map(|v| v as u8)
                 }
                 Cell::Empty => {
-                    let rgb = mix(PAPER, SOLO_TRAIL[1], cols[0].home[i] * 0.25);
-                    mix(rgb, SOLO_TRAIL[0], cols[0].food[i] * 1.2).map(|v| v as u8)
+                    let rgb = mix(p.paper, p.solo[1], cols[0].home[i] * 0.25);
+                    mix(rgb, p.solo[0], cols[0].food[i] * 1.2).map(|v| v as u8)
                 }
             };
             px.extend_from_slice(&[rgb[0], rgb[1], rgb[2], 255]);
         }
         for a in self.sim.ants() {
             let i = (a.y as usize * W + a.x as usize) * 4;
-            let rgb = if a.carrying { CARRY } else { ANT_TINT[a.colony as usize] };
+            let rgb = if a.carrying { p.carry } else { p.ant[a.colony as usize] };
             px[i..i + 3].copy_from_slice(&rgb);
         }
         px

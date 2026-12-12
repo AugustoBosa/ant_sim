@@ -82,6 +82,7 @@ components:
 - `colony-blue` (água) e `colony-brown` (curva de nível) identificam as colônias azul e laranja **e** as configurações A e B do experimento: uma cor por time em toda a página.
 - `overprint` é reservado ao que é percurso: triângulo de largada, círculos de controle, linha ninho→comida, a ação principal (Pausar, Rodar experimento, pincel ativo) e o foco. Nunca como decoração.
 - Texto secundário é `ink-muted`, um marrom tirado do mundo, não cinza.
+- **Mapa noturno** (`:root[data-theme=dark]` em `web/style.css`, `DARK` em `wasm.rs`): papel #1b1d1a, trilho ocre escuro #3a3117, tinta creme #ece6d6, texto secundário #bdb39b; azul #5bb3e6, marrom #d98a4a, verde #6cc36a, roxo #e05aa8 (sobre o roxo, texto escuro). Segue o sistema por padrão; o botão de tema salva a escolha em `localStorage`. É o mesmo mapa impresso em papel escuro, não um tema neon.
 
 ## Typography
 Barlow Condensed para títulos, rótulos de seção (caixa alta, tracking 0.07em) e números do placar; Barlow para corpo e controles. Números tabulares em placar, tabela, sliders e info.
@@ -89,9 +90,10 @@ Barlow Condensed para títulos, rótulos de seção (caixa alta, tracking 0.07em
 ## Layout
 Desktop: grade `320px | 1fr`; trilho ocupa a altura toda; o mapa é 16:9 centralizado com moldura preta de 1.5px e ferramentas no canto superior direito; rodapé com placar, legenda dos símbolos e barra de escala real (50 células na largura atual). A aba Experimento troca o painel do trilho (configurações e execução) e a vista principal (gráfico, resumo, tabela).
 Abaixo de 900px: mapa primeiro, placar, depois o trilho; a página rola.
+Páginas: `index.html` (homepage como folha de mapa: mapa ao vivo à esquerda, título e uma tabela de descrição de controles com os destinos à direita; abaixo, as três regras com diagramas animados), `sim.html` (simulador) e `guia.html` (índice fixo + guia de uso, tutoriais com presets por URL e FAQ). Navegação Início · Simulação · Guia em todas.
 
 ## Elevation & Depth
-Plano, como papel impresso. Separação por bordas pretas de 1.5–2px e regras `rule`; sem sombras.
+Plano, como papel impresso. Separação por bordas pretas de 1.5–2px e regras `rule`; sem sombras. Única exceção: o pop-up de ajuda (?) flutua sobre o mapa com sombra e fundo escurecido.
 
 ## Shapes
 Controles com raio de 6px; abas com cantos superiores arredondados e a faixa roxa de 3px no topo da aba ativa. Símbolos da sobreimpressão: triângulo, círculo e linha, traço de ~0.9 célula.
@@ -101,10 +103,12 @@ Controles com raio de 6px; abas com cantos superiores arredondados e a faixa rox
 - **Pincel**: três botões-rádio com ícone desenhado; o ativo vira `overprint`.
 - **Segmentado** (Ambas/Azul/Laranja): o ativo fica preto.
 - **Slider**: `accent-color: overprint`, valor no `<output>` ao lado do rótulo.
+- **Ajuda (?)**: botão redondo roxo ao lado do valor de cada slider; abre um `popover` nativo com texto, diagrama animado do mecanismo e duas mini-simulações reais (valor baixo × alto).
+- **Legenda ligável**: ninho, comida e percurso são botões `aria-pressed` em pílula; desligado fica riscado.
 - **Placar**: barra de cor do time + número grande em Barlow Condensed + linha pequena com nome e formigas.
 
 ## Do's and Don'ts
 - Faça: use `overprint` apenas para percurso, ação principal e foco.
 - Faça: mantenha as cores dos times idênticas no mapa, no placar e no gráfico.
-- Não faça: modo escuro "de simulador" ou brilhos neon; o mapa é papel.
+- Não faça: modo escuro "de simulador" ou brilhos neon; o mapa noturno continua sendo papel.
 - Não faça: rótulos tipo kicker acima de títulos, ou sombras para separar áreas.

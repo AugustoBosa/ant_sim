@@ -43,3 +43,10 @@ test('separado: uma sim por config e seed', () => {
   assert.equal(r.curves[0].length, 2);
   assert.deepEqual(r.ants, [[150, 150], [60, 60]]);
 });
+
+test('separado: no mapa do duelo não começa em cima da comida', () => {
+  const food = job.map.reduce((s, v) => s + (v >= 3 ? v - 3 : 0), 0);
+  const r = separateRuns(App, { ...job, seeds: 1 });
+  // Antes, o ninho único do centro coletava tudo no primeiro ponto.
+  assert.ok(r.curves[0][0][0] < food / 4, `${r.curves[0][0][0]} de ${food}`);
+});

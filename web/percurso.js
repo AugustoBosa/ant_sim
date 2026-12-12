@@ -33,7 +33,8 @@ export function course(map) {
 }
 
 // SVG da sobreimpressão no sistema de coordenadas do mapa (viewBox 0 0 256 144).
-export function overprint({ nests, foods, legs }) {
+// `show` liga/desliga cada camada (ninhos, controles de comida, percurso).
+export function overprint({ nests, foods, legs }, show = { nests: true, foods: true, legs: true }) {
   const f = (v) => v.toFixed(1);
   const tri = (n) => `<path d="M${f(n.x)} ${f(n.y - 6.5)}l6 10.4h-12z"/>`;
   const leg = ([n, c]) => {
@@ -42,6 +43,6 @@ export function overprint({ nests, foods, legs }) {
     const ux = dx / d, uy = dy / d;
     return `<path d="M${f(n.x + ux * 7)} ${f(n.y + uy * 7)}L${f(c.x - ux * c.r)} ${f(c.y - uy * c.r)}"/>`;
   };
-  return nests.map(tri).join('') + legs.map(leg).join('')
-    + foods.map((c, i) => `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${f(c.r)}"/><text x="${f(c.x + c.r * 0.75 + 2)}" y="${f(c.y - c.r * 0.75)}">${i + 1}</text>`).join('');
+  return (show.nests ? nests.map(tri).join('') : '') + (show.legs ? legs.map(leg).join('') : '')
+    + (!show.foods ? '' : foods.map((c, i) => `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${f(c.r)}"/><text x="${f(c.x + c.r * 0.75 + 2)}" y="${f(c.y - c.r * 0.75)}">${i + 1}</text>`).join(''));
 }

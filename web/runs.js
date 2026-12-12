@@ -9,10 +9,14 @@ export function separateRuns(App, { map, configs, seeds, ticks, every, growth },
   const curves = configs.map((c, k) => {
     const runs = [];
     for (let seed = 1; seed <= seeds; seed++) {
-      const app = new App(seed, c.ants);
+      // Mapa desenhado no duelo: roda no ninho da esquerda com a outra colônia vazia, senão o
+      // ninho único do centro cai em cima da comida central.
+      const duelMap = map.some((v, i) => v === 2 && i % 256 < 100);
+      const app = duelMap ? App.with_colonies(seed, c.ants, 2) : new App(seed, c.ants);
+      if (duelMap) app.set_colony_ants(1, 0);
       app.set_map(map);
       app.set_growth(growth);
-      for (const [name, value] of Object.entries(c.params)) app.set_param(name, value);
+      for (const [name, value] of Object.entries(c.params)) app.set_colony_param(0, name, value);
       runs.push(Array.from(app.curve(ticks, every)));
       ants[k].push(app.ants_of(0));
       app.free();

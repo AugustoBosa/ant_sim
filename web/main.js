@@ -1,14 +1,38 @@
 import { setup } from './experimento.js';
 import { course, overprint } from './percurso.js';
+import { isDark } from './site.js';
+import { readPreset, PARAMS } from './preset.js';
+import { mountHelp } from './ajuda.js';
 
 const $ = (id) => document.getElementById(id);
 const params = [...document.querySelectorAll('[data-param]')];
 const fmt = (n, d = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
+// Preset da URL (links do guia): aplica nos controles antes de criar a simulação.
+const preset = readPreset(location.search);
+const setVal = (id, v) => { const el = $(id); if (el && v !== undefined) el.value = v; };
+for (const k of ['seed', 'colonias', 'formigas', ...PARAMS]) setVal(k, preset[k]);
+setVal('velocidade', preset.vel);
+if (preset.crescimento !== undefined) $('crescimento').checked = preset.crescimento;
+
 // Cada slider mostra seu valor no <output> ao lado.
 for (const el of document.querySelectorAll('input[type=range]')) {
   const out = document.querySelector(`output[for="${el.id}"]`);
-  el.addEventListener('input', () => { out.textContent = fmt(Number(el.value), Number(el.dataset.digits || 0)); });
+  const show = () => { out.textContent = fmt(Number(el.value), Number(el.dataset.digits || 0)); };
+  el.addEventListener('input', show);
+  show();
+}
+
+// Legenda do rodapé liga/desliga cada camada da sobreimpressão; a escolha fica salva.
+const layers = { nests: true, foods: true, legs: true, ...JSON.parse(localStorage.getItem('camadas') || '{}') };
+for (const b of document.querySelectorAll('[data-layer]')) {
+  b.setAttribute('aria-pressed', layers[b.dataset.layer]);
+  b.onclick = () => {
+    layers[b.dataset.layer] = !layers[b.dataset.layer];
+    b.setAttribute('aria-pressed', layers[b.dataset.layer]);
+    localStorage.setItem('camadas', JSON.stringify(layers));
+    dispatchEvent(new Event('camadas'));
+  };
 }
 
 // Abas Simulação / Experimento: trocam o painel do trilho e a vista principal.
@@ -36,6 +60,8 @@ try {
   const { default: init, App } = await import('./pkg/ant_sim.js');
   await init();
   start(App);
+  mountHelp(App);
+  if (preset.aba) select(true);
 } catch (e) {
   $('info').textContent = '';
   $('erro').textContent = `Não foi possível carregar a simulação: ${e.message}. Recarregue a página; se continuar, o navegador pode não ter suporte a WebAssembly.`;
@@ -61,6 +87,7 @@ function start(App) {
     base = App.with_colonies(seed, 0, k);
     for (const el of params) app.set_param(el.dataset.param, Number(el.value));
     app.set_growth($('crescimento').checked);
+    app.set_dark(isDark());
     // Comida inicial: no meio, à mesma distância dos dois ninhos; com 1 colônia, a meio caminho da borda.
     if (k > 1) draw(canvas.width / 2, canvas.height / 2, 8, 2);
     else draw(canvas.width * 3 / 4, canvas.height / 4, 6, 2);
@@ -102,6 +129,8 @@ function start(App) {
   $('crescimento').onchange = (e) => app.set_growth(e.target.checked);
   $('formigas').addEventListener('input', (e) => app.set_ants(Number(e.target.value)));
   for (const el of params) el.addEventListener('input', () => setParam(el));
+  addEventListener('theme', (e) => { app.set_dark(e.detail); n = 0; });
+  addEventListener('camadas', () => { n = 0; });
 
   // Barra de escala: 50 células na largura atual do mapa.
   new ResizeObserver(() => { document.querySelector('.scale i').style.width = `${50 * canvas.clientWidth / canvas.width}px`; }).observe(canvas);
@@ -121,7 +150,7 @@ function start(App) {
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
     // Ninhos, controles e percurso mudam devagar: recalcula a cada ~meio segundo.
-    if (n-- <= 0) { $('over').innerHTML = overprint(course(app.map())); n = 30; }
+    if (n-- <= 0) { $('over').innerHTML = overprint(course(app.map()), layers); n = 30; }
     team(0);
     if (two()) team(1);
     $('info').textContent = `seed ${seed} · tick ${fmt(app.tick())} · ${fps} FPS`;

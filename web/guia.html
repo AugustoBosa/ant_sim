@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia — ant_sim</title>
+<meta name="description" content="Como usar o ant_sim: cada controle explicado, tutoriais passo a passo e perguntas frequentes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./">ant_sim</a>
+  <nav class="nav" aria-label="Páginas"><a href="./">Início</a><a href="sim.html">Simulação</a><a href="guia.html" aria-current="page">Guia</a></nav>
+  <button class="theme" data-theme-toggle aria-label="Mapa noturno"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 12.5A7 7 0 0 1 7.5 4a7 7 0 1 0 8.5 8.5z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4"/></svg></button>
+</header>
+
+<div class="guide">
+  <nav class="toc" aria-label="Nesta página">
+    <b>Guia de uso</b>
+    <a href="#tela">A tela</a><a href="#pincel">Pincel</a><a href="#colonias">Colônias</a><a href="#comportamento">Comportamento</a><a href="#placar">Placar e legenda</a><a href="#experimento">Experimento</a>
+    <b>Tutoriais</b>
+    <a href="#t1">Primeira trilha</a><a href="#t2">Labirinto</a><a href="#t3">Duelo e combate</a><a href="#t4">Comparar A × B</a>
+    <b>Dúvidas</b>
+    <a href="#faq">Perguntas frequentes</a>
+  </nav>
+
+  <article class="doc">
+    <h1>Guia</h1>
+    <p class="lead">O ant_sim simula formigas que acham comida sem mapa e sem memória. Aqui está o que cada controle faz, quatro tutoriais curtos e as dúvidas mais comuns.</p>
+
+    <h2 id="tela">A tela</h2>
+    <p>À esquerda fica o trilho amarelo com os controles, em duas abas: <b>Simulação</b> e <b>Experimento</b>. O resto da tela é o mapa, que você desenha com o mouse ou o dedo. Em cima do mapa ficam <b>Pausar</b> e a <b>velocidade</b> (1× a 10× passos por quadro). Embaixo, o placar, a legenda e a escala. No celular, o mapa vem primeiro e os controles ficam abaixo.</p>
+    <p>O botão redondo ao lado do nome troca entre o mapa claro e o noturno. A escolha fica salva neste navegador.</p>
+
+    <h2 id="pincel">Pincel</h2>
+    <dl>
+      <dt>Comida</dt><dd>Pinta montes de comida. Cada célula tem várias porções; as formigas levam uma por vez.</dd>
+      <dt>Parede</dt><dd>As formigas não atravessam paredes, mas o cheiro também não passa por elas.</dd>
+      <dt>Borracha</dt><dd>Apaga comida e paredes. Não apaga os ninhos.</dd>
+    </dl>
+    <div data-help-list="raio"></div>
+
+    <h2 id="colonias">Colônias</h2>
+    <dl>
+      <dt>Seed</dt><dd>O número que alimenta o sorteio. Mesma seed com os mesmos ajustes e o mesmo desenho dá sempre o mesmo resultado.</dd>
+      <dt>Colônias</dt><dd>1 colônia com o ninho no centro, ou 2 (azul à esquerda, laranja à direita) disputando a mesma comida.</dd>
+      <dt>Crescimento</dt><dd>Comida entregue vira formigas novas. Sem comida, a reserva acaba e as formigas morrem; a colônia pode ser extinta.</dd>
+      <dt>Reiniciar com estes valores</dt><dd>Recomeça do zero com a seed, as colônias e as formigas escolhidas. Os outros ajustes valem na hora, sem reiniciar.</dd>
+    </dl>
+    <div data-help-list="formigas"></div>
+
+    <h2 id="comportamento">Comportamento</h2>
+    <p>Com 2 colônias, escolha antes <b>Ambas</b>, <b>Azul</b> ou <b>Laranja</b> para ajustar uma colônia só. Cada slider tem um botão <b>?</b> no simulador com um diagrama e duas simulações reais lado a lado, uma com o valor baixo e outra com o alto.</p>
+    <div data-help-list="evaporation sensor_angle sensor_dist turn aggression noise"></div>
+
+    <h2 id="placar">Placar e legenda</h2>
+    <p>O placar mostra quanta comida cada colônia levou ao ninho e, com crescimento ou duelo, quantas formigas ela tem agora. Em roxo, por cima do mapa, fica a <b>sobreimpressão</b>, como num mapa de orientação:</p>
+    <dl>
+      <dt>Triângulo</dt><dd>Um ninho (a largada).</dd>
+      <dt>Círculo numerado</dt><dd>Um monte de comida (um ponto de controle). Grãos soltos, com menos de 3 células, não ganham círculo.</dd>
+      <dt>Linha</dt><dd>O percurso de cada ninho até a comida mais próxima, em linha reta. Não é a rota das formigas: é a referência para comparar com ela.</dd>
+    </dl>
+    <p>Clique em <b>ninho</b>, <b>comida</b> ou <b>percurso</b> na legenda para esconder ou mostrar cada camada. A barra de escala mede 50 células na largura atual do mapa.</p>
+
+    <h2 id="experimento">Experimento</h2>
+    <p>Compara duas configurações, A e B, no mapa que você desenhou, sempre com a comida inteira. Roda num processo separado, então a página continua respondendo.</p>
+    <dl>
+      <dt>Separadas</dt><dd>Cada configuração roda sozinha no mapa, nas seeds de 1 a N. Num mapa de duas colônias, ela usa o ninho da esquerda.</dd>
+      <dt>Duelo</dt><dd>A no ninho da esquerda e B no da direita, no mesmo mapa, disputando a comida.</dd>
+      <dt>Resultado</dt><dd>Curva da comida coletada (linha = média, faixa = mínimo a máximo entre as seeds), tick em que cada uma chegou à metade da comida, vitórias por seed no duelo e uma tabela.</dd>
+    </dl>
+
+    <h2 id="tutoriais">Tutoriais</h2>
+    <section class="tut" id="t1">
+      <h3><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3l8 14H3z"/></svg>Primeira trilha</h3>
+      <ol>
+        <li>Abra o simulador com o botão abaixo: 1 colônia, comida no canto.</li>
+        <li>Espere uns segundos: formigas espalhadas, depois uma trilha verde até a comida.</li>
+        <li>Pinte um segundo monte de comida do outro lado do ninho e veja uma segunda trilha surgir.</li>
+        <li>Apague o primeiro monte com a borracha: a trilha antiga some aos poucos.</li>
+      </ol>
+      <a class="btn primary" href="sim.html?colonias=1&amp;seed=1">Abrir no simulador</a>
+    </section>
+    <section class="tut" id="t2">
+      <h3><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 4h16M3 11h10M9 18h10"/></svg>Labirinto</h3>
+      <ol>
+        <li>Abra o simulador e escolha o pincel <b>Parede</b>, tamanho 2.</li>
+        <li>Desenhe uma parede entre o ninho e a comida, deixando uma passagem estreita.</li>
+        <li>Veja as formigas acharem a passagem. Com <b>Distância dos sensores</b> alta, elas demoram mais, porque cheiram por cima da parede.</li>
+        <li>Abra uma segunda passagem mais curta: em pouco tempo a trilha migra para ela.</li>
+      </ol>
+      <a class="btn primary" href="sim.html?colonias=1&amp;formigas=1500">Abrir no simulador</a>
+    </section>
+    <section class="tut" id="t3">
+      <h3><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/></svg>Duelo e combate</h3>
+      <ol>
+        <li>Abra o preset: 2 colônias, crescimento ligado, agressividade 0,3.</li>
+        <li>Acompanhe o placar: quem leva mais comida ganha formigas novas.</li>
+        <li>Escolha <b>Laranja</b> em Comportamento e suba a agressividade para 0,8. Brigar custa formigas: veja se compensa.</li>
+      </ol>
+      <a class="btn primary" href="sim.html?colonias=2&amp;crescimento=1&amp;aggression=0.3">Abrir no simulador</a>
+    </section>
+    <section class="tut" id="t4">
+      <h3><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 18 9 9l4 5 6-10"/></svg>Comparar A × B</h3>
+      <ol>
+        <li>Abra o preset: já vai direto para a aba Experimento.</li>
+        <li>Em B, mude o <b>Ruído</b> para 0,6 e deixe A com 0,15.</li>
+        <li>Use 10 seeds e 3000 ticks e clique em <b>Rodar experimento</b>.</li>
+        <li>Leia a curva e a tabela: a faixa mostra o quanto o resultado varia de seed para seed.</li>
+      </ol>
+      <a class="btn primary" href="sim.html?colonias=2&amp;aba=experimento">Abrir no simulador</a>
+    </section>
+
+    <h2 id="faq">Perguntas frequentes</h2>
+    <details><summary>Como as formigas acham comida sem mapa?</summary><p>Cada formiga só cheira o feromônio à frente, vira para onde cheira mais e deixa o seu rastro. Quem acha comida volta deixando feromônio de comida; quem segue esse cheiro chega lá e reforça a trilha. Rotas curtas são reforçadas mais vezes antes de evaporar, por isso vencem.</p></details>
+    <details><summary>O que é a seed e por que o resultado se repete?</summary><p>Toda a aleatoriedade da simulação vem de um sorteio que começa na seed. Com a mesma seed, os mesmos ajustes e o mesmo desenho, o resultado é idêntico. É isso que torna o Experimento justo: A e B rodam nas mesmas seeds.</p></details>
+    <details><summary>Por que minha colônia foi extinta?</summary><p>Com crescimento ligado, cada formiga consome a reserva da colônia. Se a comida entregue não cobre esse consumo, as formigas morrem. Brigar muito (agressividade alta) acelera isso.</p></details>
+    <details><summary>Por que A e B deram quase o mesmo resultado?</summary><p>Se a comida do mapa acaba nos dois casos, o total final fica igual. Compare o tick até a metade da comida, ou pinte mais comida, ou use menos ticks.</p></details>
+    <details><summary>O que são o triângulo, os círculos e a linha roxa?</summary><p>É a sobreimpressão, como num mapa de orientação: triângulo é o ninho, círculo numerado é um monte de comida e a linha é a distância reta do ninho até a comida mais próxima. Você pode esconder cada um na legenda do rodapé.</p></details>
+    <details><summary>Funciona no celular?</summary><p>Sim. O mapa aceita toque para pintar, e os controles ficam abaixo dele. O Experimento roda no celular, mas com muitas seeds pode demorar.</p></details>
+  </article>
+</div>
+
+<footer class="page-foot">
+  <span>ant_sim · simulação determinística em Rust + WebAssembly</span>
+  <a href="https://github.com/AugustoBosa/ant_sim">Código no GitHub</a>
+</footer>
+<script type="module">
+  import './site.js';
+  import { HELP } from './ajuda.js';
+  // Os textos dos controles vêm da mesma fonte que os pop-ups (?) do simulador.
+  for (const box of document.querySelectorAll('[data-help-list]')) {
+    box.outerHTML = `<dl>${box.dataset.helpList.split(' ').map((k) => `<dt>${HELP[k].title}</dt><dd>${HELP[k].text}</dd>`).join('')}</dl>`;
+  }
+</script>
+</body>
+</html>

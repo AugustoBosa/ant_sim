@@ -1,0 +1,18 @@
+// Testes dos presets por URL: node --test tests-web/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readPreset, presetUrl } from '../web/preset.js';
+
+test('readPreset: números conhecidos, crescimento e aba', () => {
+  assert.deepEqual(readPreset('?seed=7&colonias=2&noise=0.4&crescimento=1&aba=experimento'),
+    { seed: 7, colonias: 2, noise: 0.4, crescimento: true, aba: 'experimento' });
+});
+
+test('readPreset: ignora chaves desconhecidas e valores não numéricos', () => {
+  assert.deepEqual(readPreset('?seed=abc&foo=1&turn=&aba=outra&crescimento=0'), { crescimento: false });
+});
+
+test('presetUrl: ida e volta', () => {
+  const p = { seed: 3, colonias: 2, crescimento: true };
+  assert.deepEqual(readPreset(presetUrl(p).split('?')[1]), p);
+});

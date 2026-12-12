@@ -1,7 +1,8 @@
 // Painel "Experimento": compara as configurações A e B no mapa da tela, com várias seeds.
 const $ = (id) => document.getElementById(id);
-const COLORS = ['#1f8fd0', '#b8611d']; // as cores dos ninhos azul e laranja (DESIGN.md)
-const INK = { grid: '#ece4cc', text: '#4b4436', label: '#1a1a1a', font: '600 13px "Barlow Condensed", sans-serif' };
+const SWATCH = ['var(--blue)', 'var(--brown)']; // as cores dos ninhos azul e laranja (DESIGN.md)
+let redraw = () => {}; // redesenha o último gráfico quando o tema muda
+if (typeof addEventListener === 'function') addEventListener('theme', () => redraw());
 const NAMES = ['A', 'B'];
 export const EVERY = 50;
 const fmt = (n, d = 0) => n.toLocaleString('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -23,7 +24,7 @@ export function setup(sim) {
   const list = fields();
   const forms = NAMES.map((name, i) => {
     const box = document.createElement('fieldset');
-    box.innerHTML = `<legend><i style="background:${COLORS[i]}"></i>Configuração ${name}</legend>`;
+    box.innerHTML = `<legend><i style="background:${SWATCH[i]}"></i>Configuração ${name}</legend>`;
     const inputs = {};
     for (const f of list) {
       const label = document.createElement('label');
@@ -126,7 +127,7 @@ function show(series, ticks, food, duel, ants) {
   $('resultado').hidden = false;
   $('vazio').hidden = true;
   const rows = series.map((s, i) =>
-    `<tr><th scope="row"><i class="sw" style="background:${COLORS[i]}"></i> ${NAMES[i]}</th>` +
+    `<tr><th scope="row"><i class="sw" style="background:${SWATCH[i]}"></i> ${NAMES[i]}</th>` +
     `<td>${fmt(s.final.mean, 1)}</td><td>${fmt(s.final.sd, 1)}</td><td>${fmt(s.final.min)}</td><td>${fmt(s.final.max)}</td>` +
     `<td>${s.half.mean == null ? '—' : fmt(s.half.mean)}${s.half.reached < s.half.runs ? ` <small>(${s.half.reached} de ${s.half.runs} runs)</small>` : ''}</td></tr>`).join('');
   $('tabela').innerHTML = `<thead><tr><th></th><th>Coletada (média)</th><th>Desvio padrão</th><th>Mínimo</th><th>Máximo</th><th>Tick até metade da comida</th></tr></thead><tbody>${rows}</tbody>`;
@@ -150,6 +151,11 @@ function show(series, ticks, food, duel, ants) {
 }
 
 function draw(series) {
+  redraw = () => draw(series);
+  // Cores do tema atual, lidas dos tokens CSS.
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const COLORS = [css('--blue'), css('--brown')];
+  const INK = { grid: css('--row'), text: css('--ink-2'), label: css('--ink'), paper: css('--paper'), font: '600 13px "Barlow Condensed", sans-serif' };
   const canvas = $('grafico');
   const dpr = window.devicePixelRatio || 1;
   const W = canvas.clientWidth, H = canvas.clientHeight;
@@ -223,7 +229,7 @@ function draw(series) {
       ctx.beginPath(); ctx.moveTo(x(hover), pad.t); ctx.lineTo(x(hover), H - pad.b); ctx.stroke();
       series.forEach((s, i) => {
         ctx.fillStyle = COLORS[i];
-        ctx.strokeStyle = '#fff';
+        ctx.strokeStyle = INK.paper;
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(x(hover), y(s.mean[hover]), 4, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
       });
@@ -240,7 +246,7 @@ function draw(series) {
     frame(i);
     tip.hidden = false;
     tip.innerHTML = `<strong>tick ${fmt((i + 1) * EVERY)}</strong>` + series.map((s, k) =>
-      `<div><i class="sw" style="background:${COLORS[k]}"></i> ${NAMES[k]}: ${fmt(s.mean[i], 1)} <small>(${fmt(s.min[i])}–${fmt(s.max[i])})</small></div>`).join('');
+      `<div><i class="sw" style="background:${SWATCH[k]}"></i> ${NAMES[k]}: ${fmt(s.mean[i], 1)} <small>(${fmt(s.min[i])}–${fmt(s.max[i])})</small></div>`).join('');
     const left = Math.min(x(i) + 12, W - tip.offsetWidth);
     tip.style.left = `${left}px`;
     tip.style.top = `${pad.t}px`;

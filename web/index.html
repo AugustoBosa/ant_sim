@@ -3,112 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ant_sim — simulador de colônia de formigas</title>
-<meta name="description" content="Formigas sem mapa e sem memória acham comida seguindo trilhas de feromônio. Pinte comida e paredes, ajuste o comportamento e compare configurações.">
+<title>ant_sim — formigas sem mapa acham o caminho</title>
+<meta name="description" content="Simulação de colônia de formigas no navegador: sem mapa e sem memória, as formigas acham comida seguindo trilhas de feromônio. Desenhe, ajuste e compare.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
 </head>
 <body>
-<aside class="rail" aria-label="Controles">
-  <div class="brand"><h1>ant_sim</h1><span class="num" id="info" aria-live="off">carregando…</span></div>
-  <div role="tablist" aria-label="Vistas">
-    <button role="tab" id="t-sim" aria-controls="p-sim" aria-selected="true">Simulação</button>
-    <button role="tab" id="t-exp" aria-controls="p-exp" aria-selected="false" tabindex="-1">Experimento</button>
-  </div>
+<header class="top">
+  <a class="logo" href="./">ant_sim</a>
+  <nav class="nav" aria-label="Páginas"><a href="./" aria-current="page">Início</a><a href="sim.html">Simulação</a><a href="guia.html">Guia</a></nav>
+  <button class="theme" data-theme-toggle aria-label="Mapa noturno"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 12.5A7 7 0 0 1 7.5 4a7 7 0 1 0 8.5 8.5z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4"/></svg></button>
+</header>
 
-  <div class="panel" id="p-sim" role="tabpanel" aria-labelledby="t-sim">
-    <section>
-      <h2>Pincel</h2>
-      <div class="brushes" role="radiogroup" aria-label="Pincel">
-        <label><input type="radio" name="pincel" value="2" checked><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/></svg>Comida</label>
-        <label><input type="radio" name="pincel" value="1"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="8" width="16" height="6" fill="currentColor"/></svg>Parede</label>
-        <label><input type="radio" name="pincel" value="0"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5.5 16.5 11-11m-11 0 11 11"/></svg>Borracha</label>
+<main>
+  <section class="sheet" aria-label="ant_sim">
+    <div class="map">
+      <div class="frame">
+        <canvas id="tela" width="256" height="144" aria-label="Simulação ao vivo: duas colônias disputando a comida do centro"></canvas>
+        <svg id="over" class="over" viewBox="0 0 256 144" aria-hidden="true"></svg>
       </div>
-      <div class="field"><label for="raio">Tamanho do pincel</label><output for="raio" class="num">3</output><input id="raio" type="range" min="0" max="10" value="3"></div>
-    </section>
-    <section>
-      <h2>Colônias</h2>
-      <div class="field"><label for="seed">Seed</label><input id="seed" type="number" value="1" min="0"></div>
-      <div class="field"><label for="colonias">Colônias</label><select id="colonias"><option value="1">1</option><option value="2">2 (competindo)</option></select></div>
-      <div class="field"><label for="formigas">Formigas por colônia</label><output for="formigas" class="num">1000</output><input id="formigas" type="range" min="0" max="5000" step="100" value="1000"></div>
-      <label class="check"><input id="crescimento" type="checkbox"> Crescimento</label>
-      <p class="hint">Comida entregue vira formigas novas; sem comida, a reserva acaba e as formigas morrem.</p>
-      <button id="reiniciar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/><path d="M2 2v3.5h3.5"/></svg>Reiniciar com estes valores</button>
-    </section>
-    <section>
-      <h2>Comportamento</h2>
-      <div class="seg" role="radiogroup" aria-label="Ajustar colônia" id="ajustar" hidden>
-        <label><input type="radio" name="ajustar" value="-1" checked>Ambas</label>
-        <label><input type="radio" name="ajustar" value="0"><i class="sw a"></i>Azul</label>
-        <label><input type="radio" name="ajustar" value="1"><i class="sw b"></i>Laranja</label>
-      </div>
-      <div class="field"><label for="evaporation">Persistência do feromônio</label><output for="evaporation" class="num">0,995</output><input id="evaporation" data-param="evaporation" data-digits="3" type="range" min="0.97" max="1" step="0.001" value="0.995"></div>
-      <div class="field"><label for="sensor_angle">Ângulo dos sensores</label><output for="sensor_angle" class="num">0,60</output><input id="sensor_angle" data-param="sensor_angle" data-digits="2" type="range" min="0.1" max="1.5" step="0.05" value="0.6"></div>
-      <div class="field"><label for="sensor_dist">Distância dos sensores</label><output for="sensor_dist" class="num">5</output><input id="sensor_dist" data-param="sensor_dist" type="range" min="2" max="15" step="1" value="5"></div>
-      <div class="field"><label for="turn">Força do giro</label><output for="turn" class="num">0,35</output><input id="turn" data-param="turn" data-digits="2" type="range" min="0.05" max="1" step="0.05" value="0.35"></div>
-      <div class="field" title="Chance de atacar uma formiga inimiga vizinha; com crescimento, cada formiga custa mais"><label for="aggression">Agressividade</label><output for="aggression" class="num">0,00</output><input id="aggression" data-param="aggression" data-digits="2" type="range" min="0" max="1" step="0.05" value="0"></div>
-      <div class="field"><label for="noise">Ruído</label><output for="noise" class="num">0,15</output><input id="noise" data-param="noise" data-digits="2" type="range" min="0" max="1" step="0.05" value="0.15"></div>
-    </section>
-  </div>
+    </div>
+    <div class="controls">
+      <h1>Formigas sem mapa acham o caminho.</h1>
+      <p>Cada formiga só cheira o feromônio à sua frente e deixa o seu. Ninguém sabe onde está a comida, e mesmo assim as rotas aparecem. Este mapa está rodando agora, ao vivo.</p>
+      <table class="cd" aria-label="Para onde ir">
+        <tr><td class="sym"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3l10 17H3z"/></svg></td><td><a href="sim.html"><strong>Abrir a simulação</strong><span>Pinte comida e paredes, mude o comportamento, veja as rotas surgirem.</span></a></td></tr>
+        <tr><td class="sym"><b>1</b></td><td><a href="sim.html?colonias=2&amp;aggression=0.3"><strong>Duas colônias brigando</strong><span>Azul e laranja disputam a mesma comida; com agressividade, lutam.</span></a></td></tr>
+        <tr><td class="sym"><b>2</b></td><td><a href="sim.html?aba=experimento"><strong>Comparar A × B</strong><span>Roda duas configurações em várias seeds e mostra quem coleta mais.</span></a></td></tr>
+        <tr><td class="sym"><b>3</b></td><td><a href="guia.html"><strong>Ler o guia</strong><span>Como usar, tutoriais passo a passo e perguntas frequentes.</span></a></td></tr>
+        <tr class="go"><td class="sym"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10"/><circle cx="13" cy="13" r="6"/></svg></td><td><a href="#como"><strong>Como funciona</strong><span>Três regras simples, explicadas abaixo.</span></a></td></tr>
+      </table>
+    </div>
+  </section>
 
-  <div class="panel" id="p-exp" role="tabpanel" aria-labelledby="t-exp" hidden>
-    <section>
-      <h2>Configurações</h2>
-      <div id="configs"></div>
-    </section>
-    <section>
-      <h2>Execução</h2>
-      <div class="field"><label for="modo">Modo</label><select id="modo"><option value="separado">Separadas</option><option value="duelo">Duelo</option></select></div>
-      <p class="hint">Separadas: cada uma sozinha no mapa. Duelo: A no ninho da esquerda, B no da direita.</p>
-      <div class="field"><label for="seeds">Seeds</label><input id="seeds" type="number" min="1" max="30" value="10"></div>
-      <div class="field"><label for="ticks">Ticks</label><input id="ticks" type="number" min="100" max="20000" step="100" value="3000"></div>
-      <label class="check"><input id="exp-crescimento" type="checkbox"> Com crescimento</label>
-      <button id="rodar" class="primary">Rodar experimento</button>
-      <p class="hint num" id="progresso" aria-live="polite"></p>
-    </section>
-  </div>
-</aside>
-
-<main class="map" id="sim">
-  <div class="frame">
-    <canvas id="tela" width="256" height="144" aria-label="Mapa da simulação: arraste para pintar com o pincel escolhido"></canvas>
-    <svg id="over" viewBox="0 0 256 144" aria-hidden="true"></svg>
-  </div>
-  <div class="tools">
-    <button class="primary" id="pausa"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><span>Pausar</span></button>
-    <label class="vel"><span>Velocidade</span><select id="velocidade"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>
-  </div>
-  <p id="erro" role="alert"></p>
+  <section class="how" id="como" aria-labelledby="como-h">
+    <h2 id="como-h">Três regras e mais nada</h2>
+    <p>Nenhuma formiga tem mapa ou memória. O caminho é o resultado de milhares delas repetindo isto a cada passo.</p>
+    <ol class="steps">
+      <li><canvas data-diagram="sensor_angle" aria-label="Diagrama: a formiga cheira três pontos à frente"></canvas><h3>1. Cheirar à frente</h3><p>Três sensores, um no centro e dois abertos em ângulo, medem o feromônio a alguns passos de distância.</p></li>
+      <li><canvas data-diagram="turn" aria-label="Diagrama: a formiga vira na direção do cheiro"></canvas><h3>2. Virar para o cheiro</h3><p>Se um lado cheira mais, ela vira para ele. Um pouco de ruído faz ela às vezes explorar outro rumo.</p></li>
+      <li><canvas data-diagram="evaporation" aria-label="Diagrama: o rastro evapora com o tempo"></canvas><h3>3. Deixar rastro, que evapora</h3><p>Quem leva comida deixa feromônio de comida; quem sai do ninho, de casa. Rotas curtas são reforçadas antes de evaporar, e vencem.</p></li>
+    </ol>
+  </section>
 </main>
 
-<section class="exp" id="experimento" aria-labelledby="exp-h">
-  <h2 id="exp-h">Experimento</h2>
-  <p class="lede">Roda A e B no mapa que você desenhou, com a comida inteira e as seeds de 1 a N, e compara a comida coletada. Ajuste as configurações e a execução no painel ao lado.</p>
-  <p id="exp-erro" role="alert"></p>
-  <p class="empty" id="vazio">Nenhum experimento rodado ainda.</p>
-  <div id="resultado" hidden>
-    <div class="legend" id="legenda"><span><i class="ln a"></i>A</span><span><i class="ln b"></i>B</span><span>linha = média · faixa = mínimo a máximo entre as seeds</span></div>
-    <div class="area">
-      <canvas id="grafico" aria-label="Comida coletada acumulada por tick, configurações A e B"></canvas>
-      <div id="dica" class="num" hidden></div>
-    </div>
-    <p id="resumo"></p>
-    <table id="tabela" aria-label="Comida coletada ao final"></table>
-  </div>
-</section>
-
-<footer class="score num" aria-live="off">
-  <div class="team" id="team0"><i class="sw a"></i><div><b id="v0">0</b><small id="s0">coletada</small></div></div>
-  <div class="team" id="team1" hidden><i class="sw b"></i><div><b id="v1">0</b><small id="s1">laranja</small></div></div>
-  <ul class="key" aria-label="Legenda do mapa">
-    <li><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5l5.5 9.5h-11z"/></svg>ninho</li>
-    <li><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/></svg>comida</li>
-    <li><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h12"/></svg>percurso</li>
-  </ul>
-  <div class="scale" aria-label="Escala: 50 células"><i></i>50 células</div>
+<footer class="page-foot">
+  <span>ant_sim · simulação determinística em Rust + WebAssembly</span>
+  <a href="https://github.com/AugustoBosa/ant_sim">Código no GitHub</a>
+  <a href="guia.html#faq">Perguntas frequentes</a>
 </footer>
-<script type="module" src="main.js"></script>
+<script type="module" src="home.js"></script>
 </body>
 </html>
