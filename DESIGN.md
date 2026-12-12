@@ -1,0 +1,110 @@
+---
+name: ant_sim
+description: Simulação de colônia de formigas lida como um mapa de orientação.
+colors:
+  map-paper: "#ffffff"
+  open-land: "#f6cf5d"
+  open-land-tint: "#fbe7a6"
+  map-black: "#1a1a1a"
+  ink-muted: "#4b4436"
+  rule: "#e7dcb8"
+  colony-blue: "#1f8fd0"
+  colony-brown: "#b8611d"
+  food-green: "#49a447"
+  overprint: "#b0247a"
+  overprint-deep: "#941d66"
+  error: "#b3261e"
+typography:
+  display:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "40px"
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "28px"
+    fontWeight: 700
+    lineHeight: 1
+  label:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+    letterSpacing: "0.07em"
+  body:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.45
+  figure:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "26px"
+    fontWeight: 700
+    fontFeature: "tnum"
+rounded:
+  control: "6px"
+spacing:
+  xs: "6px"
+  sm: "12px"
+  md: "16px"
+  lg: "24px"
+components:
+  button-primary:
+    backgroundColor: "{colors.overprint}"
+    textColor: "{colors.map-paper}"
+    rounded: "{rounded.control}"
+    padding: "7px 14px"
+  button-primary-hover:
+    backgroundColor: "{colors.overprint-deep}"
+  button:
+    backgroundColor: "{colors.map-paper}"
+    textColor: "{colors.map-black}"
+    rounded: "{rounded.control}"
+    padding: "7px 14px"
+  button-hover:
+    backgroundColor: "{colors.open-land-tint}"
+  rail:
+    backgroundColor: "{colors.open-land}"
+    width: "320px"
+  brush-selected:
+    backgroundColor: "{colors.overprint}"
+    textColor: "{colors.map-paper}"
+---
+
+# ant_sim — design
+
+## Overview
+**North Star: o mapa de orientação.** A simulação é o mapa; as rotas que as formigas descobrem são o percurso. O mundo empresta quatro coisas e só elas: paleta de mapa (cores da norma de mapas de orientação), tipo (Barlow), densidade de legenda e a sobreimpressão roxa como gesto de assinatura. Layout, navegação e controles são os padrões da web: trilho lateral com abas, sliders, selects, tabela.
+
+## Colors
+- `map-paper` é o fundo do mapa e dos painéis. O render do WASM (`sim/src/wasm.rs`) usa as mesmas cores: paredes `map-black`, comida `food-green`, ninhos `colony-blue` / `colony-brown`; rastros são misturas do papel com versões claras dessas cores.
+- `open-land` só no trilho de controles (o amarelo de campo aberto). `open-land-tint` é o hover.
+- `colony-blue` (água) e `colony-brown` (curva de nível) identificam as colônias azul e laranja **e** as configurações A e B do experimento: uma cor por time em toda a página.
+- `overprint` é reservado ao que é percurso: triângulo de largada, círculos de controle, linha ninho→comida, a ação principal (Pausar, Rodar experimento, pincel ativo) e o foco. Nunca como decoração.
+- Texto secundário é `ink-muted`, um marrom tirado do mundo, não cinza.
+
+## Typography
+Barlow Condensed para títulos, rótulos de seção (caixa alta, tracking 0.07em) e números do placar; Barlow para corpo e controles. Números tabulares em placar, tabela, sliders e info.
+
+## Layout
+Desktop: grade `320px | 1fr`; trilho ocupa a altura toda; o mapa é 16:9 centralizado com moldura preta de 1.5px e ferramentas no canto superior direito; rodapé com placar, legenda dos símbolos e barra de escala real (50 células na largura atual). A aba Experimento troca o painel do trilho (configurações e execução) e a vista principal (gráfico, resumo, tabela).
+Abaixo de 900px: mapa primeiro, placar, depois o trilho; a página rola.
+
+## Elevation & Depth
+Plano, como papel impresso. Separação por bordas pretas de 1.5–2px e regras `rule`; sem sombras.
+
+## Shapes
+Controles com raio de 6px; abas com cantos superiores arredondados e a faixa roxa de 3px no topo da aba ativa. Símbolos da sobreimpressão: triângulo, círculo e linha, traço de ~0.9 célula.
+
+## Components
+- **Botão**: borda preta 1.5px sobre papel; primário em `overprint`. Desabilitado = 55% de opacidade.
+- **Pincel**: três botões-rádio com ícone desenhado; o ativo vira `overprint`.
+- **Segmentado** (Ambas/Azul/Laranja): o ativo fica preto.
+- **Slider**: `accent-color: overprint`, valor no `<output>` ao lado do rótulo.
+- **Placar**: barra de cor do time + número grande em Barlow Condensed + linha pequena com nome e formigas.
+
+## Do's and Don'ts
+- Faça: use `overprint` apenas para percurso, ação principal e foco.
+- Faça: mantenha as cores dos times idênticas no mapa, no placar e no gráfico.
+- Não faça: modo escuro "de simulador" ou brilhos neon; o mapa é papel.
+- Não faça: rótulos tipo kicker acima de títulos, ou sombras para separar áreas.

@@ -1,6 +1,7 @@
 // Painel "Experimento": compara as configurações A e B no mapa da tela, com várias seeds.
 const $ = (id) => document.getElementById(id);
-const COLORS = ['#338ced', '#e76624']; // paleta categórica escura validada (slots 1 e 2)
+const COLORS = ['#1f8fd0', '#b8611d']; // as cores dos ninhos azul e laranja (DESIGN.md)
+const INK = { grid: '#ece4cc', text: '#4b4436', label: '#1a1a1a', font: '600 13px "Barlow Condensed", sans-serif' };
 const NAMES = ['A', 'B'];
 export const EVERY = 50;
 const fmt = (n, d = 0) => n.toLocaleString('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -12,7 +13,7 @@ function fields() {
     { key: 'ants', label: 'Formigas', el: ants },
     ...[...document.querySelectorAll('[data-param]')].map((el) => ({
       key: el.dataset.param,
-      label: el.closest('label').firstChild.textContent.trim(),
+      label: document.querySelector(`label[for="${el.id}"]`).textContent.trim(),
       el,
     })),
   ];
@@ -22,19 +23,19 @@ export function setup(sim) {
   const list = fields();
   const forms = NAMES.map((name, i) => {
     const box = document.createElement('fieldset');
-    box.innerHTML = `<legend><span class="amostra" style="background:${COLORS[i]}"></span> Configuração ${name}</legend>`;
+    box.innerHTML = `<legend><i style="background:${COLORS[i]}"></i>Configuração ${name}</legend>`;
     const inputs = {};
     for (const f of list) {
       const label = document.createElement('label');
       label.textContent = f.label;
+      label.htmlFor = `cfg-${name}-${f.key}`;
       const input = document.createElement('input');
-      Object.assign(input, { type: 'number', min: f.el.min, max: f.el.max, step: f.el.step || 1, value: f.el.value });
-      label.append(input);
-      box.append(label);
+      Object.assign(input, { id: label.htmlFor, type: 'number', min: f.el.min, max: f.el.max, step: f.el.step || 1, value: f.el.value });
+      box.append(label, input);
       inputs[f.key] = input;
     }
     const copy = document.createElement('button');
-    copy.textContent = 'Copiar valores da tela';
+    copy.textContent = 'Copiar valores da simulação';
     copy.onclick = () => { for (const f of list) inputs[f.key].value = f.el.value; };
     box.append(copy);
     $('configs').append(box);
@@ -123,8 +124,9 @@ function show(series, ticks, food, duel, ants) {
   const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
   const size = ants ? ` Formigas no fim (média): A ${fmt(mean(ants[0]))}, B ${fmt(mean(ants[1]))}.` : '';
   $('resultado').hidden = false;
+  $('vazio').hidden = true;
   const rows = series.map((s, i) =>
-    `<tr><th scope="row"><span class="amostra" style="background:${COLORS[i]}"></span> ${NAMES[i]}</th>` +
+    `<tr><th scope="row"><i class="sw" style="background:${COLORS[i]}"></i> ${NAMES[i]}</th>` +
     `<td>${fmt(s.final.mean, 1)}</td><td>${fmt(s.final.sd, 1)}</td><td>${fmt(s.final.min)}</td><td>${fmt(s.final.max)}</td>` +
     `<td>${s.half.mean == null ? '—' : fmt(s.half.mean)}${s.half.reached < s.half.runs ? ` <small>(${s.half.reached} de ${s.half.runs} runs)</small>` : ''}</td></tr>`).join('');
   $('tabela').innerHTML = `<thead><tr><th></th><th>Coletada (média)</th><th>Desvio padrão</th><th>Mínimo</th><th>Máximo</th><th>Tick até metade da comida</th></tr></thead><tbody>${rows}</tbody>`;
@@ -165,9 +167,9 @@ function draw(series) {
 
   function frame(hover) {
     ctx.clearRect(0, 0, W, H);
-    ctx.font = '12px system-ui';
-    ctx.fillStyle = '#9c9c9c';
-    ctx.strokeStyle = '#2a2a2a';
+    ctx.font = INK.font;
+    ctx.fillStyle = INK.text;
+    ctx.strokeStyle = INK.grid;
     ctx.lineWidth = 1;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
@@ -210,18 +212,18 @@ function draw(series) {
       ends[0] = mid + up;
       ends[1] = mid - up;
     }
-    ctx.fillStyle = '#efefef';
+    ctx.fillStyle = INK.label;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ends.forEach((py, i) => ctx.fillText(NAMES[i], x(n - 1) + 6, py));
 
     if (hover != null) {
-      ctx.strokeStyle = '#9c9c9c';
+      ctx.strokeStyle = INK.text;
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x(hover), pad.t); ctx.lineTo(x(hover), H - pad.b); ctx.stroke();
       series.forEach((s, i) => {
         ctx.fillStyle = COLORS[i];
-        ctx.strokeStyle = '#111';
+        ctx.strokeStyle = '#fff';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(x(hover), y(s.mean[hover]), 4, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
       });
@@ -238,7 +240,7 @@ function draw(series) {
     frame(i);
     tip.hidden = false;
     tip.innerHTML = `<strong>tick ${fmt((i + 1) * EVERY)}</strong>` + series.map((s, k) =>
-      `<div><span class="amostra" style="background:${COLORS[k]}"></span> ${NAMES[k]}: ${fmt(s.mean[i], 1)} <small>(${fmt(s.min[i])}–${fmt(s.max[i])})</small></div>`).join('');
+      `<div><i class="sw" style="background:${COLORS[k]}"></i> ${NAMES[k]}: ${fmt(s.mean[i], 1)} <small>(${fmt(s.min[i])}–${fmt(s.max[i])})</small></div>`).join('');
     const left = Math.min(x(i) + 12, W - tip.offsetWidth);
     tip.style.left = `${left}px`;
     tip.style.top = `${pad.t}px`;

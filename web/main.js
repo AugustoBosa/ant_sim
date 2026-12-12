@@ -1,7 +1,36 @@
 import { setup } from './experimento.js';
+import { course, overprint } from './percurso.js';
 
 const $ = (id) => document.getElementById(id);
 const params = [...document.querySelectorAll('[data-param]')];
+const fmt = (n, d = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// Cada slider mostra seu valor no <output> ao lado.
+for (const el of document.querySelectorAll('input[type=range]')) {
+  const out = document.querySelector(`output[for="${el.id}"]`);
+  el.addEventListener('input', () => { out.textContent = fmt(Number(el.value), Number(el.dataset.digits || 0)); });
+}
+
+// Abas Simulação / Experimento: trocam o painel do trilho e a vista principal.
+const tabs = [$('t-sim'), $('t-exp')];
+function select(exp) {
+  document.body.classList.toggle('exp-on', exp);
+  tabs.forEach((t, i) => {
+    const on = (i === 1) === exp;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  dispatchEvent(new Event('resize')); // o gráfico redesenha no tamanho visível
+}
+tabs.forEach((t, i) => {
+  t.onclick = () => select(i === 1);
+  t.onkeydown = (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    select(i === 0);
+    tabs[i === 0 ? 1 : 0].focus();
+  };
+});
 
 try {
   const { default: init, App } = await import('./pkg/ant_sim.js');
@@ -9,22 +38,25 @@ try {
   start(App);
 } catch (e) {
   $('info').textContent = '';
-  $('erro').textContent = `Não foi possível carregar a simulação: ${e.message}`;
+  $('erro').textContent = `Não foi possível carregar a simulação: ${e.message}. Recarregue a página; se continuar, o navegador pode não ter suporte a WebAssembly.`;
 }
 
 function start(App) {
   const canvas = $('tela');
   const ctx = canvas.getContext('2d');
   // `base` recebe as mesmas pinceladas, mas não roda: guarda o mapa sem a comida já consumida.
-  let app, base, paused = false, frames = 0, fps = 0, last = performance.now();
+  let app, base, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0;
 
   const draw = (x, y, r, brush) => { app.paint(x, y, r, brush); base.paint(x, y, r, brush); };
+  const brush = () => Number(document.querySelector('[name=pincel]:checked').value);
+  const target = () => Number(document.querySelector('[name=ajustar]:checked').value);
+  const two = () => $('colonias').value === '2';
 
   function reset() {
     app?.free();
     base?.free();
     const k = Number($('colonias').value);
-    const seed = Number($('seed').value) >>> 0;
+    seed = Number($('seed').value) >>> 0;
     app = App.with_colonies(seed, Number($('formigas').value), k);
     base = App.with_colonies(seed, 0, k);
     for (const el of params) app.set_param(el.dataset.param, Number(el.value));
@@ -32,11 +64,13 @@ function start(App) {
     // Comida inicial: no meio, à mesma distância dos dois ninhos; com 1 colônia, a meio caminho da borda.
     if (k > 1) draw(canvas.width / 2, canvas.height / 2, 8, 2);
     else draw(canvas.width * 3 / 4, canvas.height / 4, 6, 2);
-    $('ajustar-label').hidden = k < 2;
+    $('ajustar').hidden = k < 2;
+    $('team1').hidden = k < 2;
+    n = 0;
   }
 
   function setParam(el) {
-    const c = Number($('ajustar').value);
+    const c = two() ? target() : -1;
     if (c < 0) app.set_param(el.dataset.param, Number(el.value));
     else app.set_colony_param(c, el.dataset.param, Number(el.value));
   }
@@ -48,37 +82,49 @@ function start(App) {
     const y = Math.floor((e.clientY - box.top) * canvas.height / box.height);
     const [x0, y0] = from ? [lastX, lastY] : [x, y];
     // Preenche a linha desde o último ponto, para um arraste rápido não deixar buracos.
-    const n = Math.max(Math.abs(x - x0), Math.abs(y - y0), 1);
-    for (let i = 1; i <= n; i++) {
-      draw(Math.round(x0 + (x - x0) * i / n), Math.round(y0 + (y - y0) * i / n), Number($('raio').value), Number($('pincel').value));
+    const steps = Math.max(Math.abs(x - x0), Math.abs(y - y0), 1);
+    for (let i = 1; i <= steps; i++) {
+      draw(Math.round(x0 + (x - x0) * i / steps), Math.round(y0 + (y - y0) * i / steps), Number($('raio').value), brush());
     }
     [lastX, lastY] = [x, y];
+    n = 0; // redesenha a sobreimpressão logo
   }
 
   canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); paint(e, false); });
   canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) paint(e, true); });
-  $('pausa').onclick = () => { paused = !paused; $('pausa').textContent = paused ? 'Continuar' : 'Pausar'; };
+  $('pausa').onclick = () => {
+    paused = !paused;
+    $('pausa').querySelector('span').textContent = paused ? 'Continuar' : 'Pausar';
+    $('pausa').querySelector('svg').innerHTML = paused ? '<path d="M4 2.5v11l9-5.5z"/>' : '<rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/>';
+  };
   $('reiniciar').onclick = reset;
   $('colonias').onchange = reset;
   $('crescimento').onchange = (e) => app.set_growth(e.target.checked);
-  $('formigas').oninput = (e) => app.set_ants(Number(e.target.value));
-  for (const el of params) el.oninput = () => setParam(el);
+  $('formigas').addEventListener('input', (e) => app.set_ants(Number(e.target.value)));
+  for (const el of params) el.addEventListener('input', () => setParam(el));
+
+  // Barra de escala: 50 células na largura atual do mapa.
+  new ResizeObserver(() => { document.querySelector('.scale i').style.width = `${50 * canvas.clientWidth / canvas.width}px`; }).observe(canvas);
+
+  const team = (c) => {
+    const ants = app.ants_of(c);
+    $('v' + c).textContent = fmt(app.collected_by(c));
+    // Com crescimento ou duelo (onde há combate), mostra quantas formigas cada colônia tem agora.
+    const counts = $('crescimento').checked || two();
+    const name = two() ? (c ? 'laranja' : 'azul') : 'coletada';
+    $('s' + c).textContent = counts ? `${name} · ${ants ? `${fmt(ants)} formiga${ants > 1 ? 's' : ''}` : 'extinta'}` : name;
+  };
 
   function frame(now) {
     if (!paused) app.step(Number($('velocidade').value));
     ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
-    // Com crescimento ou duelo (onde há combate), mostra quantas formigas cada colônia tem agora.
-    const counts = $('crescimento').checked || $('colonias').value === '2';
-    const team = (name, c) => {
-      const n = app.ants_of(c);
-      return `${name}${app.collected_by(c)}${counts ? ` (${n ? `${n} formiga${n > 1 ? 's' : ''}` : 'extinta'})` : ''}`;
-    };
-    const placar = $('colonias').value === '2'
-      ? `${team('azul ', 0)} · ${team('laranja ', 1)}`
-      : team('coletada ', 0);
-    $('info').textContent = `tick ${app.tick()} · ${placar} · ${fps} FPS`;
+    // Ninhos, controles e percurso mudam devagar: recalcula a cada ~meio segundo.
+    if (n-- <= 0) { $('over').innerHTML = overprint(course(app.map())); n = 30; }
+    team(0);
+    if (two()) team(1);
+    $('info').textContent = `seed ${seed} · tick ${fmt(app.tick())} · ${fps} FPS`;
     requestAnimationFrame(frame);
   }
 

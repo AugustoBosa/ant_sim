@@ -7,12 +7,12 @@ Ant colony simulation in the browser. Ants forage with no map and no memory: the
 
 ## What you can do
 
-- **Watch and paint:** draw food, walls or erase them with the brush; change speed, seed and number of ants per colony.
+- **Watch and paint:** the simulation is drawn like an orienteering map. Draw food, walls or erase them with the brush; change speed, seed and number of ants per colony. A purple overprint marks each nest (start triangle), each food cluster (numbered control circle) and the course from nest to the nearest food.
 - **Tune behavior:** pheromone persistence, sensor angle and distance, turn strength, noise and aggression, for both colonies or for blue and orange separately.
 - **Two colonies:** nests on the left and right, competing for the same food. The score shows what each one collected.
 - **Growth:** delivered food becomes new ants; with no food the colony's reserve runs out and ants die (a colony can go extinct).
 - **Combat:** enemy ants next to each other fight with each colony's aggression. The loser dies and drops its food, which is never lost.
-- **Experiment:** compare configuration A and B over many seeds, each alone on the map or both in a duel on the same map. Collection curves with mean and range, time to half the food, wins per seed and final ant counts. Runs in a Web Worker, on the map you painted but with the food intact.
+- **Experiment** (its own tab): compare configuration A and B over many seeds, each alone on the map or both in a duel on the same map. Collection curves with mean and range, time to half the food, wins per seed and final ant counts. Runs in a Web Worker, on the map you painted but with the food intact.
 
 The simulation is deterministic: the same seed and settings give the same result.
 

@@ -9,3 +9,5 @@ web/pkg/
 Docs/
 .claude/
 graphify-out/
+.impeccable/
+web/mocks/

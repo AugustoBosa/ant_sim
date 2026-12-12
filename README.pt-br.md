@@ -7,12 +7,12 @@ Simulação de colônia de formigas no navegador. As formigas buscam comida sem 
 
 ## O que dá para fazer
 
-- **Assistir e desenhar:** pinte comida e paredes ou apague com o pincel; mude velocidade, seed e formigas por colônia.
+- **Assistir e desenhar:** a simulação é desenhada como um mapa de orientação. Pinte comida e paredes ou apague com o pincel; mude velocidade, seed e formigas por colônia. A sobreimpressão roxa marca cada ninho (triângulo de largada), cada aglomerado de comida (círculo de controle numerado) e o percurso do ninho até a comida mais próxima.
 - **Ajustar o comportamento:** persistência do feromônio, ângulo e distância dos sensores, força do giro, ruído e agressividade, para as duas colônias ou para a azul e a laranja em separado.
 - **Duas colônias:** ninhos à esquerda e à direita, disputando a mesma comida. O placar mostra o que cada uma coletou.
 - **Crescimento:** comida entregue vira formigas novas; sem comida, a reserva da colônia acaba e as formigas morrem (a colônia pode ser extinta).
 - **Combate:** formigas inimigas lado a lado lutam com a agressividade de cada colônia. A que perde morre e larga a comida, que nunca se perde.
-- **Experimento:** compare as configurações A e B em várias seeds, cada uma sozinha no mapa ou as duas em duelo no mesmo mapa. Curvas de coleta com média e faixa, tempo até metade da comida, vitórias por seed e formigas no fim. Roda num Web Worker, no mapa que você desenhou, mas com a comida inteira.
+- **Experimento** (em aba própria): compare as configurações A e B em várias seeds, cada uma sozinha no mapa ou as duas em duelo no mesmo mapa. Curvas de coleta com média e faixa, tempo até metade da comida, vitórias por seed e formigas no fim. Roda num Web Worker, no mapa que você desenhou, mas com a comida inteira.
 
 A simulação é determinística: mesma seed e mesmos ajustes dão o mesmo resultado.
 
