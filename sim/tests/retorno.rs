@@ -27,7 +27,7 @@ fn formigas_com_comida_voltam_para_casa() {
     println!("perdidas {:.1}% · coletadas {collected}", lost * 100.0);
     // Antes de ler o sentido da trilha e explorar sem trilha: 13,2% perdidas, 8553 coletadas.
     // Com o sentido da trilha: ~10% e ~10400. Com integração de caminho perfeita: 0% e 11237.
-    // Com erro acumulado (DRIFT_STEP 0,06): 2,5% e 11159; sem o feromônio de casa seriam 4,2% e 11059.
+    // Com erro acumulado (drift 0,06): 2,5% e 11159; sem o feromônio de casa seriam 4,2% e 11059.
     assert!(lost < 0.04, "{:.1}% das formigas com comida perdidas", lost * 100.0);
     assert!(collected > 10900, "coletou só {collected}");
 }
@@ -67,4 +67,21 @@ fn parede_entre_ninho_e_comida_nao_trava_a_volta() {
     // Sem integração de caminho: 5807. Com ela e sem olhar a parede: ~1000 por seed (presas).
     // Com erro acumulado: 5129; sem o feromônio de casa, 3364: é ele que guia o contorno.
     assert!(total > 4600, "coletou só {total}");
+}
+
+#[test]
+fn erro_do_rumo_ao_ninho_pesa_na_coleta() {
+    // O slider "Erro do rumo ao ninho": muito erro deixa formigas com comida perdidas por mais tempo.
+    let rodar = |drift: f32| {
+        let mut s = Sim::new(1, 600);
+        s.set_param("drift", drift);
+        s.paint(W as i32 / 2 + 60, H as i32 / 2 - 20, 6, Brush::Food);
+        for _ in 0..1200 {
+            s.step();
+        }
+        s.collected()
+    };
+    let (certo, torto) = (rodar(0.0), rodar(0.15));
+    println!("drift 0: {certo} · drift 0,15: {torto}");
+    assert!(torto < certo * 3 / 4, "erro alto não pesou: {certo} contra {torto}");
 }

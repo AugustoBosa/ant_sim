@@ -146,6 +146,25 @@ export const HELP = {
       label(c, `ruído ${r.toFixed(2).replace('.', ',')}`, 10, 20, ink.ink);
     },
   },
+  drift: {
+    title: 'Erro do rumo ao ninho',
+    text: 'Quem carrega comida sabe mais ou menos para que lado fica o ninho, como formigas reais (integração de caminho), e puxa para lá. Esse rumo ganha um pequeno erro aleatório a cada passo, até este valor em radianos, e zera no ninho. Com 0, a volta é quase reta e a trilha de casa pouco importa; com erro alto, a formiga volta torta e depende da trilha de casa para achar o ninho.',
+    low: 0, high: 0.15, unit: 'rad', digits: 2, compare: { param: 'drift' },
+    diagram(c, w, h, t, ink) {
+      // Volta da comida (direita) ao ninho (esquerda) com o rumo errado por um ângulo que cresce com o caminho.
+      const d = sweep(t, 0, 0.15), nx = 30, ny = h / 2, steps = 140, done = Math.floor(((t * 0.35) % 1) * steps);
+      c.fillStyle = ink.purple; c.beginPath(); c.moveTo(nx, ny - 9); c.lineTo(nx + 9, ny + 6); c.lineTo(nx - 9, ny + 6); c.closePath(); c.fill();
+      let x = w - 30, y = h / 2 - 10, a = 0;
+      c.strokeStyle = ink.purple; c.lineWidth = 1.2; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(x, y); c.lineTo(nx, ny); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = ink.ink2; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y);
+      for (let i = 0; i < done && Math.hypot(nx - x, ny - y) > 6; i++) {
+        a = Math.atan2(ny - y, nx - x) + d * 7 * Math.sqrt(i / steps);
+        x += Math.cos(a) * 2.2; y += Math.sin(a) * 2.2; c.lineTo(x, y);
+      }
+      c.stroke(); ant(c, x, y, a, ink.ink);
+      label(c, `erro ${d.toFixed(2).replace('.', ',')} rad/passo`, 10, 20, ink.ink);
+    },
+  },
 };
 
 export const inkColors = () => ({

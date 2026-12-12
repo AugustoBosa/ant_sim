@@ -1,6 +1,6 @@
 // Presets por URL (?seed=3&colonias=2&noise=0.4&aba=experimento): links do guia abrem o
 // simulador já configurado. Só aceita chaves conhecidas com valor numérico; o resto é ignorado.
-export const PARAMS = ['evaporation', 'sensor_angle', 'sensor_dist', 'turn', 'aggression', 'noise'];
+export const PARAMS = ['evaporation', 'sensor_angle', 'sensor_dist', 'turn', 'aggression', 'noise', 'drift'];
 const NUMBERS = ['seed', 'colonias', 'formigas', 'vel', ...PARAMS];
 
 export function readPreset(search) {

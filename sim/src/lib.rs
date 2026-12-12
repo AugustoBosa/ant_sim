@@ -22,8 +22,6 @@ const DOWNHILL: f32 = 0.4;
 const HOME_PULL: f32 = 0.3;
 /// Até quantas células à frente uma parede no rumo do ninho desliga a integração de caminho.
 const WALL_LOOK: i32 = 40;
-/// Erro máximo somado por passo ao rumo do ninho (passeio aleatório: cresce com a raiz dos passos).
-const DRIFT_STEP: f32 = 0.06;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Cell {
@@ -83,6 +81,9 @@ struct Params {
     upkeep: f32,
     /// Chance de atacar uma formiga inimiga na mesma célula. 0 desliga o combate.
     aggression: f32,
+    /// Erro máximo (rad) somado por passo ao rumo do ninho: passeio aleatório, cresce com a raiz
+    /// dos passos. 0 dá integração de caminho perfeita.
+    drift: f32,
 }
 
 const DEFAULT_PARAMS: Params = Params {
@@ -93,6 +94,7 @@ const DEFAULT_PARAMS: Params = Params {
     noise: 0.15,
     upkeep: 0.0005,
     aggression: 0.0,
+    drift: 0.06,
 };
 
 fn index(x: f32, y: f32) -> Option<usize> {
@@ -317,6 +319,7 @@ impl Sim {
             "noise" => p.noise = value.clamp(0.0, 1.0),
             "upkeep" => p.upkeep = value.clamp(0.0, 0.05),
             "aggression" => p.aggression = value.clamp(0.0, 1.0),
+            "drift" => p.drift = value.clamp(0.0, 0.2),
             _ => {}
         }
     }
@@ -431,7 +434,7 @@ impl Sim {
             let field = if a.carrying { &mut c.food } else { &mut c.home };
             field[i] = field[i].max(strength);
             a.age = a.age.saturating_add(1);
-            a.drift += (self.rng.f32() * 2.0 - 1.0) * DRIFT_STEP;
+            a.drift += (self.rng.f32() * 2.0 - 1.0) * p.drift;
             self.ants[n] = a;
         }
         if self.colonies.iter().any(|c| c.params.aggression > 0.0) {
