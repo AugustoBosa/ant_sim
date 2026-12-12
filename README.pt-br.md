@@ -1,7 +1,7 @@
 # Ant Sim: simulador de colônia de formigas online
 [![en](https://img.shields.io/badge/lang-en-red.svg)](README.md) [![pt-br](https://img.shields.io/badge/lang-pt--br-green.svg)](README.pt-br.md)
 
-Simulação de colônia de formigas no navegador. As formigas buscam comida sem mapa: seguem e deixam trilhas de feromônio, e as rotas até a comida surgem disso. Quem carrega comida segue só o feromônio de casa (e vice-versa), dá meia-volta quando a trilha enfraquece à frente e explora quando não há trilha. Como formigas reais, quem carrega comida também sabe para que lado fica o ninho (integração de caminho) e puxa para lá, a menos que haja parede no caminho. Duas colônias podem disputar a mesma comida, crescer com o que levam ao ninho, morrer de fome e lutar.
+Simulação de colônia de formigas no navegador. As formigas buscam comida sem mapa: seguem e deixam trilhas de feromônio, e as rotas até a comida surgem disso. Quem carrega comida segue só o feromônio de casa (e vice-versa), dá meia-volta quando a trilha enfraquece à frente e explora quando não há trilha. Como formigas reais, quem carrega comida também sabe mais ou menos para que lado fica o ninho (integração de caminho) e puxa para lá, a menos que haja parede no caminho. Esse rumo erra mais quanto mais ela anda, então a trilha de casa continua importando: corrige o erro e guia o contorno de paredes. Duas colônias podem disputar a mesma comida, crescer com o que levam ao ninho, morrer de fome e lutar.
 
 **Abrir:** https://augustobosa.github.io/ant_sim/
 

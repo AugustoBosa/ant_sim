@@ -26,9 +26,10 @@ fn formigas_com_comida_voltam_para_casa() {
     let collected: u32 = r.iter().map(|x| x.1).sum();
     println!("perdidas {:.1}% · coletadas {collected}", lost * 100.0);
     // Antes de ler o sentido da trilha e explorar sem trilha: 13,2% perdidas, 8553 coletadas.
-    // Com o sentido da trilha: ~10% e ~10400. Com integração de caminho: 0% e 11237 (5 seeds).
-    assert!(lost < 0.03, "{:.1}% das formigas com comida perdidas", lost * 100.0);
-    assert!(collected > 10800, "coletou só {collected}");
+    // Com o sentido da trilha: ~10% e ~10400. Com integração de caminho perfeita: 0% e 11237.
+    // Com erro acumulado (DRIFT_STEP 0,06): 2,5% e 11159; sem o feromônio de casa seriam 4,2% e 11059.
+    assert!(lost < 0.04, "{:.1}% das formigas com comida perdidas", lost * 100.0);
+    assert!(collected > 10900, "coletou só {collected}");
 }
 
 #[test]
@@ -64,5 +65,6 @@ fn parede_entre_ninho_e_comida_nao_trava_a_volta() {
     let total: u32 = (1..=4).map(com_parede).sum();
     println!("com parede: coletadas {total}");
     // Sem integração de caminho: 5807. Com ela e sem olhar a parede: ~1000 por seed (presas).
-    assert!(total > 5500, "coletou só {total}");
+    // Com erro acumulado: 5129; sem o feromônio de casa, 3364: é ele que guia o contorno.
+    assert!(total > 4600, "coletou só {total}");
 }

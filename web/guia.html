@@ -19,7 +19,8 @@
 </header>
 
 <div class="guide">
-  <nav class="toc" aria-label="Nesta página">
+  <nav class="toc" aria-label="Seções do guia">
+    <p class="lead">Formigas que acham comida sem mapa e sem memória. Escolha um assunto.</p>
     <b>Guia de uso</b>
     <a href="#tela">A tela</a><a href="#pincel">Pincel</a><a href="#colonias">Colônias</a><a href="#comportamento">Comportamento</a><a href="#placar">Placar e legenda</a><a href="#experimento">Experimento</a>
     <b>Tutoriais</b>
@@ -28,55 +29,71 @@
     <a href="#faq">Perguntas frequentes</a>
   </nav>
 
-  <article class="doc">
-    <h1>Guia</h1>
-    <p class="lead">O ant_sim simula formigas que acham comida sem mapa e sem memória. Aqui está o que cada controle faz, quatro tutoriais curtos e as dúvidas mais comuns.</p>
-
-    <h2 id="tela">A tela</h2>
-    <p>À esquerda fica o trilho amarelo com os controles, em duas abas: <b>Simulação</b> e <b>Experimento</b>. O resto da tela é o mapa, que você desenha com o mouse ou o dedo. Em cima do mapa ficam <b>Pausar</b> e a <b>velocidade</b> (1× a 10× passos por quadro). À direita do mapa fica a legenda, com a escala; embaixo, o placar. No celular, o mapa vem primeiro e os controles ficam abaixo.</p>
-    <p>O botão redondo ao lado do nome troca entre o mapa claro e o noturno. A escolha fica salva neste navegador.</p>
-
-    <h2 id="pincel">Pincel</h2>
-    <dl>
-      <dt>Comida</dt><dd>Pinta montes de comida. Cada célula tem várias porções; as formigas levam uma por vez.</dd>
-      <dt>Parede</dt><dd>As formigas não atravessam paredes, mas o cheiro também não passa por elas.</dd>
-      <dt>Borracha</dt><dd>Apaga comida e paredes. Não apaga os ninhos.</dd>
+  <main class="doc">
+    <section class="pane" id="tela">
+      <p class="kicker">Guia de uso</p>
+      <h2>A tela</h2>
+      <p>O simulador tem cinco áreas. No celular, o mapa vem primeiro e os controles ficam abaixo.</p>
+      <dl>
+        <div><dt>Trilho amarelo</dt><dd>À esquerda, com os controles em duas abas: <b>Simulação</b> e <b>Experimento</b>.</dd></div>
+        <div><dt>Mapa</dt><dd>O resto da tela. Você desenha nele com o mouse ou o dedo.</dd></div>
+        <div><dt>Barra do mapa</dt><dd>Em cima do mapa: <b>Pausar</b> e a <b>velocidade</b> (1× a 10× passos por quadro).</dd></div>
+        <div><dt>Legenda</dt><dd>À direita do mapa, com as camadas e a escala.</dd></div>
+        <div><dt>Placar</dt><dd>Embaixo do mapa: comida entregue e formigas de cada colônia.</dd></div>
+        <div><dt>Tema</dt><dd>O botão redondo ao lado do nome troca entre o mapa claro e o noturno. A escolha fica salva neste navegador.</dd></div>
+      </dl>
+    </section>
+    <section class="pane" id="pincel">
+      <p class="kicker">Guia de uso</p>
+      <h2>Pincel</h2>
+      <dl>
+      <div><dt>Comida</dt><dd>Pinta montes de comida. Cada célula tem várias porções; as formigas levam uma por vez.</dd></div>
+      <div><dt>Parede</dt><dd>As formigas não atravessam paredes, mas o cheiro também não passa por elas.</dd></div>
+      <div><dt>Borracha</dt><dd>Apaga comida e paredes. Não apaga os ninhos.</dd></div>
     </dl>
     <div data-help-list="raio"></div>
-
-    <h2 id="colonias">Colônias</h2>
-    <dl>
-      <dt>Seed</dt><dd>O número que alimenta o sorteio. Mesma seed com os mesmos ajustes e o mesmo desenho dá sempre o mesmo resultado.</dd>
-      <dt>Colônias</dt><dd>1 colônia com o ninho no centro, ou 2 (azul à esquerda, laranja à direita) disputando a mesma comida.</dd>
-      <dt>Crescimento</dt><dd>Comida entregue vira formigas novas. Sem comida, a reserva acaba e as formigas morrem; a colônia pode ser extinta.</dd>
-      <dt>Reiniciar com estes valores</dt><dd>Recomeça do zero com a seed, as colônias e as formigas escolhidas. Os outros ajustes valem na hora, sem reiniciar.</dd>
+    </section>
+    <section class="pane" id="colonias">
+      <p class="kicker">Guia de uso</p>
+      <h2>Colônias</h2>
+      <dl>
+      <div><dt>Seed</dt><dd>O número que alimenta o sorteio. Mesma seed com os mesmos ajustes e o mesmo desenho dá sempre o mesmo resultado.</dd></div>
+      <div><dt>Colônias</dt><dd>1 colônia com o ninho no centro, ou 2 (azul à esquerda, laranja à direita) disputando a mesma comida.</dd></div>
+      <div><dt>Crescimento</dt><dd>Comida entregue vira formigas novas. Sem comida, a reserva acaba e as formigas morrem; a colônia pode ser extinta.</dd></div>
+      <div><dt>Reiniciar com estes valores</dt><dd>Recomeça do zero com a seed, as colônias e as formigas escolhidas. Os outros ajustes valem na hora, sem reiniciar.</dd></div>
     </dl>
     <div data-help-list="formigas"></div>
-
-    <h2 id="comportamento">Comportamento</h2>
-    <p>Com 2 colônias, escolha antes <b>Ambas</b>, <b>Azul</b> ou <b>Laranja</b> para ajustar uma colônia só. Cada slider tem um botão <b>?</b> no simulador com um diagrama e duas simulações reais lado a lado, uma com o valor baixo e outra com o alto.</p>
+    </section>
+    <section class="pane" id="comportamento">
+      <p class="kicker">Guia de uso</p>
+      <h2>Comportamento</h2>
+      <p>Com 2 colônias, escolha antes <b>Ambas</b>, <b>Azul</b> ou <b>Laranja</b> para ajustar uma colônia só. Cada slider tem um botão <b>?</b> no simulador com um diagrama e duas simulações reais lado a lado, uma com o valor baixo e outra com o alto.</p>
     <div data-help-list="evaporation sensor_angle sensor_dist turn aggression noise"></div>
-
-    <h2 id="placar">Placar e legenda</h2>
-    <p>O placar mostra quanta comida cada colônia levou ao ninho e, com crescimento ou duelo, quantas formigas ela tem agora. Em roxo, por cima do mapa, fica a <b>sobreimpressão</b>, como num mapa de orientação. A legenda ao lado do mapa liga e desliga cada camada e, ligada, mostra os números dela:</p>
+    </section>
+    <section class="pane" id="placar">
+      <p class="kicker">Guia de uso</p>
+      <h2>Placar e legenda</h2>
+      <p>O placar mostra quanta comida cada colônia levou ao ninho e, com crescimento ou duelo, quantas formigas ela tem agora. Em roxo, por cima do mapa, fica a <b>sobreimpressão</b>, como num mapa de orientação. A legenda ao lado do mapa liga e desliga cada camada e, ligada, mostra os números dela:</p>
     <dl>
-      <dt>Triângulo</dt><dd>Um ninho (a largada). Na legenda: comida acumulada, formigas, quantas carregam comida agora e, com crescimento, a reserva.</dd>
-      <dt>Círculo numerado</dt><dd>Um monte de comida (um ponto de controle). Grãos soltos, com menos de 3 células, não ganham círculo. Na legenda: comida restante no monte e distância até o ninho.</dd>
-      <dt>Percurso</dt><dd>A linha tracejada vai reta de cada ninho até a comida mais próxima: é a referência. As faixas roxas translúcidas são as <b>vias</b> que as formigas criaram: células com feromônio de ida e de volta. Na legenda: a distância reta e, quando já existe via ligando os dois, o comprimento dela e a força média do feromônio (0 a 1).</dd>
+      <div><dt>Triângulo</dt><dd>Um ninho (a largada). Na legenda: comida acumulada, formigas, quantas carregam comida agora e, com crescimento, a reserva.</dd></div>
+      <div><dt>Círculo numerado</dt><dd>Um monte de comida (um ponto de controle). Grãos soltos, com menos de 3 células, não ganham círculo. Na legenda: comida restante no monte e distância até o ninho.</dd></div>
+      <div><dt>Percurso</dt><dd>A linha tracejada vai reta de cada ninho até a comida mais próxima: é a referência. As faixas roxas translúcidas são as <b>vias</b> que as formigas criaram: células com feromônio de ida e de volta. Na legenda: a distância reta e, quando já existe via ligando os dois, o comprimento dela e a força média do feromônio (0 a 1).</dd></div>
     </dl>
     <p>Clique em <b>Ninho</b>, <b>Comida</b> ou <b>Percurso</b> na legenda para esconder ou mostrar cada camada. A barra de escala mede 50 células na largura atual do mapa.</p>
-
-    <h2 id="experimento">Experimento</h2>
-    <p>Compara duas configurações, A e B, no mapa que você desenhou, sempre com a comida inteira. Roda num processo separado, então a página continua respondendo.</p>
+    </section>
+    <section class="pane" id="experimento">
+      <p class="kicker">Guia de uso</p>
+      <h2>Experimento</h2>
+      <p>Compara duas configurações, A e B, no mapa que você desenhou, sempre com a comida inteira. Roda num processo separado, então a página continua respondendo.</p>
     <dl>
-      <dt>Separadas</dt><dd>Cada configuração roda sozinha no mapa, nas seeds de 1 a N. Num mapa de duas colônias, ela usa o ninho da esquerda.</dd>
-      <dt>Duelo</dt><dd>A no ninho da esquerda e B no da direita, no mesmo mapa, disputando a comida.</dd>
-      <dt>Resultado</dt><dd>Curva da comida coletada (linha = média, faixa = mínimo a máximo entre as seeds), tick em que cada uma chegou à metade da comida, vitórias por seed no duelo e uma tabela.</dd>
+      <div><dt>Separadas</dt><dd>Cada configuração roda sozinha no mapa, nas seeds de 1 a N. Num mapa de duas colônias, ela usa o ninho da esquerda.</dd></div>
+      <div><dt>Duelo</dt><dd>A no ninho da esquerda e B no da direita, no mesmo mapa, disputando a comida.</dd></div>
+      <div><dt>Resultado</dt><dd>Curva da comida coletada (linha = média, faixa = mínimo a máximo entre as seeds), tick em que cada uma chegou à metade da comida, vitórias por seed no duelo e uma tabela.</dd></div>
     </dl>
-
-    <h2 id="tutoriais">Tutoriais</h2>
-    <section class="tut" id="t1">
-      <h3><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3l8 14H3z"/></svg>Primeira trilha</h3>
+    </section>
+    <section class="pane tut" id="t1">
+      <p class="kicker">Tutorial</p>
+      <h2><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3l8 14H3z"/></svg>Primeira trilha</h2>
       <ol>
         <li>Abra o simulador com o botão abaixo: 1 colônia, comida no canto.</li>
         <li>Espere uns segundos: formigas espalhadas, depois uma trilha verde até a comida.</li>
@@ -85,8 +102,9 @@
       </ol>
       <a class="btn primary" href="sim.html?colonias=1&amp;seed=1">Abrir no simulador</a>
     </section>
-    <section class="tut" id="t2">
-      <h3><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 4h16M3 11h10M9 18h10"/></svg>Labirinto</h3>
+    <section class="pane tut" id="t2">
+      <p class="kicker">Tutorial</p>
+      <h2><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 4h16M3 11h10M9 18h10"/></svg>Labirinto</h2>
       <ol>
         <li>Abra o simulador e escolha o pincel <b>Parede</b>, tamanho 2.</li>
         <li>Desenhe uma parede entre o ninho e a comida, deixando uma passagem estreita.</li>
@@ -95,8 +113,9 @@
       </ol>
       <a class="btn primary" href="sim.html?colonias=1&amp;formigas=1500">Abrir no simulador</a>
     </section>
-    <section class="tut" id="t3">
-      <h3><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/></svg>Duelo e combate</h3>
+    <section class="pane tut" id="t3">
+      <p class="kicker">Tutorial</p>
+      <h2><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/></svg>Duelo e combate</h2>
       <ol>
         <li>Abra o preset: 2 colônias, crescimento ligado, agressividade 0,3.</li>
         <li>Acompanhe o placar: quem leva mais comida ganha formigas novas.</li>
@@ -104,8 +123,9 @@
       </ol>
       <a class="btn primary" href="sim.html?colonias=2&amp;crescimento=1&amp;aggression=0.3">Abrir no simulador</a>
     </section>
-    <section class="tut" id="t4">
-      <h3><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 18 9 9l4 5 6-10"/></svg>Comparar A × B</h3>
+    <section class="pane tut" id="t4">
+      <p class="kicker">Tutorial</p>
+      <h2><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 18 9 9l4 5 6-10"/></svg>Comparar A × B</h2>
       <ol>
         <li>Abra o preset: já vai direto para a aba Experimento.</li>
         <li>Em B, mude o <b>Ruído</b> para 0,6 e deixe A com 0,15.</li>
@@ -114,16 +134,18 @@
       </ol>
       <a class="btn primary" href="sim.html?colonias=2&amp;aba=experimento">Abrir no simulador</a>
     </section>
-
-    <h2 id="faq">Perguntas frequentes</h2>
-    <details><summary>Como as formigas acham comida sem mapa?</summary><p>Cada formiga só cheira o feromônio à frente, vira para onde cheira mais e deixa o seu rastro. Quem acha comida volta deixando feromônio de comida; quem segue esse cheiro chega lá e reforça a trilha. Rotas curtas são reforçadas mais vezes antes de evaporar, por isso vencem.</p></details>
+    <section class="pane" id="faq">
+      <p class="kicker">Dúvidas</p>
+      <h2>Perguntas frequentes</h2>
+      <div class="faq"><details><summary>Como as formigas acham comida sem mapa?</summary><p>Cada formiga só cheira o feromônio à frente, vira para onde cheira mais e deixa o seu rastro. Quem acha comida volta deixando feromônio de comida; quem segue esse cheiro chega lá e reforça a trilha. Rotas curtas são reforçadas mais vezes antes de evaporar, por isso vencem.</p></details>
     <details><summary>O que é a seed e por que o resultado se repete?</summary><p>Toda a aleatoriedade da simulação vem de um sorteio que começa na seed. Com a mesma seed, os mesmos ajustes e o mesmo desenho, o resultado é idêntico. É isso que torna o Experimento justo: A e B rodam nas mesmas seeds.</p></details>
     <details><summary>Por que minha colônia foi extinta?</summary><p>Com crescimento ligado, cada formiga consome a reserva da colônia. Se a comida entregue não cobre esse consumo, as formigas morrem. Brigar muito (agressividade alta) acelera isso.</p></details>
     <details><summary>Por que A e B deram quase o mesmo resultado?</summary><p>Se a comida do mapa acaba nos dois casos, o total final fica igual. Compare o tick até a metade da comida, ou pinte mais comida, ou use menos ticks.</p></details>
     <details><summary>O que são o triângulo, os círculos e a linha roxa?</summary><p>É a sobreimpressão, como num mapa de orientação: triângulo é o ninho, círculo numerado é um monte de comida e a linha é a distância reta do ninho até a comida mais próxima. A linha tracejada é a reta; as faixas roxas são as vias que as formigas criaram. Você pode esconder cada camada na legenda ao lado do mapa.</p></details>
-    <details><summary>Por que algumas formigas andam em círculos?</summary><p>Sem comida, a formiga só segue o cheiro do feromônio de comida. Se a trilha piora à frente, ela dá meia-volta; se não há trilha nenhuma, ela explora com mais giro aleatório até achar uma. Por isso quem procura comida vagueia bastante. Com comida, ela segue o feromônio de casa e também sabe para que lado fica o ninho (integração de caminho, como formigas reais), então volta quase direto. Atrás de uma parede ela larga esse rumo e contorna pela trilha; aí pode demorar um pouco.</p></details>
-    <details><summary>Funciona no celular?</summary><p>Sim. O mapa aceita toque para pintar, e os controles ficam abaixo dele. O Experimento roda no celular, mas com muitas seeds pode demorar.</p></details>
-  </article>
+    <details><summary>Por que algumas formigas andam em círculos?</summary><p>Sem comida, a formiga só segue o cheiro do feromônio de comida. Se a trilha piora à frente, ela dá meia-volta; se não há trilha nenhuma, ela explora com mais giro aleatório até achar uma. Por isso quem procura comida vagueia bastante. Com comida, ela segue o feromônio de casa e também sabe mais ou menos para que lado fica o ninho (integração de caminho, como formigas reais), então volta quase direto. Esse rumo acumula erro quanto mais ela anda; quem passeou muito antes de achar comida volta torta e depende da trilha de casa para corrigir. Atrás de uma parede ela larga esse rumo e contorna pela trilha; aí pode demorar um pouco.</p></details>
+    <details><summary>Funciona no celular?</summary><p>Sim. O mapa aceita toque para pintar, e os controles ficam abaixo dele. O Experimento roda no celular, mas com muitas seeds pode demorar.</p></details></div>
+    </section>
+  </main>
 </div>
 
 <footer class="page-foot">
@@ -135,8 +157,19 @@
   import { HELP } from './ajuda.js';
   // Os textos dos controles vêm da mesma fonte que os pop-ups (?) do simulador.
   for (const box of document.querySelectorAll('[data-help-list]')) {
-    box.outerHTML = `<dl>${box.dataset.helpList.split(' ').map((k) => `<dt>${HELP[k].title}</dt><dd>${HELP[k].text}</dd>`).join('')}</dl>`;
+    box.outerHTML = `<dl>${box.dataset.helpList.split(' ').map((k) => `<div><dt>${HELP[k].title}</dt><dd>${HELP[k].text}</dd></div>`).join('')}</dl>`;
   }
+  // Abas: o hash escolhe a seção visível; sem hash (ou hash inválido), a primeira.
+  const panes = [...document.querySelectorAll('.pane')];
+  function show() {
+    const id = location.hash.slice(1);
+    const cur = panes.find((p) => p.id === id) || panes[0];
+    for (const p of panes) p.hidden = p !== cur;
+    for (const a of document.querySelectorAll('.toc a')) a.toggleAttribute('aria-current', a.hash === '#' + cur.id);
+    scrollTo(0, 0);
+  }
+  addEventListener('hashchange', show);
+  show();
 </script>
 </body>
 </html>

@@ -22,6 +22,8 @@ const DOWNHILL: f32 = 0.4;
 const HOME_PULL: f32 = 0.3;
 /// Até quantas células à frente uma parede no rumo do ninho desliga a integração de caminho.
 const WALL_LOOK: i32 = 40;
+/// Erro máximo somado por passo ao rumo do ninho (passeio aleatório: cresce com a raiz dos passos).
+const DRIFT_STEP: f32 = 0.06;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Cell {
@@ -47,6 +49,8 @@ pub struct Ant {
     pub carrying: bool,
     pub age: u32,
     pub colony: u8,
+    /// Erro (rad) do rumo que ela acha que leva ao ninho. Cresce a cada passo, zera no ninho.
+    pub drift: f32,
 }
 
 /// SplitMix64: pequeno, determinístico e igual em nativo e WASM.
@@ -224,6 +228,7 @@ impl Sim {
             carrying: false,
             age: 0,
             colony: colony as u8,
+            drift: 0.0,
         });
     }
 
@@ -377,9 +382,9 @@ impl Sim {
             if a.carrying {
                 // Integração de caminho, como formigas reais: quem carrega comida sabe para que lado
                 // fica o ninho e puxa a direção para lá, somando à trilha (que ajuda a contornar parede).
-                // ponytail: vetor perfeito, sem erro acumulado; erro por distância se ficar fácil demais.
                 let (hx, hy) = self.colonies[a.colony as usize].nest;
-                let want = libm::atan2f(hy - a.y, hx - a.x);
+                // O rumo que ela acha certo: o real mais o erro acumulado no caminho.
+                let want = libm::atan2f(hy - a.y, hx - a.x) + a.drift;
                 // Parede à frente nessa direção: deixa a trilha e a exploração contornarem.
                 let blocked = (1..=WALL_LOOK).any(|d| {
                     let (x, y) = (a.x + libm::cosf(want) * d as f32, a.y + libm::sinf(want) * d as f32);
@@ -416,6 +421,7 @@ impl Sim {
                         a.dir += PI;
                     }
                     a.age = 0;
+                    a.drift = 0.0;
                 }
                 _ => {}
             }
@@ -425,6 +431,7 @@ impl Sim {
             let field = if a.carrying { &mut c.food } else { &mut c.home };
             field[i] = field[i].max(strength);
             a.age = a.age.saturating_add(1);
+            a.drift += (self.rng.f32() * 2.0 - 1.0) * DRIFT_STEP;
             self.ants[n] = a;
         }
         if self.colonies.iter().any(|c| c.params.aggression > 0.0) {
@@ -618,6 +625,7 @@ impl Sim {
             mix(a.carrying as u64);
             mix(a.age as u64);
             mix(a.colony as u64);
+            mix(a.drift.to_bits() as u64);
         }
         for i in 0..W * H {
             for c in &self.colonies {
