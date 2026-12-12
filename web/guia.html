@@ -33,7 +33,7 @@
     <p class="lead">O ant_sim simula formigas que acham comida sem mapa e sem memória. Aqui está o que cada controle faz, quatro tutoriais curtos e as dúvidas mais comuns.</p>
 
     <h2 id="tela">A tela</h2>
-    <p>À esquerda fica o trilho amarelo com os controles, em duas abas: <b>Simulação</b> e <b>Experimento</b>. O resto da tela é o mapa, que você desenha com o mouse ou o dedo. Em cima do mapa ficam <b>Pausar</b> e a <b>velocidade</b> (1× a 10× passos por quadro). Embaixo, o placar, a legenda e a escala. No celular, o mapa vem primeiro e os controles ficam abaixo.</p>
+    <p>À esquerda fica o trilho amarelo com os controles, em duas abas: <b>Simulação</b> e <b>Experimento</b>. O resto da tela é o mapa, que você desenha com o mouse ou o dedo. Em cima do mapa ficam <b>Pausar</b> e a <b>velocidade</b> (1× a 10× passos por quadro). À direita do mapa fica a legenda, com a escala; embaixo, o placar. No celular, o mapa vem primeiro e os controles ficam abaixo.</p>
     <p>O botão redondo ao lado do nome troca entre o mapa claro e o noturno. A escolha fica salva neste navegador.</p>
 
     <h2 id="pincel">Pincel</h2>
@@ -58,13 +58,13 @@
     <div data-help-list="evaporation sensor_angle sensor_dist turn aggression noise"></div>
 
     <h2 id="placar">Placar e legenda</h2>
-    <p>O placar mostra quanta comida cada colônia levou ao ninho e, com crescimento ou duelo, quantas formigas ela tem agora. Em roxo, por cima do mapa, fica a <b>sobreimpressão</b>, como num mapa de orientação:</p>
+    <p>O placar mostra quanta comida cada colônia levou ao ninho e, com crescimento ou duelo, quantas formigas ela tem agora. Em roxo, por cima do mapa, fica a <b>sobreimpressão</b>, como num mapa de orientação. A legenda ao lado do mapa liga e desliga cada camada e, ligada, mostra os números dela:</p>
     <dl>
-      <dt>Triângulo</dt><dd>Um ninho (a largada).</dd>
-      <dt>Círculo numerado</dt><dd>Um monte de comida (um ponto de controle). Grãos soltos, com menos de 3 células, não ganham círculo.</dd>
-      <dt>Linha</dt><dd>O percurso de cada ninho até a comida mais próxima, em linha reta. Não é a rota das formigas: é a referência para comparar com ela.</dd>
+      <dt>Triângulo</dt><dd>Um ninho (a largada). Na legenda: comida acumulada, formigas, quantas carregam comida agora e, com crescimento, a reserva.</dd>
+      <dt>Círculo numerado</dt><dd>Um monte de comida (um ponto de controle). Grãos soltos, com menos de 3 células, não ganham círculo. Na legenda: comida restante no monte e distância até o ninho.</dd>
+      <dt>Percurso</dt><dd>A linha tracejada vai reta de cada ninho até a comida mais próxima: é a referência. As faixas roxas translúcidas são as <b>vias</b> que as formigas criaram: células com feromônio de ida e de volta. Na legenda: a distância reta e, quando já existe via ligando os dois, o comprimento dela e a força média do feromônio (0 a 1).</dd>
     </dl>
-    <p>Clique em <b>ninho</b>, <b>comida</b> ou <b>percurso</b> na legenda para esconder ou mostrar cada camada. A barra de escala mede 50 células na largura atual do mapa.</p>
+    <p>Clique em <b>Ninho</b>, <b>Comida</b> ou <b>Percurso</b> na legenda para esconder ou mostrar cada camada. A barra de escala mede 50 células na largura atual do mapa.</p>
 
     <h2 id="experimento">Experimento</h2>
     <p>Compara duas configurações, A e B, no mapa que você desenhou, sempre com a comida inteira. Roda num processo separado, então a página continua respondendo.</p>
@@ -120,7 +120,8 @@
     <details><summary>O que é a seed e por que o resultado se repete?</summary><p>Toda a aleatoriedade da simulação vem de um sorteio que começa na seed. Com a mesma seed, os mesmos ajustes e o mesmo desenho, o resultado é idêntico. É isso que torna o Experimento justo: A e B rodam nas mesmas seeds.</p></details>
     <details><summary>Por que minha colônia foi extinta?</summary><p>Com crescimento ligado, cada formiga consome a reserva da colônia. Se a comida entregue não cobre esse consumo, as formigas morrem. Brigar muito (agressividade alta) acelera isso.</p></details>
     <details><summary>Por que A e B deram quase o mesmo resultado?</summary><p>Se a comida do mapa acaba nos dois casos, o total final fica igual. Compare o tick até a metade da comida, ou pinte mais comida, ou use menos ticks.</p></details>
-    <details><summary>O que são o triângulo, os círculos e a linha roxa?</summary><p>É a sobreimpressão, como num mapa de orientação: triângulo é o ninho, círculo numerado é um monte de comida e a linha é a distância reta do ninho até a comida mais próxima. Você pode esconder cada um na legenda do rodapé.</p></details>
+    <details><summary>O que são o triângulo, os círculos e a linha roxa?</summary><p>É a sobreimpressão, como num mapa de orientação: triângulo é o ninho, círculo numerado é um monte de comida e a linha é a distância reta do ninho até a comida mais próxima. A linha tracejada é a reta; as faixas roxas são as vias que as formigas criaram. Você pode esconder cada camada na legenda ao lado do mapa.</p></details>
+    <details><summary>Por que algumas formigas andam em círculos?</summary><p>Uma formiga só segue o cheiro, sem mapa. Com comida, ela procura o feromônio de casa; sem comida, o de comida. Se a trilha piora à frente, ela dá meia-volta; se não há trilha nenhuma, ela explora com mais giro aleatório até achar uma. Quando a trilha de casa evapora antes de ser reforçada, algumas ficam perdidas por um tempo. Trilhas mais persistentes ou mais formigas diminuem isso.</p></details>
     <details><summary>Funciona no celular?</summary><p>Sim. O mapa aceita toque para pintar, e os controles ficam abaixo dele. O Experimento roda no celular, mas com muitas seeds pode demorar.</p></details>
   </article>
 </div>

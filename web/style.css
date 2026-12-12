@@ -112,35 +112,46 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 320px minmax(0, 
 #configs input { width: 84px; padding: 3px 6px; }
 #configs button { grid-column: 1 / -1; }
 
-/* O mapa. */
+/* O mapa e, ao lado, a legenda (como a legenda impressa de um mapa). */
 .map { position: relative; overflow: hidden; display: grid; place-items: center; padding: 24px; min-height: 0; }
+.sim .map { grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; overflow: auto; }
+.sim .map .frame { align-self: center; width: min(100%, calc((100vh - 150px) * 16 / 9)); }
+.legenda { justify-self: stretch; display: flex; flex-direction: column; gap: 10px; align-self: stretch; border-left: 2px solid var(--ink); padding-left: 20px; }
+.legenda h2 { font: 600 14px var(--cond); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-2); margin-top: 8px; }
+.layer { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+.layer button { justify-content: flex-start; font: 700 18px var(--cond); padding: 4px 10px; gap: 8px; border-color: var(--purple); background: transparent; }
+.layer button svg { width: 16px; height: 16px; fill: none; stroke: var(--purple); stroke-width: 1.6; }
+.layer button[aria-pressed=false] { border-color: var(--rule); color: var(--ink-2); text-decoration: line-through; }
+.layer button[aria-pressed=false] svg { stroke: var(--ink-2); opacity: 0.6; }
+.layer button[aria-pressed=false] + .stats { display: none; }
+.stats { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.stats p { margin: 0; display: flex; flex-direction: column; }
+.stats p > span { color: var(--ink-2); }
+.stats b { font-size: 16px; }
+.stats em { font: 700 14px var(--cond); font-style: normal; color: var(--purple); border: 1.5px solid var(--purple); border-radius: 50%; width: 20px; height: 20px; display: inline-grid; place-items: center; margin-right: 6px; }
+.stats .sw { width: 14px; height: 5px; border-radius: 1px; margin-right: 6px; vertical-align: middle; }
 .frame { position: relative; width: min(100%, calc((100vh - 150px) * 16 / 9)); }
 .frame canvas { display: block; width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; outline: 1.5px solid var(--ink); }
 #tela { cursor: crosshair; touch-action: none; }
 .over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .over path, .over circle { fill: none; stroke: var(--purple); stroke-width: 0.9; stroke-linejoin: round; }
+.over path.leg { stroke-dasharray: 2.5 1.8; }
+.frame .vias { position: absolute; inset: 0; outline: 0; pointer-events: none; }
 .over text { fill: var(--purple); font: 700 7px var(--cond); paint-order: stroke; stroke: var(--paper); stroke-width: 2px; }
-.tools { position: absolute; top: 20px; right: 20px; display: flex; gap: 8px; align-items: center; }
+.tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .vel { display: flex; align-items: center; gap: 8px; background: var(--field); border-radius: 6px; padding-left: 10px; font-weight: 500; }
 .vel select { width: auto; }
 #erro, #exp-erro { color: var(--error); font-weight: 500; margin: 0; }
 #erro:empty, #exp-erro:empty { display: none; }
 #erro { position: absolute; bottom: 20px; left: 24px; right: 24px; }
 
-/* Rodapé: placar e legenda ligável da sobreimpressão. */
+/* Rodapé: placar. */
 .score { grid-column: 2; border-top: 2px solid var(--ink); display: flex; align-items: center; gap: 32px; padding: 10px 24px; flex-wrap: wrap; }
 .team { display: flex; align-items: center; gap: 10px; }
 .team .sw { width: 28px; height: 6px; border-radius: 1px; }
 .team b { display: block; font: 700 26px/1 var(--cond); }
 .team small { color: var(--ink-2); font-size: 13px; }
-.key { margin-left: auto; display: flex; gap: 6px; align-items: center; }
-.key button { font-size: 13px; font-weight: 500; padding: 4px 10px; gap: 6px; border-radius: 999px; border-color: var(--rule); color: var(--ink-2); background: transparent; }
-.key button[aria-pressed=true] { border-color: var(--purple); color: var(--ink); }
-.key button[aria-pressed=false] { text-decoration: line-through; text-decoration-color: var(--ink-2); }
-.key svg { width: 14px; height: 14px; fill: none; stroke: var(--purple); stroke-width: 1.6; }
-.key button[aria-pressed=false] svg { stroke: var(--ink-2); opacity: 0.6; }
-body.exp-on .key { display: none; }
-.scale { margin-left: 8px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.scale { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
 .scale i { display: block; width: 60px; height: 8px; border: 1.5px solid var(--ink); border-top: 0; }
 
 /* Vista do experimento: ocupa o lugar do mapa. */
@@ -228,9 +239,11 @@ details p { margin: 10px 0 0; color: var(--ink-2); }
   .sim .map, .exp { grid-row: 1; }
   .map { padding: 12px; }
   .frame, .sheet .frame { width: 100%; }
-  .tools { position: static; order: -1; justify-self: end; margin-bottom: 10px; }
+  .sim .map { grid-template-columns: 1fr; overflow: visible; }
+  .legenda { border-left: 0; padding-left: 0; border-top: 2px solid var(--ink); padding-top: 12px; }
+  .legenda .tools { order: -1; }
+  .stats { flex-direction: row; flex-wrap: wrap; gap: 6px 18px; }
   .score { grid-column: 1; grid-row: 2; gap: 16px; padding: 10px 16px; }
-  .key { margin-left: 0; flex-wrap: wrap; }
   .exp { padding: 24px 16px 32px; }
   .exp > h2 { font-size: 32px; }
   #grafico { height: 260px; }

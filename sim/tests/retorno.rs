@@ -1,0 +1,47 @@
+use ant_sim::*;
+
+// Formigas com comida devem voltar ao ninho em vez de andar em círculos ou ir e voltar.
+// Mede, entre os ticks 400 e 1200 (ainda há comida), a fração das formigas com comida que carregam há mais de
+// 300 ticks (perdidas: a comida fica a 60 células, ~60–120 ticks de viagem).
+fn perdidas(seed: u64) -> (f32, u32) {
+    let mut s = Sim::new(seed, 600);
+    s.paint(W as i32 / 2 + 60, H as i32 / 2 - 20, 6, Brush::Food);
+    let (mut lost, mut carrying) = (0u32, 0u32);
+    for t in 0..1200 {
+        s.step();
+        if t >= 400 && t % 25 == 0 {
+            for a in s.ants().iter().filter(|a| a.carrying) {
+                carrying += 1;
+                lost += (a.age > 300) as u32;
+            }
+        }
+    }
+    (lost as f32 / carrying.max(1) as f32, s.collected())
+}
+
+#[test]
+fn formigas_com_comida_voltam_para_casa() {
+    let r: Vec<_> = (1..=5).map(perdidas).collect();
+    let lost = r.iter().map(|x| x.0).sum::<f32>() / 5.0;
+    let collected: u32 = r.iter().map(|x| x.1).sum();
+    println!("perdidas {:.1}% · coletadas {collected}", lost * 100.0);
+    // Antes de ler o sentido da trilha e explorar sem trilha: 13,2% perdidas, 8553 coletadas.
+    // Depois: ~10% e ~10400 (5 seeds).
+    assert!(lost < 0.12, "{:.1}% das formigas com comida perdidas", lost * 100.0);
+    assert!(collected > 9500, "coletou só {collected}");
+}
+
+#[test]
+fn vias_aparecem_entre_ninho_e_comida() {
+    let mut s = Sim::new(1, 600);
+    s.paint(W as i32 / 2 + 60, H as i32 / 2 - 20, 6, Brush::Food);
+    assert!(s.routes().iter().all(|&v| v == 0));
+    for _ in 0..600 {
+        s.step();
+    }
+    // Meio do caminho entre ninho (128, 72) e comida (188, 52): alguma célula forte por perto.
+    let r = s.routes();
+    let forte = (-6i32..=6).flat_map(|dy| (-6i32..=6).map(move |dx| (dx, dy)))
+        .any(|(dx, dy)| r[((62 + dy) as usize) * W + (158 + dx) as usize] > 40);
+    assert!(forte);
+}

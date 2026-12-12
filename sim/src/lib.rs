@@ -11,6 +11,13 @@ const MAX_FOOD: u16 = 252;
 const MAX_ANTS: usize = 5000;
 /// Com crescimento, a colônia só se reproduz com reserva para este número de ticks de custo.
 const RESERVE_TICKS: f32 = 3000.0;
+/// Abaixo disto o feromônio não conta como trilha (some no ruído da evaporação).
+const TRAIL_MIN: f32 = 0.02;
+/// Giro aleatório mínimo de quem não tem trilha para seguir.
+const EXPLORE_NOISE: f32 = 0.35;
+/// Na trilha, meia-volta só se o melhor sensor cheira menos que esta fração da posição atual:
+/// com folga, para não travar virando em cada pico pequeno do campo.
+const DOWNHILL: f32 = 0.4;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Cell {
@@ -348,10 +355,21 @@ impl Sim {
                 )
             };
             let (left, front, right) = (look(-p.sensor_angle), look(0.0), look(p.sensor_angle));
-            if front < left || front < right {
+            let best = left.max(front).max(right);
+            // O que ela procura na própria posição: compara com os sensores para saber o sentido
+            // da trilha, não só se há trilha.
+            let here = self.sense(a.x, a.y, a.carrying, a.colony);
+            let mut noise = p.noise;
+            if best < TRAIL_MIN {
+                // Nada para seguir: explora com mais giro aleatório até achar trilha ou alvo.
+                noise = noise.max(EXPLORE_NOISE);
+            } else if here > TRAIL_MIN && best < here * DOWNHILL {
+                // Na trilha, mas tudo à frente cheira menos: está indo para longe do alvo. Meia-volta.
+                a.dir += PI;
+            } else if front < left || front < right {
                 a.dir += if left > right { -p.turn } else { p.turn };
             }
-            a.dir += (self.rng.f32() * 2.0 - 1.0) * p.noise;
+            a.dir += (self.rng.f32() * 2.0 - 1.0) * noise;
 
             let (nx, ny) = (a.x + libm::cosf(a.dir), a.y + libm::sinf(a.dir));
             match index(nx, ny) {
@@ -538,6 +556,27 @@ impl Sim {
 
     pub fn colonies(&self) -> usize {
         self.colonies.len()
+    }
+
+    /// Reserva de comida da colônia (só muda com crescimento ligado).
+    pub fn store_of(&self, colony: usize) -> f32 {
+        self.colonies.get(colony).map_or(0.0, |c| c.store)
+    }
+
+    /// Formigas da colônia carregando comida agora.
+    pub fn carrying_of(&self, colony: usize) -> usize {
+        self.ants.iter().filter(|a| a.carrying && a.colony as usize == colony).count()
+    }
+
+    /// Vias: por célula, 255 x min(casa, comida), o maior entre as colônias. Uma via de verdade
+    /// tem os dois feromônios (ida e volta); rastro de exploração só tem um.
+    pub fn routes(&self) -> Vec<u8> {
+        (0..W * H)
+            .map(|i| {
+                let v = self.colonies.iter().map(|c| c.home[i].min(c.food[i])).fold(0.0, f32::max);
+                (v * 255.0).min(255.0) as u8
+            })
+            .collect()
     }
 
     pub fn tick(&self) -> u64 {

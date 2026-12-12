@@ -80,12 +80,29 @@
 <main class="map" id="sim">
   <div class="frame">
     <canvas id="tela" width="256" height="144" aria-label="Mapa da simulação: arraste para pintar com o pincel escolhido"></canvas>
+    <canvas id="vias" class="vias" width="256" height="144" aria-hidden="true"></canvas>
     <svg id="over" class="over" viewBox="0 0 256 144" aria-hidden="true"></svg>
   </div>
-  <div class="tools">
-    <button class="primary" id="pausa"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><span>Pausar</span></button>
-    <label class="vel"><span>Velocidade</span><select id="velocidade"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>
-  </div>
+  <aside class="legenda num" aria-label="Legenda do mapa">
+    <div class="tools">
+      <button class="primary" id="pausa"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><span>Pausar</span></button>
+      <label class="vel"><span>Velocidade</span><select id="velocidade"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+    </div>
+    <h2>Legenda</h2>
+    <section class="layer">
+      <button aria-pressed="true" data-layer="nests"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5l5.5 9.5h-11z"/></svg>Ninho</button>
+      <div class="stats" id="st-nests" aria-live="off"></div>
+    </section>
+    <section class="layer">
+      <button aria-pressed="true" data-layer="foods"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/></svg>Comida</button>
+      <div class="stats" id="st-foods" aria-live="off"></div>
+    </section>
+    <section class="layer">
+      <button aria-pressed="true" data-layer="legs"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h3M6 7h3M11 7h2"/></svg>Percurso</button>
+      <div class="stats" id="st-legs" aria-live="off"></div>
+    </section>
+    <div class="scale" aria-label="Escala: 50 células"><i></i>50 células</div>
+  </aside>
   <p id="erro" role="alert"></p>
 </main>
 
@@ -108,12 +125,6 @@
 <footer class="score num" aria-live="off">
   <div class="team" id="team0"><i class="sw a"></i><div><b id="v0">0</b><small id="s0">coletada</small></div></div>
   <div class="team" id="team1" hidden><i class="sw b"></i><div><b id="v1">0</b><small id="s1">laranja</small></div></div>
-  <div class="key" role="group" aria-label="Sobreimpressão: mostrar ou esconder">
-    <button aria-pressed="true" data-layer="nests"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5l5.5 9.5h-11z"/></svg>ninho</button>
-    <button aria-pressed="true" data-layer="foods"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/></svg>comida</button>
-    <button aria-pressed="true" data-layer="legs"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h12"/></svg>percurso</button>
-  </div>
-  <div class="scale" aria-label="Escala: 50 células"><i></i>50 células</div>
 </footer>
 <script type="module" src="main.js"></script>
 </body>

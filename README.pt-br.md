@@ -1,7 +1,7 @@
 # Ant Sim: simulador de colônia de formigas online
 [![en](https://img.shields.io/badge/lang-en-red.svg)](README.md) [![pt-br](https://img.shields.io/badge/lang-pt--br-green.svg)](README.pt-br.md)
 
-Simulação de colônia de formigas no navegador. As formigas buscam comida sem mapa e sem memória: seguem e deixam trilhas de feromônio, e as rotas até a comida surgem disso. Duas colônias podem disputar a mesma comida, crescer com o que levam ao ninho, morrer de fome e lutar.
+Simulação de colônia de formigas no navegador. As formigas buscam comida sem mapa e sem memória: seguem e deixam trilhas de feromônio, e as rotas até a comida surgem disso. Quem carrega comida segue só o feromônio de casa (e vice-versa), dá meia-volta quando a trilha enfraquece à frente e explora quando não há trilha. Duas colônias podem disputar a mesma comida, crescer com o que levam ao ninho, morrer de fome e lutar.
 
 **Abrir:** https://augustobosa.github.io/ant_sim/
 
@@ -9,7 +9,7 @@ Simulação de colônia de formigas no navegador. As formigas buscam comida sem 
 
 - **Páginas:** homepage com mapa ao vivo e como funciona, o simulador em `sim.html` e o guia (`guia.html`) com uso, tutoriais que abrem o simulador já configurado pela URL e perguntas frequentes.
 
-- **Assistir e desenhar:** a simulação é desenhada como um mapa de orientação. Pinte comida e paredes ou apague com o pincel; mude velocidade, seed e formigas por colônia. A sobreimpressão roxa marca cada ninho (triângulo de largada), cada aglomerado de comida (círculo de controle numerado) e o percurso do ninho até a comida mais próxima; cada camada liga e desliga na legenda.
+- **Assistir e desenhar:** a simulação é desenhada como um mapa de orientação. Pinte comida e paredes ou apague com o pincel; mude velocidade, seed e formigas por colônia. A sobreimpressão roxa marca cada ninho (triângulo de largada), cada aglomerado de comida (círculo de controle numerado) e o percurso do ninho até a comida mais próxima; o percurso é uma linha reta tracejada, e as vias que as formigas criaram ficam destacadas. A legenda ao lado do mapa liga e desliga cada camada e mostra os números dela: comida coletada, formigas e formigas carregando por ninho; comida restante e distância por monte; distância reta, comprimento da via e força do feromônio por percurso.
 - **Ajustar o comportamento:** persistência do feromônio, ângulo e distância dos sensores, força do giro, ruído e agressividade, para as duas colônias ou para a azul e a laranja em separado. Cada slider tem um (?) com diagrama animado e duas mini-simulações reais, valor baixo × alto.
 - **Duas colônias:** ninhos à esquerda e à direita, disputando a mesma comida. O placar mostra o que cada uma coletou.
 - **Crescimento:** comida entregue vira formigas novas; sem comida, a reserva da colônia acaba e as formigas morrem (a colônia pode ser extinta).

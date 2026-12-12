@@ -1,7 +1,7 @@
 # Ant Sim: ant colony simulator online
 [![en](https://img.shields.io/badge/lang-en-red.svg)](README.md) [![pt-br](https://img.shields.io/badge/lang-pt--br-green.svg)](README.pt-br.md)
 
-Ant colony simulation in the browser. Ants forage with no map and no memory: they follow and lay pheromone trails, and routes to the food emerge. Two colonies can compete for the same food, grow with what they bring home, starve and fight. Interface in Brazilian Portuguese.
+Ant colony simulation in the browser. Ants forage with no map and no memory: they follow and lay pheromone trails, and routes to the food emerge. An ant carrying food follows only the home pheromone (and vice versa), turns back when the trail gets weaker ahead, and explores when there is no trail. Two colonies can compete for the same food, grow with what they bring home, starve and fight. Interface in Brazilian Portuguese.
 
 **Open:** https://augustobosa.github.io/ant_sim/
 
@@ -9,7 +9,7 @@ Ant colony simulation in the browser. Ants forage with no map and no memory: the
 
 - **Pages:** a homepage with a live map and how it works, the simulator at `sim.html`, and a guide (`guia.html`) with usage, tutorials that open the simulator preset by URL, and an FAQ.
 
-- **Watch and paint:** the simulation is drawn like an orienteering map. Draw food, walls or erase them with the brush; change speed, seed and number of ants per colony. A purple overprint marks each nest (start triangle), each food cluster (numbered control circle) and the course from nest to the nearest food; each layer can be switched on or off in the legend.
+- **Watch and paint:** the simulation is drawn like an orienteering map. Draw food, walls or erase them with the brush; change speed, seed and number of ants per colony. A purple overprint marks each nest (start triangle), each food cluster (numbered control circle) and the course from nest to the nearest food; the course is a dashed straight line, and the routes the ants actually built are highlighted. The legend next to the map switches each layer on or off and shows its numbers: food collected, ants and ants carrying per nest; food left and distance per cluster; straight distance, route length and pheromone strength per course.
 - **Tune behavior:** pheromone persistence, sensor angle and distance, turn strength, noise and aggression, for both colonies or for blue and orange separately. Each slider has a (?) popup with an animated diagram and two real mini-simulations, low vs high value.
 - **Two colonies:** nests on the left and right, competing for the same food. The score shows what each one collected.
 - **Growth:** delivered food becomes new ants; with no food the colony's reserve runs out and ants die (a colony can go extinct).

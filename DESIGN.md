@@ -88,7 +88,7 @@ components:
 Barlow Condensed para títulos, rótulos de seção (caixa alta, tracking 0.07em) e números do placar; Barlow para corpo e controles. Números tabulares em placar, tabela, sliders e info.
 
 ## Layout
-Desktop: grade `320px | 1fr`; trilho ocupa a altura toda; o mapa é 16:9 centralizado com moldura preta de 1.5px e ferramentas no canto superior direito; rodapé com placar, legenda dos símbolos e barra de escala real (50 células na largura atual). A aba Experimento troca o painel do trilho (configurações e execução) e a vista principal (gráfico, resumo, tabela).
+Desktop: grade `320px | 1fr`; trilho ocupa a altura toda; o mapa é 16:9 com moldura preta de 1.5px; à direita, a coluna da legenda com ferramentas, camadas com números e barra de escala real (50 células na largura atual); rodapé com o placar. A aba Experimento troca o painel do trilho (configurações e execução) e a vista principal (gráfico, resumo, tabela).
 Abaixo de 900px: mapa primeiro, placar, depois o trilho; a página rola.
 Páginas: `index.html` (homepage como folha de mapa: mapa ao vivo à esquerda, título e uma tabela de descrição de controles com os destinos à direita; abaixo, as três regras com diagramas animados), `sim.html` (simulador) e `guia.html` (índice fixo + guia de uso, tutoriais com presets por URL e FAQ). Navegação Início · Simulação · Guia em todas.
 
@@ -104,7 +104,8 @@ Controles com raio de 6px; abas com cantos superiores arredondados e a faixa rox
 - **Segmentado** (Ambas/Azul/Laranja): o ativo fica preto.
 - **Slider**: `accent-color: overprint`, valor no `<output>` ao lado do rótulo.
 - **Ajuda (?)**: botão redondo roxo ao lado do valor de cada slider; abre um `popover` nativo com texto, diagrama animado do mecanismo e duas mini-simulações reais (valor baixo × alto).
-- **Legenda ligável**: ninho, comida e percurso são botões `aria-pressed` em pílula; desligado fica riscado.
+- **Legenda**: coluna de 260px à direita do mapa (abaixo dele no celular), com Pausar/velocidade no topo e a escala no fim. Ninho, Comida e Percurso são botões `aria-pressed` com borda roxa; ligado, cada um mostra seus números (coletadas, formigas, carregando, reserva; comida restante e distância; reta, via e força). Desligado fica riscado e esconde os números.
+- **Percurso**: reta ninho→comida tracejada; vias (células com `min(casa, comida)` alto, de `App.routes()`) em roxo translúcido num canvas sobre o mapa. Ambos são sobreimpressão.
 - **Placar**: barra de cor do time + número grande em Barlow Condensed + linha pequena com nome e formigas.
 
 ## Do's and Don'ts

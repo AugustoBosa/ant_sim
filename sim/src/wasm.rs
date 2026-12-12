@@ -129,6 +129,18 @@ impl App {
         self.sim.map()
     }
 
+    pub fn routes(&self) -> Vec<u8> {
+        self.sim.routes()
+    }
+
+    pub fn store_of(&self, colony: u32) -> f32 {
+        self.sim.store_of(colony as usize)
+    }
+
+    pub fn carrying_of(&self, colony: u32) -> u32 {
+        self.sim.carrying_of(colony as usize) as u32
+    }
+
     pub fn set_map(&mut self, map: &[u8]) {
         self.sim.set_map(map);
     }

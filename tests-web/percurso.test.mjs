@@ -1,7 +1,7 @@
 // Testes da sobreimpressão (ninhos, controles e percurso): node --test tests-web/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { course, overprint, W, H } from '../web/percurso.js';
+import { course, overprint, viaLength, W, H } from '../web/percurso.js';
 
 const map = () => new Uint8Array(W * H);
 const put = (m, x, y, v) => { m[y * W + x] = v; };
@@ -36,4 +36,23 @@ test('course: sem comida, só os ninhos e nenhum percurso', () => {
   const c = course(m);
   assert.deepEqual([c.nests.length, c.foods.length, c.legs.length], [1, 0, 0]);
   assert.match(overprint(c), /^<path/);
+});
+
+test('course: comida restante por aglomerado', () => {
+  const m = map();
+  put(m, 10, 70, 2);
+  for (let x = 30; x < 33; x++) put(m, x, 70, 13); // 3 células com 10 porções
+  assert.equal(course(m).foods[0].left, 30);
+});
+
+test('viaLength: via em L tem o comprimento certo; sem ligação dá null', () => {
+  const r = new Uint8Array(W * H);
+  const nest = { x: 20.5, y: 20.5 }, food = { x: 60.5, y: 50.5, r: 1 };
+  for (let x = 20; x <= 60; x++) r[20 * W + x] = 100; // horizontal
+  assert.equal(viaLength(r, nest, food), null);
+  for (let y = 20; y <= 50; y++) r[y * W + 60] = 100; // vertical até a comida
+  const v = viaLength(r, nest, food);
+  // L de 40 + 30 células, de centro a centro: ~70, e nunca menor que a reta (50).
+  assert.ok(v && v.len > 66 && v.len < 74, JSON.stringify(v));
+  assert.ok(Math.abs(v.strength - 100 / 255) < 1e-9);
 });
