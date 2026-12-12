@@ -7,7 +7,7 @@ Simulação de colônia de formigas no navegador. As formigas buscam comida sem 
 
 ## O que dá para fazer
 
-- **Páginas:** homepage com mapa ao vivo e como funciona, o simulador em `sim.html` e o guia (`guia.html`) com uso, tutoriais que abrem o simulador já configurado pela URL e perguntas frequentes.
+- **Páginas:** homepage com mapa ao vivo e como funciona, o simulador em `sim.html` e o guia (`guia.html`) em tela cheia: menu lateral com uma aba por assunto (uso, tutoriais que abrem o simulador já configurado pela URL, perguntas frequentes), mini-simulação ao vivo ou diagrama animado em cada aba e seletor de idioma (pt, en, es, fr, de, it).
 
 - **Assistir e desenhar:** a simulação é desenhada como um mapa de orientação. Pinte comida e paredes ou apague com o pincel; mude velocidade, seed e formigas por colônia. A sobreimpressão roxa marca cada ninho (triângulo de largada), cada aglomerado de comida (círculo de controle numerado) e o percurso do ninho até a comida mais próxima; o percurso é uma linha reta tracejada, e as vias que as formigas criaram ficam destacadas. A legenda ao lado do mapa liga e desliga cada camada e mostra os números dela: comida coletada, formigas e formigas carregando por ninho; comida restante e distância por monte; distância reta, comprimento da via e força do feromônio por percurso.
 - **Ajustar o comportamento:** persistência do feromônio, ângulo e distância dos sensores, força do giro, ruído, agressividade e erro do rumo ao ninho (quanto o senso de direção de quem carrega comida se desvia), para as duas colônias ou para a azul e a laranja em separado. Cada slider tem um (?) com diagrama animado e duas mini-simulações reais, valor baixo × alto.
