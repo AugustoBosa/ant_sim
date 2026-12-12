@@ -1,7 +1,7 @@
 # Ant Sim: ant colony simulator online
 [![en](https://img.shields.io/badge/lang-en-red.svg)](README.md) [![pt-br](https://img.shields.io/badge/lang-pt--br-green.svg)](README.pt-br.md)
 
-Ant colony simulation in the browser. Ants forage with no map and no memory: they follow and lay pheromone trails, and routes to the food emerge. An ant carrying food follows only the home pheromone (and vice versa), turns back when the trail gets weaker ahead, and explores when there is no trail. Two colonies can compete for the same food, grow with what they bring home, starve and fight. Interface in Brazilian Portuguese.
+Ant colony simulation in the browser. Ants forage with no map: they follow and lay pheromone trails, and routes to the food emerge. An ant carrying food follows only the home pheromone (and vice versa), turns back when the trail gets weaker ahead, and explores when there is no trail. Like real ants, a loaded ant also knows which way the nest is (path integration) and leans toward it, unless a wall is in the way. Two colonies can compete for the same food, grow with what they bring home, starve and fight. Interface in Brazilian Portuguese.
 
 **Open:** https://augustobosa.github.io/ant_sim/
 

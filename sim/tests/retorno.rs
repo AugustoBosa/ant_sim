@@ -26,9 +26,9 @@ fn formigas_com_comida_voltam_para_casa() {
     let collected: u32 = r.iter().map(|x| x.1).sum();
     println!("perdidas {:.1}% · coletadas {collected}", lost * 100.0);
     // Antes de ler o sentido da trilha e explorar sem trilha: 13,2% perdidas, 8553 coletadas.
-    // Depois: ~10% e ~10400 (5 seeds).
-    assert!(lost < 0.12, "{:.1}% das formigas com comida perdidas", lost * 100.0);
-    assert!(collected > 9500, "coletou só {collected}");
+    // Com o sentido da trilha: ~10% e ~10400. Com integração de caminho: 0% e 11237 (5 seeds).
+    assert!(lost < 0.03, "{:.1}% das formigas com comida perdidas", lost * 100.0);
+    assert!(collected > 10800, "coletou só {collected}");
 }
 
 #[test]
@@ -44,4 +44,25 @@ fn vias_aparecem_entre_ninho_e_comida() {
     let forte = (-6i32..=6).flat_map(|dy| (-6i32..=6).map(move |dx| (dx, dy)))
         .any(|(dx, dy)| r[((62 + dy) as usize) * W + (158 + dx) as usize] > 40);
     assert!(forte);
+}
+
+fn com_parede(seed: u64) -> u32 {
+    let mut s = Sim::new(seed, 600);
+    s.paint(W as i32 / 2 + 60, H as i32 / 2, 6, Brush::Food);
+    // Parede vertical no meio do caminho, com passagem por cima e por baixo.
+    for y in H as i32 / 2 - 25..=H as i32 / 2 + 25 {
+        s.paint(W as i32 / 2 + 30, y, 1, Brush::Wall);
+    }
+    for _ in 0..2000 {
+        s.step();
+    }
+    s.collected()
+}
+
+#[test]
+fn parede_entre_ninho_e_comida_nao_trava_a_volta() {
+    let total: u32 = (1..=4).map(com_parede).sum();
+    println!("com parede: coletadas {total}");
+    // Sem integração de caminho: 5807. Com ela e sem olhar a parede: ~1000 por seed (presas).
+    assert!(total > 5500, "coletou só {total}");
 }

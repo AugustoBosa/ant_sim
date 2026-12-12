@@ -18,6 +18,10 @@ const EXPLORE_NOISE: f32 = 0.35;
 /// Na trilha, meia-volta só se o melhor sensor cheira menos que esta fração da posição atual:
 /// com folga, para não travar virando em cada pico pequeno do campo.
 const DOWNHILL: f32 = 0.4;
+/// Giro máximo por tick em direção ao ninho de quem carrega comida (integração de caminho).
+const HOME_PULL: f32 = 0.3;
+/// Até quantas células à frente uma parede no rumo do ninho desliga a integração de caminho.
+const WALL_LOOK: i32 = 40;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Cell {
@@ -370,6 +374,21 @@ impl Sim {
                 a.dir += if left > right { -p.turn } else { p.turn };
             }
             a.dir += (self.rng.f32() * 2.0 - 1.0) * noise;
+            if a.carrying {
+                // Integração de caminho, como formigas reais: quem carrega comida sabe para que lado
+                // fica o ninho e puxa a direção para lá, somando à trilha (que ajuda a contornar parede).
+                // ponytail: vetor perfeito, sem erro acumulado; erro por distância se ficar fácil demais.
+                let (hx, hy) = self.colonies[a.colony as usize].nest;
+                let want = libm::atan2f(hy - a.y, hx - a.x);
+                // Parede à frente nessa direção: deixa a trilha e a exploração contornarem.
+                let blocked = (1..=WALL_LOOK).any(|d| {
+                    let (x, y) = (a.x + libm::cosf(want) * d as f32, a.y + libm::sinf(want) * d as f32);
+                    index(x, y).is_some_and(|i| self.cells[i] == Cell::Wall)
+                });
+                if !blocked {
+                    a.dir += libm::remainderf(want - a.dir, TAU).clamp(-HOME_PULL, HOME_PULL);
+                }
+            }
 
             let (nx, ny) = (a.x + libm::cosf(a.dir), a.y + libm::sinf(a.dir));
             match index(nx, ny) {
