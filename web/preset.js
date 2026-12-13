@@ -1,7 +1,9 @@
 // Presets por URL (?seed=3&colonias=2&noise=0.4&aba=experimento): links do guia abrem o
 // simulador já configurado. Só aceita chaves conhecidas com valor numérico; o resto é ignorado.
 export const PARAMS = ['evaporation', 'sensor_angle', 'sensor_dist', 'turn', 'aggression', 'noise', 'drift'];
-const NUMBERS = ['seed', 'colonias', 'formigas', 'vel', ...PARAMS];
+// n0x, n0y ... n3y: posição do ninho de cada colônia (células).
+export const NEST_KEYS = [0, 1, 2, 3].flatMap((c) => [`n${c}x`, `n${c}y`]);
+const NUMBERS = ['seed', 'colonias', 'formigas', 'vel', ...PARAMS, ...NEST_KEYS];
 
 export function readPreset(search) {
   const q = new URLSearchParams(search);

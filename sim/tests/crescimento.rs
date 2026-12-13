@@ -48,7 +48,12 @@ fn colonia_que_coleta_mais_fica_maior() {
     s.paint(W as i32 / 2, H as i32 / 2, 8, Brush::Food);
     s.set_colony_param(1, "noise", 1.0);
     rodar(&mut s, 3000);
-    assert!(s.ants_of(0) > s.ants_of(1), "azul={} laranja={}", s.ants_of(0), s.ants_of(1));
+    assert!(
+        s.ants_of(0) > s.ants_of(1),
+        "azul={} laranja={}",
+        s.ants_of(0),
+        s.ants_of(1)
+    );
 }
 
 #[test]

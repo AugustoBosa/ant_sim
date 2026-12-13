@@ -54,7 +54,14 @@ fn coleta_comida_e_conserva_a_quantidade() {
 #[test]
 fn parametro_invalido_nao_quebra() {
     let mut s = cenario(5);
-    for nome in ["evaporation", "sensor_angle", "sensor_dist", "turn", "noise", "x"] {
+    for nome in [
+        "evaporation",
+        "sensor_angle",
+        "sensor_dist",
+        "turn",
+        "noise",
+        "x",
+    ] {
         s.set_param(nome, f32::NAN);
         s.set_param(nome, 1e30);
         s.set_param(nome, -1e30);
@@ -65,5 +72,8 @@ fn parametro_invalido_nao_quebra() {
 // Mesmo vetor de tests-web/gpu.test.mjs: o hash do sorteio por formiga é o mesmo na GPU.
 #[test]
 fn hash32_igual_ao_do_shader() {
-    assert_eq!([1, 12345, 4294967295].map(ant_sim::hash32), [1753845952,2435775735,1734902346]);
+    assert_eq!(
+        [1, 12345, 4294967295].map(ant_sim::hash32),
+        [1753845952, 2435775735, 1734902346]
+    );
 }

@@ -120,8 +120,7 @@ const DEFAULT_PARAMS: Params = Params {
 };
 
 fn index(x: f32, y: f32) -> Option<usize> {
-    (x >= 0.0 && y >= 0.0 && x < W as f32 && y < H as f32)
-        .then(|| y as usize * W + x as usize)
+    (x >= 0.0 && y >= 0.0 && x < W as f32 && y < H as f32).then(|| y as usize * W + x as usize)
 }
 
 /// Uma colônia: ninho, parâmetros, feromônios próprios e placar.
@@ -244,7 +243,10 @@ impl Sim {
     }
 
     pub fn ants_of(&self, colony: usize) -> usize {
-        self.ants.iter().filter(|a| a.colony as usize == colony).count()
+        self.ants
+            .iter()
+            .filter(|a| a.colony as usize == colony)
+            .count()
     }
 
     fn spawn(&mut self, colony: usize) {
@@ -311,7 +313,8 @@ impl Sim {
         for dy in -NEST_RADIUS..=NEST_RADIUS {
             for dx in -NEST_RADIUS..=NEST_RADIUS {
                 if dx * dx + dy * dy <= NEST_RADIUS * NEST_RADIUS {
-                    self.cells[(y + dy) as usize * W + (x + dx) as usize] = Cell::Nest(colony as u8);
+                    self.cells[(y + dy) as usize * W + (x + dx) as usize] =
+                        Cell::Nest(colony as u8);
                 }
             }
         }
@@ -416,7 +419,9 @@ impl Sim {
     /// Número em [0, 1) de uma formiga num tick: hash de 32 bits de (seed, tick, id, k), sem estado.
     /// Não depende da ordem das formigas, então a fase 1 pode rodar em paralelo ou em shader.
     fn rnd(&self, id: u32, k: u32) -> f32 {
-        let h = hash32(self.seed ^ hash32(self.tick as u32 ^ hash32(id ^ hash32(k.wrapping_add(0x5bd1_e995)))));
+        let h = hash32(
+            self.seed ^ hash32(self.tick as u32 ^ hash32(id ^ hash32(k.wrapping_add(0x5bd1_e995)))),
+        );
         (h >> 8) as f32 / (1u32 << 24) as f32
     }
 
@@ -457,7 +462,10 @@ impl Sim {
             let want = libm::atan2f(hy - a.y, hx - a.x) + a.drift;
             // Parede à frente nessa direção: deixa a trilha e a exploração contornarem.
             let blocked = (1..=WALL_LOOK).any(|d| {
-                let (x, y) = (a.x + libm::cosf(want) * d as f32, a.y + libm::sinf(want) * d as f32);
+                let (x, y) = (
+                    a.x + libm::cosf(want) * d as f32,
+                    a.y + libm::sinf(want) * d as f32,
+                );
                 index(x, y).is_some_and(|i| self.cells[i] == Cell::Wall)
             });
             if !blocked {
@@ -506,7 +514,11 @@ impl Sim {
 
             let strength = libm::expf(-(a.age as f32) * 0.005);
             let c = &mut self.colonies[a.colony as usize];
-            let field = if a.carrying { &mut c.food_dep } else { &mut c.home_dep };
+            let field = if a.carrying {
+                &mut c.food_dep
+            } else {
+                &mut c.home_dep
+            };
             field[i] = field[i].max(strength);
             a.age = a.age.saturating_add(1);
             a.drift += (self.rnd(a.id, 2) * 2.0 - 1.0) * p.drift;
@@ -520,7 +532,12 @@ impl Sim {
         }
         for c in &mut self.colonies {
             let e = c.params.evaporation;
-            for (f, d) in c.home.iter_mut().zip(c.home_dep.iter_mut()).chain(c.food.iter_mut().zip(c.food_dep.iter_mut())) {
+            for (f, d) in c
+                .home
+                .iter_mut()
+                .zip(c.home_dep.iter_mut())
+                .chain(c.food.iter_mut().zip(c.food_dep.iter_mut()))
+            {
                 *f = f.max(*d) * e;
                 *d = 0.0;
             }
@@ -675,7 +692,10 @@ impl Sim {
 
     /// Formigas da colônia carregando comida agora.
     pub fn carrying_of(&self, colony: usize) -> usize {
-        self.ants.iter().filter(|a| a.carrying && a.colony as usize == colony).count()
+        self.ants
+            .iter()
+            .filter(|a| a.carrying && a.colony as usize == colony)
+            .count()
     }
 
     /// Vias: por célula, 255 x min(casa, comida), o maior entre as colônias. Uma via de verdade
@@ -683,7 +703,11 @@ impl Sim {
     pub fn routes(&self) -> Vec<u8> {
         (0..W * H)
             .map(|i| {
-                let v = self.colonies.iter().map(|c| c.home[i].min(c.food[i])).fold(0.0, f32::max);
+                let v = self
+                    .colonies
+                    .iter()
+                    .map(|c| c.home[i].min(c.food[i]))
+                    .fold(0.0, f32::max);
                 (v * 255.0).min(255.0) as u8
             })
             .collect()

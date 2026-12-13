@@ -8,6 +8,14 @@ const NEST_BASE = 0x10000, NEST_RADIUS = 4;
 // Mesmos ninhos de `NESTS` em sim/src/lib.rs.
 const NESTS = [[[128, 72]], [[64, 72], [192, 72]], [[128, 22], [171, 97], [85, 97]], [[91, 35], [165, 35], [91, 109], [165, 109]]];
 
+/** Onde o ninho `c` fica ao pedir (x, y): clampa à borda; null se encostar em outro. Mesma regra de `Sim::move_nest`. */
+export function nestSpot(nests, c, x, y) {
+  const m = NEST_RADIUS + 1;
+  x = Math.min(Math.max(x, m), W - 1 - m); y = Math.min(Math.max(y, m), H - 1 - m);
+  if (c < 0 || c >= nests.length || !nests.every(([nx, ny], i) => i === c || Math.hypot(nx - x, ny - y) > 2 * m)) return null;
+  return [x, y];
+}
+
 export function hash32(x) {
   x ^= x >>> 16; x = Math.imul(x, 0x7feb352d);
   x ^= x >>> 15; x = Math.imul(x, 0x846ca68b);
@@ -216,7 +224,7 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
   ctx.configure({ device, format, alphaMode: 'opaque' });
 
   const k = Math.min(Math.max(colonies | 0, 1), MAX_COLONIES);
-  const nests = NESTS[k - 1];
+  const nests = NESTS[k - 1].map((n) => [...n]); // cópia: o ninho pode ser movido
   const buf = (size, usage, init) => {
     const b = device.createBuffer({ size, usage: usage | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC | GPUBufferUsage.STORAGE, mappedAtCreation: !!init });
     if (init) { new init.constructor(b.getMappedRange()).set(init); b.unmap(); }
@@ -325,6 +333,22 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
       pass.setPipeline(antPipe); pass.setBindGroup(0, antBind); pass.draw(6, state.n);
       pass.end();
       device.queue.submit([enc.finish()]);
+    },
+    /** Posições atuais dos ninhos: [[x, y], ...]. */
+    nests: () => nests.map((n) => [...n]),
+    /** Move o ninho c; false se não couber (borda ou outro ninho). Zera o feromônio de casa dele. */
+    moveNest(c, x, y) {
+      const spot = nestSpot(nests, c, x, y);
+      if (!spot) return false;
+      const [ox, oy] = nests[c], disc = (cx, cy, v) => {
+        for (let dy = -NEST_RADIUS; dy <= NEST_RADIUS; dy++) for (let dx = -NEST_RADIUS; dx <= NEST_RADIUS; dx++) {
+          if (dx * dx + dy * dy <= NEST_RADIUS ** 2) device.queue.writeBuffer(cells, ((cy + dy) * W + cx + dx) * 4, new Uint32Array([v]));
+        }
+      };
+      disc(ox, oy, 0); disc(spot[0], spot[1], NEST_BASE + c);
+      nests[c] = spot;
+      device.queue.writeBuffer(home, c * W * H * 4, new Float32Array(W * H));
+      return true;
     },
     /** 0 apaga, 1 parede, 2 comida. Ninho não é sobrescrito. */
     paint(x, y, r, brush) {

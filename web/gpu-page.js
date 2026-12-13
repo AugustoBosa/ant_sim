@@ -10,6 +10,18 @@ async function reset() {
   gpu?.free();
   gpu = await createGpu(canvas, { ants: count(), colonies: Number($('colonias').value), seed: 1 });
   if (!gpu) { $('aviso').hidden = false; return; }
+  const k = gpu.colonies;
+  $('ajustar').innerHTML = '<option value="-1">Todas</option>' + [...Array(k).keys()].map((c) => `<option value="${c}">Colônia ${c + 1}</option>`).join('');
+  for (const el of sliders) gpu.setParam(-1, el.dataset.param, Number(el.value)); // os controles valem para a nova sim
+}
+
+// Cada slider mostra o valor e muda a colônia escolhida em "Ajustar" (ou todas).
+const sliders = [...document.querySelectorAll('[data-param]')];
+for (const el of sliders) {
+  const out = el.parentElement.querySelector('output');
+  const show = () => { out.textContent = el.value; };
+  el.addEventListener('input', () => { show(); gpu?.setParam(Number($('ajustar').value), el.dataset.param, Number(el.value)); });
+  show();
 }
 
 $('formigas').addEventListener('input', () => {
@@ -21,12 +33,23 @@ $('pausa').onclick = () => { paused = !paused; $('pausa').textContent = paused ?
 $('reiniciar').onclick = reset;
 $('colonias').onchange = reset;
 
-function paint(e) {
+const cell = (e) => {
   const box = canvas.getBoundingClientRect();
-  gpu?.paint(Math.floor((e.clientX - box.left) * W / box.width), Math.floor((e.clientY - box.top) * H / box.height), 5, Number($('pincel').value));
+  return [(e.clientX - box.left) * W / box.width, (e.clientY - box.top) * H / box.height];
+};
+const nestAt = (e) => {
+  const [x, y] = cell(e);
+  return gpu ? gpu.nests().findIndex(([nx, ny]) => Math.hypot(nx - x, ny - y) <= 6) : -1;
+};
+// Arrastar um ninho o move; em qualquer outro ponto, o pincel pinta.
+let grab = -1;
+function paint(e) {
+  const [x, y] = cell(e).map(Math.floor);
+  if (grab >= 0) gpu.moveNest(grab, x, y); else gpu?.paint(x, y, 5, Number($('pincel').value));
 }
-canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); paint(e); });
-canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) paint(e); });
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); grab = nestAt(e); paint(e); });
+canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) paint(e); else canvas.style.cursor = nestAt(e) >= 0 ? 'grab' : ''; });
+canvas.addEventListener('pointerup', () => { grab = -1; });
 
 // Mesma cena nos dois lados: a coleta da GPU tem de ficar perto da da CPU. Não é igualdade: a ordem das
 // formigas e a matemática da placa mudam o resultado. 1 colônia: comida a 60 células, 600 formigas, 600

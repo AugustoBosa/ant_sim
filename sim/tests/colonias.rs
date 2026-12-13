@@ -14,7 +14,11 @@ fn duas_colonias_tem_dois_ninhos() {
     assert_eq!(s.cell(3 * W / 4, H / 2), Cell::Nest(1));
     assert_eq!(s.cell(W / 2, H / 2), Cell::Empty);
     assert_eq!(s.ants().len(), 20);
-    assert!(s.ants().iter().enumerate().all(|(i, a)| a.colony as usize == i % 2));
+    assert!(s
+        .ants()
+        .iter()
+        .enumerate()
+        .all(|(i, a)| a.colony as usize == i % 2));
 }
 
 #[test]
@@ -40,7 +44,10 @@ fn competicao_equilibrada() {
         b += s.collected_by(1);
     }
     let total = (a + b) as f32;
-    assert!(a as f32 >= total * 0.3 && b as f32 >= total * 0.3, "a={a} b={b}");
+    assert!(
+        a as f32 >= total * 0.3 && b as f32 >= total * 0.3,
+        "a={a} b={b}"
+    );
 }
 
 #[test]
@@ -95,10 +102,16 @@ fn ate_quatro_colonias_com_ninhos_a_mesma_distancia_do_centro() {
         if k > 2 {
             assert!((1..k).all(|c| (dist(c) - dist(0)).abs() < 2.0), "k={k}");
         }
-        let ninhos = (0..W * H).filter(|&i| s.cell(i % W, i / W) == Cell::Nest((k - 1) as u8)).count();
+        let ninhos = (0..W * H)
+            .filter(|&i| s.cell(i % W, i / W) == Cell::Nest((k - 1) as u8))
+            .count();
         assert!(ninhos > 40, "ninho {} ausente com {k} colônias", k - 1);
     }
-    assert_eq!(Sim::with_colonies(1, 1, 9).colonies(), 4, "acima do máximo vira 4");
+    assert_eq!(
+        Sim::with_colonies(1, 1, 9).colonies(),
+        4,
+        "acima do máximo vira 4"
+    );
 }
 
 #[test]

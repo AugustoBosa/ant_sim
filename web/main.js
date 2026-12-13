@@ -71,6 +71,8 @@ function start(App) {
   const canvas = $('tela');
   const ctx = canvas.getContext('2d');
   // `base` recebe as mesmas pinceladas, mas não roda: guarda o mapa sem a comida já consumida.
+  // Ninhos movidos pelo usuário (ou vindos da URL): sobrevivem a "Reiniciar" e à troca de colônias.
+  const kept = [0, 1, 2, 3].map((c) => (preset[`n${c}x`] !== undefined && preset[`n${c}y`] !== undefined ? [preset[`n${c}x`], preset[`n${c}y`]] : null));
   let app, base, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0;
 
   const draw = (x, y, r, brush) => { app.paint(x, y, r, brush); base.paint(x, y, r, brush); };
@@ -93,6 +95,7 @@ function start(App) {
     // Comida inicial: no meio, à mesma distância dos dois ninhos; com 1 colônia, a meio caminho da borda.
     if (k > 1) draw(canvas.width / 2, canvas.height / 2, 8, 2);
     else draw(canvas.width * 3 / 4, canvas.height / 4, 6, 2);
+    kept.forEach((p, c) => { if (p && c < k) { app.move_nest(c, p[0], p[1]); base.move_nest(c, p[0], p[1]); } });
     $('ajustar').hidden = k < 2;
     for (let c = 1; c < 4; c++) $('team' + c).hidden = k <= c;
     for (const c of [2, 3]) $('aj' + c).hidden = k <= c;
@@ -133,7 +136,7 @@ function start(App) {
   };
   const moveNest = (e) => {
     const [x, y] = cell(e).map(Math.floor);
-    if (app.move_nest(grab, x, y)) base.move_nest(grab, x, y);
+    if (app.move_nest(grab, x, y)) { base.move_nest(grab, x, y); kept[grab] = [x, y]; }
     n = 0;
   };
   canvas.addEventListener('pointerdown', (e) => {

@@ -16,3 +16,9 @@ test('presetUrl: ida e volta', () => {
   const p = { seed: 3, colonias: 2, crescimento: true };
   assert.deepEqual(readPreset(presetUrl(p).split('?')[1]), p);
 });
+
+test('readPreset: posição dos ninhos', () => {
+  assert.deepEqual(readPreset('?n0x=30&n0y=40&n1x=x'), { n0x: 30, n0y: 40 });
+  const p = { n1x: 200, n1y: 20 };
+  assert.deepEqual(readPreset(presetUrl(p).split('?')[1]), p);
+});

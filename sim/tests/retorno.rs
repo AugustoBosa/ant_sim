@@ -28,7 +28,11 @@ fn formigas_com_comida_voltam_para_casa() {
     // Antes de ler o sentido da trilha e explorar sem trilha: 13,2% perdidas, 8553 coletadas.
     // Com o sentido da trilha: ~10% e ~10400. Com integração de caminho perfeita: 0% e 11237.
     // Com erro acumulado (drift 0,06): 2,5% e 11159; sem o feromônio de casa seriam 4,2% e 11059.
-    assert!(lost < 0.04, "{:.1}% das formigas com comida perdidas", lost * 100.0);
+    assert!(
+        lost < 0.04,
+        "{:.1}% das formigas com comida perdidas",
+        lost * 100.0
+    );
     assert!(collected > 10900, "coletou só {collected}");
 }
 
@@ -42,7 +46,8 @@ fn vias_aparecem_entre_ninho_e_comida() {
     }
     // Meio do caminho entre ninho (128, 72) e comida (188, 52): alguma célula forte por perto.
     let r = s.routes();
-    let forte = (-6i32..=6).flat_map(|dy| (-6i32..=6).map(move |dx| (dx, dy)))
+    let forte = (-6i32..=6)
+        .flat_map(|dy| (-6i32..=6).map(move |dx| (dx, dy)))
         .any(|(dx, dy)| r[((62 + dy) as usize) * W + (158 + dx) as usize] > 40);
     assert!(forte);
 }
@@ -83,5 +88,8 @@ fn erro_do_rumo_ao_ninho_pesa_na_coleta() {
     };
     let (certo, torto) = (rodar(0.0), rodar(0.15));
     println!("drift 0: {certo} · drift 0,15: {torto}");
-    assert!(torto < certo * 3 / 4, "erro alto não pesou: {certo} contra {torto}");
+    assert!(
+        torto < certo * 3 / 4,
+        "erro alto não pesou: {certo} contra {torto}"
+    );
 }
