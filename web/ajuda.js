@@ -147,7 +147,8 @@ export const HELP = {
     },
   },
   drift: {
-    Sem feromônio de casa à vista, quem carrega comida usa o vetor do ninho, como formigas reais (integração de caminho). O feromônio sempre tem prioridade: o vetor só vale sem trilha ou quando a formiga está presa (mais de 100 ticks de viagem). Esse rumo ganha um pequeno erro aleatório a cada passo, até este valor em radianos, e zera no ninho. Com erro alto, a saída pelo vetor sai torta.',
+    title: 'Erro do rumo ao ninho',
+    text: 'Sem feromônio de casa à vista, quem carrega comida usa o vetor do ninho, como formigas reais (integração de caminho). O feromônio sempre tem prioridade: o vetor só vale sem trilha ou quando a formiga está presa (mais de 100 ticks de viagem). Esse rumo ganha um pequeno erro aleatório a cada passo, até este valor em radianos, e zera no ninho. Com erro alto, a saída pelo vetor sai torta.',
     low: 0, high: 0.15, unit: 'rad', digits: 2, compare: { param: 'drift' },
     diagram(c, w, h, t, ink) {
       // Volta da comida (direita) ao ninho (esquerda) com o rumo errado por um ângulo que cresce com o caminho.
