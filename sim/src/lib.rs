@@ -290,6 +290,38 @@ impl Sim {
         }
     }
 
+    /// Muda o ninho da colônia para (x, y), levando o centro para dentro do mapa. Recusa (false) se
+    /// encostar em outro ninho. Parede e comida no novo local somem; o feromônio de "casa" da
+    /// colônia é zerado, pois apontava para o ninho antigo.
+    pub fn move_nest(&mut self, colony: usize, x: i32, y: i32) -> bool {
+        if colony >= self.colonies.len() {
+            return false;
+        }
+        let m = NEST_RADIUS + 1;
+        let (x, y) = (x.clamp(m, W as i32 - 1 - m), y.clamp(m, H as i32 - 1 - m));
+        let far = |(nx, ny): (f32, f32)| (nx - x as f32).hypot(ny - y as f32) > (2 * m) as f32;
+        if !(0..self.colonies.len()).all(|c| c == colony || far(self.colonies[c].nest)) {
+            return false;
+        }
+        for cell in &mut self.cells {
+            if *cell == Cell::Nest(colony as u8) {
+                *cell = Cell::Empty;
+            }
+        }
+        for dy in -NEST_RADIUS..=NEST_RADIUS {
+            for dx in -NEST_RADIUS..=NEST_RADIUS {
+                if dx * dx + dy * dy <= NEST_RADIUS * NEST_RADIUS {
+                    self.cells[(y + dy) as usize * W + (x + dx) as usize] = Cell::Nest(colony as u8);
+                }
+            }
+        }
+        let col = &mut self.colonies[colony];
+        col.nest = (x as f32, y as f32);
+        col.home.fill(0.0);
+        col.home_dep.fill(0.0);
+        true
+    }
+
     pub fn paint(&mut self, x: i32, y: i32, r: i32, brush: Brush) {
         let r = r.clamp(0, 20);
         for dy in -r..=r {

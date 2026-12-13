@@ -122,3 +122,27 @@ fn quatro_colonias_sao_deterministicas() {
     b.curve(500, 500);
     assert_eq!(a.hash(), b.hash());
 }
+
+#[test]
+fn ninho_muda_de_lugar_e_a_colonia_coleta_nele() {
+    let mut s = Sim::with_colonies(1, 100, 1);
+    s.paint(188, 52, 6, Brush::Food);
+    assert!(s.move_nest(0, 40, 100));
+    assert_eq!(s.cell(128, 72), Cell::Empty);
+    assert_eq!(s.cell(40, 100), Cell::Nest(0));
+    assert_eq!(s.nests(), vec![(40.0, 100.0)]);
+    for _ in 0..4000 {
+        s.step();
+    }
+    assert!(s.collected() > 0);
+}
+
+#[test]
+fn ninho_recusa_encostar_em_outro_e_fica_dentro_do_mapa() {
+    let mut s = Sim::with_colonies(1, 10, 2);
+    assert!(!s.move_nest(0, 190, 72));
+    assert_eq!(s.nests()[0], (64.0, 72.0));
+    assert!(s.move_nest(0, -50, 9999));
+    assert_eq!(s.nests()[0], (5.0, H as f32 - 6.0));
+    assert!(!s.move_nest(7, 10, 10));
+}

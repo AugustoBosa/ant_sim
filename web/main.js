@@ -121,8 +121,31 @@ function start(App) {
     n = 0; // redesenha a sobreimpressão logo
   }
 
-  canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); paint(e, false); });
-  canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) paint(e, true); });
+  // Arrastar um ninho o muda de lugar; em qualquer outro ponto, o pincel pinta.
+  let grab = -1;
+  const cell = (e) => {
+    const box = canvas.getBoundingClientRect();
+    return [(e.clientX - box.left) * canvas.width / box.width, (e.clientY - box.top) * canvas.height / box.height];
+  };
+  const nestAt = (e) => {
+    const [x, y] = cell(e), at = app.nests();
+    return [...Array(at.length / 2).keys()].find((c) => Math.hypot(at[2 * c] - x, at[2 * c + 1] - y) <= 6) ?? -1;
+  };
+  const moveNest = (e) => {
+    const [x, y] = cell(e).map(Math.floor);
+    if (app.move_nest(grab, x, y)) base.move_nest(grab, x, y);
+    n = 0;
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    grab = nestAt(e);
+    if (grab >= 0) { canvas.style.cursor = 'grabbing'; moveNest(e); } else paint(e, false);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.buttons & 1) { if (grab >= 0) moveNest(e); else paint(e, true); }
+    else canvas.style.cursor = nestAt(e) >= 0 ? 'grab' : '';
+  });
+  canvas.addEventListener('pointerup', () => { grab = -1; canvas.style.cursor = ''; });
   $('pausa').onclick = () => {
     paused = !paused;
     $('pausa').querySelector('span').textContent = paused ? 'Continuar' : 'Pausar';

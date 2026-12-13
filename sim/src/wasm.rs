@@ -134,6 +134,11 @@ impl App {
         self.sim.nests().iter().flat_map(|&(x, y)| [x, y]).collect()
     }
 
+    /// Muda o ninho da colônia de lugar; false se encostaria em outro ninho.
+    pub fn move_nest(&mut self, colony: u32, x: i32, y: i32) -> bool {
+        self.sim.move_nest(colony as usize, x, y)
+    }
+
     pub fn routes(&self) -> Vec<u8> {
         self.sim.routes()
     }
