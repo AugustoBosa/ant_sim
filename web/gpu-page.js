@@ -8,7 +8,7 @@ let gpu = null, paused = false, frames = 0, fps = 0, last = performance.now();
 
 async function reset() {
   gpu?.free();
-  gpu = await createGpu(canvas, { ants: count(), seed: 1 });
+  gpu = await createGpu(canvas, { ants: count(), colonies: Number($('colonias').value), seed: 1 });
   if (!gpu) { $('aviso').hidden = false; return; }
 }
 
@@ -19,6 +19,7 @@ $('formigas').addEventListener('input', () => {
 $('nformigas').textContent = count().toLocaleString('pt-BR');
 $('pausa').onclick = () => { paused = !paused; $('pausa').textContent = paused ? 'Continuar' : 'Pausar'; };
 $('reiniciar').onclick = reset;
+$('colonias').onchange = reset;
 
 function paint(e) {
   const box = canvas.getBoundingClientRect();
@@ -27,30 +28,33 @@ function paint(e) {
 canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); paint(e); });
 canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) paint(e); });
 
-// Mesma cena nos dois lados (comida a 60 células do ninho, 600 formigas): a coleta da GPU tem de
-// ficar perto da da CPU. Não é igualdade: a ordem das formigas e a matemática da placa mudam o resultado.
+// Mesma cena nos dois lados: a coleta da GPU tem de ficar perto da da CPU. Não é igualdade: a ordem das
+// formigas e a matemática da placa mudam o resultado. 1 colônia: comida a 60 células, 600 formigas, 600
+// ticks. Mais: comida no centro, 150 formigas por colônia, 1500 ticks.
 $('comparar').onclick = async () => {
   const out = $('resultado');
   out.textContent = 'Rodando...';
   const { default: init, App } = await import('./pkg/ant_sim.js');
   await init();
-  const ticks = 600, ants = 600, seeds = [1, 2, 3, 4, 5];
-  let cpu = 0, gp = 0;
+  const k = Number($('colonias').value);
+  const [ticks, ants] = k === 1 ? [600, 600] : [1500, 150];
   const lines = [];
-  for (const seed of seeds) {
-    const a = new App(seed, ants);
-    a.paint(188, 52, 6, 2);
+  const cpu = Array(k).fill(0), gp = Array(k).fill(0);
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const a = App.with_colonies(seed, ants, k);
+    if (k === 1) a.paint(188, 52, 6, 2); else a.paint(128, 72, 8, 2);
     a.step(ticks);
-    const c = a.collected();
+    const c = [...Array(k).keys()].map((i) => a.collected_by(i));
     a.free();
-    const g = await createGpu(document.createElement('canvas'), { ants, seed });
+    const g = await createGpu(document.createElement('canvas'), { ants, colonies: k, seed });
     g.step(ticks);
     const n = await g.collected();
     g.free();
-    cpu += c; gp += n;
-    lines.push(`seed ${seed}: CPU ${c} · GPU ${n}`);
+    c.forEach((v, i) => { cpu[i] += v; gp[i] += n[i]; });
+    lines.push(`seed ${seed}: CPU ${c.join(' / ')} · GPU ${n.join(' / ')}`);
   }
-  out.textContent = `${lines.join('\n')}\nTotal em ${ticks} ticks: CPU ${cpu} · GPU ${gp} (GPU/CPU = ${(gp / cpu).toFixed(2)})`;
+  const sum = (v) => v.reduce((x, y) => x + y, 0);
+  out.textContent = `${lines.join('\n')}\nTotal em ${ticks} ticks, ${k} colônia(s): CPU ${sum(cpu)} · GPU ${sum(gp)} (GPU/CPU = ${(sum(gp) / sum(cpu)).toFixed(2)})`;
 };
 
 async function frame(now) {

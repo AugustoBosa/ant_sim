@@ -21,11 +21,12 @@
 </header>
 <main>
   <h1>Laboratório GPU</h1>
-  <p>Protótipo em WebGPU, só para ver muitas formigas: 1 colônia, sem combate nem crescimento. Não é determinístico como o simulador principal; o oficial continua na CPU.</p>
+  <p>Protótipo em WebGPU, só para ver muitas formigas: até 4 colônias, sem combate nem crescimento. Não é determinístico como o simulador principal; o oficial continua na CPU.</p>
   <p id="aviso" hidden><b>Este navegador não tem WebGPU.</b> O simulador principal continua funcionando normalmente.</p>
   <canvas id="tela" aria-label="Mapa da simulação na GPU"></canvas>
   <div class="bar">
-    <label>Formigas <input id="formigas" type="range" min="3" max="6" step="0.05" value="5"> <output id="nformigas"></output></label>
+    <label>Colônias <select id="colonias"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <label>Formigas por colônia <input id="formigas" type="range" min="3" max="6" step="0.05" value="5"> <output id="nformigas"></output></label>
     <label>Pincel <select id="pincel"><option value="2">Comida</option><option value="1">Parede</option><option value="0">Borracha</option></select></label>
     <button id="pausa" type="button">Pausar</button>
     <button id="reiniciar" type="button">Reiniciar</button>
