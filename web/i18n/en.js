@@ -12,7 +12,7 @@ export default {
   'tela.p': 'The simulator has five areas. On a phone, the map comes first and the controls go below it.',
   'tela.d1': 'Yellow rail', 'tela.d1d': 'On the left, with all the controls.',
   'tela.d2': 'Map', 'tela.d2d': 'The rest of the screen. You draw on it with the mouse or a finger.',
-  'tela.d3': 'Map bar', 'tela.d3d': 'Above the map: <b>Pause</b> and the <b>speed</b> (1× to 10× steps per frame).',
+  'tela.d3': 'Map bar', 'tela.d3d': 'Above the map: <b>Pause</b> and the <b>speed</b> (0.25× to 10×; 1× = 60 steps per second).',
   'tela.d4': 'Legend', 'tela.d4d': 'To the right of the map, with the layers and the scale.',
   'tela.d5': 'Scoreboard', 'tela.d5d': 'Below the map: food delivered and ants of each colony.',
   'tela.d6': 'Theme', 'tela.d6d': 'The round button next to the name switches between the light and the night map. Your choice is saved in this browser.',

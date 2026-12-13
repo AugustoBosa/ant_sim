@@ -4,7 +4,7 @@ import { createGpu, W, H } from './gpu.js';
 const $ = (id) => document.getElementById(id);
 const canvas = $('tela');
 const count = () => Math.round(10 ** Number($('formigas').value));
-let gpu = null, paused = false, frames = 0, fps = 0, last = performance.now();
+let gpu = null, lendo = false, placar = '', paused = false, frames = 0, fps = 0, last = performance.now();
 
 async function reset() {
   gpu?.free();
@@ -13,6 +13,7 @@ async function reset() {
   const k = gpu.colonies;
   $('ajustar').innerHTML = '<option value="-1">Todas</option>' + [...Array(k).keys()].map((c) => `<option value="${c}">Colônia ${c + 1}</option>`).join('');
   for (const el of sliders) gpu.setParam(-1, el.dataset.param, Number(el.value)); // os controles valem para a nova sim
+  gpu.setGrowth($('crescimento').checked);
 }
 
 // Cada slider mostra o valor e muda a colônia escolhida em "Ajustar" (ou todas).
@@ -24,6 +25,7 @@ for (const el of sliders) {
   show();
 }
 
+$('crescimento').onchange = () => gpu?.setGrowth($('crescimento').checked);
 $('formigas').addEventListener('input', () => {
   $('nformigas').textContent = count().toLocaleString('pt-BR');
   gpu?.setAnts(count());
@@ -87,7 +89,11 @@ async function frame(now) {
     gpu.draw();
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
-    $('info').textContent = `${gpu.ants.toLocaleString('pt-BR')} formigas · tick ${gpu.tick.toLocaleString('pt-BR')} · ${fps} FPS`;
+    if (frames % 30 === 1 && !lendo) {
+      lendo = true;
+      gpu.stats().then((s) => { placar = ` · coletada ${s.collected.join(' / ')}${s.alive.some(Boolean) ? ` · vivas ${s.alive.join(' / ')}` : ''}`; }).finally(() => { lendo = false; });
+    }
+    $('info').textContent = `${gpu.ants.toLocaleString('pt-BR')} formigas · tick ${gpu.tick.toLocaleString('pt-BR')} · ${fps} FPS${placar}`;
   }
   requestAnimationFrame(frame);
 }

@@ -94,3 +94,37 @@ fn feromonio_compensa_o_erro_do_rumo_ao_ninho() {
         "erro alto derrubou a coleta: {certo} contra {torto}"
     );
 }
+
+// Formigas com comida e sem trilha não podem ficar presas na borda do mapa: o rumo errado as leva até lá, e
+// sortear um rumo ao bater só as faz bater de novo. Mede a fração das que carregam e estão a até 4 células da borda.
+fn na_borda(seed: u64) -> (u32, u32) {
+    let mut s = Sim::new(seed, 2000);
+    s.paint(W as i32 / 2 + 60, H as i32 / 2 - 20, 6, Brush::Food);
+    let (mut edge, mut carrying) = (0u32, 0u32);
+    for t in 0..2500 {
+        s.step();
+        if t >= 800 && t % 25 == 0 {
+            for a in s.ants().iter().filter(|a| a.carrying) {
+                carrying += 1;
+                edge +=
+                    (a.x < 4.0 || a.y < 4.0 || a.x > W as f32 - 5.0 || a.y > H as f32 - 5.0) as u32;
+            }
+        }
+    }
+    (edge, carrying)
+}
+
+#[test]
+fn formigas_com_comida_nao_ficam_presas_na_borda() {
+    let (edge, carrying) = (1..=3)
+        .map(na_borda)
+        .fold((0, 0), |a, b| (a.0 + b.0, a.1 + b.1));
+    let frac = edge as f32 / carrying.max(1) as f32;
+    println!("na borda {:.2}% ({edge} de {carrying})", frac * 100.0);
+    // Antes da correção: 47,9%. Depois: ~2%.
+    assert!(
+        frac < 0.05,
+        "{:.2}% das formigas com comida presas na borda",
+        frac * 100.0
+    );
+}

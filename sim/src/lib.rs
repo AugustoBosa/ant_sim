@@ -478,6 +478,13 @@ impl Sim {
         let (nx, ny) = (a.x + libm::cosf(a.dir), a.y + libm::sinf(a.dir));
         match index(nx, ny) {
             Some(i) if self.cells[i] != Cell::Wall => (a.x, a.y) = (nx, ny),
+            // Bateu na borda do mapa com comida: o rumo errado a trouxe até aqui. Reorienta pelo
+            // vetor do ninho, zera o erro acumulado e segue, em vez de sortear um rumo e bater de novo.
+            None if a.carrying => {
+                let (hx, hy) = self.colonies[a.colony as usize].nest;
+                a.dir = libm::atan2f(hy - a.y, hx - a.x) + (self.rnd(a.id, 1) - 0.5);
+                a.drift = 0.0;
+            }
             _ => a.dir = self.rnd(a.id, 1) * TAU,
         }
         a

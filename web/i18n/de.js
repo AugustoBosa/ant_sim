@@ -12,7 +12,7 @@ export default {
   'tela.p': 'Der Simulator hat fünf Bereiche. Auf dem Handy kommt zuerst die Karte, die Bedienelemente stehen darunter.',
   'tela.d1': 'Gelbe Leiste', 'tela.d1d': 'Links, mit allen Bedienelementen.',
   'tela.d2': 'Karte', 'tela.d2d': 'Der Rest des Bildschirms. Du zeichnest darauf mit der Maus oder dem Finger.',
-  'tela.d3': 'Kartenleiste', 'tela.d3d': 'Über der Karte: <b>Pause</b> und die <b>Geschwindigkeit</b> (1× bis 10× Schritte pro Bild).',
+  'tela.d3': 'Kartenleiste', 'tela.d3d': 'Über der Karte: <b>Pause</b> und die <b>Geschwindigkeit</b> (0,25× bis 10×; 1× = 60 Schritte pro Sekunde).',
   'tela.d4': 'Legende', 'tela.d4d': 'Rechts neben der Karte, mit den Ebenen und dem Maßstab.',
   'tela.d5': 'Punktestand', 'tela.d5d': 'Unter der Karte: abgeliefertes Futter und Ameisen jeder Kolonie.',
   'tela.d6': 'Design', 'tela.d6d': 'Der runde Knopf neben dem Namen wechselt zwischen heller Karte und Nachtkarte. Die Wahl wird in diesem Browser gespeichert.',

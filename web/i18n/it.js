@@ -12,7 +12,7 @@ export default {
   'tela.p': 'Il simulatore ha cinque aree. Sul telefono la mappa viene prima e i comandi stanno sotto.',
   'tela.d1': 'Barra gialla', 'tela.d1d': 'A sinistra, con tutti i controlli.',
   'tela.d2': 'Mappa', 'tela.d2d': 'Il resto dello schermo. Ci disegni con il mouse o con il dito.',
-  'tela.d3': 'Barra della mappa', 'tela.d3d': 'Sopra la mappa: <b>Pausa</b> e la <b>velocità</b> (da 1× a 10× passi per fotogramma).',
+  'tela.d3': 'Barra della mappa', 'tela.d3d': 'Sopra la mappa: <b>Pausa</b> e la <b>velocità</b> (da 0,25× a 10×; 1× = 60 passi al secondo).',
   'tela.d4': 'Legenda', 'tela.d4d': 'A destra della mappa, con i livelli e la scala.',
   'tela.d5': 'Punteggio', 'tela.d5d': 'Sotto la mappa: cibo consegnato e formiche di ogni colonia.',
   'tela.d6': 'Tema', 'tela.d6d': 'Il pulsante rotondo accanto al nome passa dalla mappa chiara a quella notturna. La scelta resta salvata in questo browser.',

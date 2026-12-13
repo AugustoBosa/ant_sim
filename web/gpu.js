@@ -1,10 +1,12 @@
-// Backend WebGPU opcional (protótipo, 1 a 4 colônias, sem combate nem crescimento). Porta `plan` e o passo
-// de `Sim::step` (sim/src/lib.rs) para shaders: mesmo hash32, mesmas constantes. Não é bit a bit igual
+// Backend WebGPU opcional (protótipo, 1 a 4 colônias, com combate e crescimento). Porta `plan`, `fight`, `grow`
+// e o passo de `Sim::step` (sim/src/lib.rs) para shaders: mesmo hash32, mesmas constantes. Não é bit a bit igual
 // à CPU: a ordem das formigas que disputam comida e o `sin`/`cos`/`exp` da placa mudam o resultado.
 // A CPU continua sendo o modo oficial (determinístico). Códigos de célula, como em `Sim::map`:
 // 0 vazio, 1 parede, 3 + n comida, NEST_BASE + c ninho da colônia c (na CPU o mapa só diz "ninho").
 export const W = 256, H = 144, SCALE = 4, MAX_COLONIES = 4;
-const NEST_BASE = 0x10000, NEST_RADIUS = 4;
+const NEST_BASE = 0x10000, NEST_RADIUS = 4, DEAD = 255, RESERVE_TICKS = 3000, MAX_FOOD_CODE = 255;
+// `counters` (u32): 0-3 coletada, 4-7 contagem do tick, 8-11 pedido de nascimento, 12-15 pedido de morte por
+// fome, 16-19 entregas do tick, 20-23 reserva (f32), 24-27 formigas vivas (publicado pelo passo de crescimento).
 // Mesmos ninhos de `NESTS` em sim/src/lib.rs.
 const NESTS = [[[128, 72]], [[64, 72], [192, 72]], [[128, 22], [171, 97], [85, 97]], [[91, 35], [165, 35], [91, 109], [165, 109]]];
 
@@ -25,7 +27,7 @@ export function hash32(x) {
 const COMMON = /* wgsl */ `
 struct Ant { x: f32, y: f32, dir: f32, carrying: u32, age: u32, id: u32, drift: f32, colony: u32 };
 struct Params { w: u32, h: u32, n: u32, tick: u32, seed: u32, k: u32, q0: u32, q1: u32, q2: u32, q3: u32, q4: u32, q5: u32, q6: u32, q7: u32, q8: u32, q9: u32 };
-struct Col { evap: f32, sensor_angle: f32, sensor_dist: f32, turn: f32, noise: f32, drift: f32, nx: f32, ny: f32 };
+struct Col { evap: f32, sensor_angle: f32, sensor_dist: f32, turn: f32, noise: f32, drift: f32, nx: f32, ny: f32, aggr: f32, upkeep: f32, p0: f32, p1: f32 };
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(8) var<uniform> cols: array<Col, 4>;
 const PI = 3.14159265358979;
@@ -78,6 +80,24 @@ fn sense(x: f32, y: f32, carrying: bool, colony: u32) -> f32 {
 fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   if (gid.x >= P.n) { return; }
   var a = ants[gid.x];
+  if (a.colony == ${DEAD}u) {
+    // Vaga livre: só nasce uma formiga se a colônia pediu (crescimento).
+    for (var c = 0u; c < P.k; c++) {
+      if (P.q0 == 1u && atomicLoad(&counters[8u + c]) == 1u && atomicCompareExchangeWeak(&counters[8u + c], 1u, 0u).exchanged) {
+        a.x = cols[c].nx; a.y = cols[c].ny; a.dir = rnd(gid.x, 5u) * TAU;
+        a.carrying = 0u; a.age = 0u; a.id = gid.x; a.drift = 0.0; a.colony = c;
+        ants[gid.x] = a;
+        break;
+      }
+    }
+    return;
+  }
+  if (P.q2 == 1u) { atomicAdd(&counters[4u + a.colony], 1u); }
+  if (P.q0 == 1u && atomicLoad(&counters[12u + a.colony]) == 1u && atomicCompareExchangeWeak(&counters[12u + a.colony], 1u, 0u).exchanged) {
+    a.colony = ${DEAD}u; // morreu de fome; a comida que levava se perde
+    ants[gid.x] = a;
+    return;
+  }
   let cp = cols[a.colony];
   let carrying = a.carrying == 1u;
   // Fase 1 (plan): decide a direção e o passo.
@@ -95,7 +115,8 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     a.dir += select(cp.turn, -cp.turn, left > right);
   }
   a.dir += (rnd(a.id, 0u) * 2.0 - 1.0) * noise;
-  if (carrying) {
+  // Quem carrega segue o feromônio de casa; o vetor do ninho só entra sem trilha ou se a viagem passou de 100 ticks.
+  if (carrying && (best < 0.02 || a.age > 100u)) {
     let want = atan2(cp.ny - a.y, cp.nx - a.x) + a.drift;
     var blocked = false;
     for (var d = 1; d <= 40; d++) {
@@ -110,7 +131,9 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   let nx = a.x + cos(a.dir);
   let ny = a.y + sin(a.dir);
   let ni = idx(nx, ny);
-  if (ni >= 0 && cellv(ni) != 1u) { a.x = nx; a.y = ny; } else { a.dir = rnd(a.id, 1u) * TAU; }
+  if (ni >= 0 && cellv(ni) != 1u) { a.x = nx; a.y = ny; }
+  else if (ni < 0 && carrying) { a.dir = atan2(cp.ny - a.y, cp.nx - a.x) + rnd(a.id, 1u) - 0.5; a.drift = 0.0; } // borda: reorienta pelo vetor do ninho
+  else { a.dir = rnd(a.id, 1u) * TAU; }
 
   // Fase 2 (apply): comida e ninho. A comida usa troca atômica, então só uma formiga leva cada unidade.
   let i = idx(a.x, a.y);
@@ -123,6 +146,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     }
   } else if (cellv(i) == 0x10000u + a.colony) {
     atomicAdd(&counters[a.colony], 1u);
+    atomicAdd(&counters[16u + a.colony], 1u);
     a.carrying = 0u; a.dir += PI;
   }
   if (cellv(i) == 0x10000u + a.colony) { a.age = 0u; a.drift = 0.0; }
@@ -152,6 +176,101 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   food[i] = max(food[i], bitcast<f32>(atomicLoad(&food_dep[i]))) * evap;
   atomicStore(&home_dep[i], 0u);
   atomicStore(&food_dep[i], 0u);
+}
+`;
+
+// Combate (porta de `Sim::fight`): três passos. `occ` guarda uma formiga por célula (índice + 1).
+// Diferença da CPU: um duelo é decidido pela formiga de maior índice, e uma vítima atingida por dois
+// atacantes no mesmo tick conta uma vez (a recontagem do passo de crescimento corrige o resto).
+const FIGHT_SHADER = COMMON + /* wgsl */ `
+@group(0) @binding(1) var<storage, read_write> ants: array<Ant>;
+@group(0) @binding(2) var<storage, read_write> cells: array<atomic<u32>>;
+@group(0) @binding(7) var<storage, read_write> counters: array<atomic<u32>>;
+@group(0) @binding(9) var<storage, read_write> occ: array<atomic<u32>>;
+
+fn hash32(x0: u32) -> u32 {
+  var x = x0;
+  x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu;
+  return x ^ (x >> 16u);
+}
+fn rnd(id: u32, k: u32) -> f32 {
+  let h = hash32(P.seed ^ hash32(P.tick ^ hash32(id ^ hash32(k + 0x5bd1e995u))));
+  return f32(h >> 8u) / 16777216.0;
+}
+@compute @workgroup_size(64)
+fn clear(@builtin(global_invocation_id) gid: vec3<u32>) {
+  if (gid.x < P.w * P.h) { atomicStore(&occ[gid.x], 0u); }
+}
+@compute @workgroup_size(64)
+fn mark(@builtin(global_invocation_id) gid: vec3<u32>) {
+  if (gid.x >= P.n) { return; }
+  let a = ants[gid.x];
+  if (a.colony == ${DEAD}u) { return; }
+  atomicStore(&occ[u32(a.y) * P.w + u32(a.x)], gid.x + 1u);
+}
+fn drop_food(i: u32) {
+  let v = atomicLoad(&cells[i]);
+  if (v == 0u) { let r = atomicCompareExchangeWeak(&cells[i], 0u, 4u); }
+  else if (v >= 4u && v < 0x10000u) { let r = atomicCompareExchangeWeak(&cells[i], v, min(v + 1u, ${MAX_FOOD_CODE}u)); }
+  else if (v >= 0x10000u) { atomicAdd(&counters[v - 0x10000u], 1u); atomicAdd(&counters[16u + v - 0x10000u], 1u); }
+}
+@compute @workgroup_size(64)
+fn resolve(@builtin(global_invocation_id) gid: vec3<u32>) {
+  if (gid.x >= P.n) { return; }
+  let a = ants[gid.x];
+  if (a.colony == ${DEAD}u) { return; }
+  let x = i32(a.x); let y = i32(a.y);
+  var found = 0u;
+  for (var dy = -1; dy <= 1 && found == 0u; dy++) {
+    for (var dx = -1; dx <= 1; dx++) {
+      let px = x + dx; let py = y + dy;
+      if (px < 0 || py < 0 || px >= i32(P.w) || py >= i32(P.h)) { continue; }
+      let o = atomicLoad(&occ[u32(py) * P.w + u32(px)]);
+      if (o == 0u || o - 1u >= gid.x) { continue; } // o de maior índice decide o duelo
+      let oc = ants[o - 1u].colony;
+      if (oc != a.colony && oc != ${DEAD}u) { found = o; break; }
+    }
+  }
+  if (found == 0u) { return; }
+  let o = found - 1u;
+  var victim = o;
+  if (rnd(a.id, 3u) >= cols[a.colony].aggr) {
+    if (rnd(a.id, 4u) >= cols[ants[o].colony].aggr) { return; }
+    victim = gid.x;
+  }
+  let v = ants[victim];
+  if (v.carrying == 1u) { drop_food(u32(v.y) * P.w + u32(v.x)); }
+  ants[victim].colony = ${DEAD}u;
+  ants[victim].carrying = 0u;
+}
+`;
+
+// Crescimento (porta de `Sim::grow`): uma thread por tick. Paga o custo, pede um nascimento ou uma morte por
+// colônia (as formigas atendem no tick seguinte), publica a contagem e zera a do tick.
+const GROW_SHADER = COMMON + /* wgsl */ `
+@group(0) @binding(7) var<storage, read_write> counters: array<atomic<u32>>;
+@compute @workgroup_size(1)
+fn main() {
+  for (var c = 0u; c < P.k; c++) {
+    let n = f32(atomicLoad(&counters[4u + c]));
+    atomicStore(&counters[24u + c], atomicLoad(&counters[4u + c]));
+    atomicStore(&counters[4u + c], 0u);
+    var store = bitcast<f32>(atomicLoad(&counters[20u + c])) + f32(atomicLoad(&counters[16u + c]));
+    atomicStore(&counters[16u + c], 0u);
+    if (P.q0 == 1u) {
+      // Pedido não atendido (sem vaga ou sem formiga): devolve o custo.
+      if (atomicExchange(&counters[8u + c], 0u) == 1u) { store += 1.0; }
+      if (atomicExchange(&counters[12u + c], 0u) == 1u) { store -= 1.0; }
+      let cost = n * cols[c].upkeep * (1.0 + cols[c].aggr);
+      store -= cost;
+      if (store >= cost * ${RESERVE_TICKS}.0 + 1.0) {
+        store -= 1.0; atomicStore(&counters[8u + c], 1u);
+      } else if (store < 0.0 && n > 0.0) {
+        store += 1.0; atomicStore(&counters[12u + c], 1u);
+      }
+    }
+    atomicStore(&counters[20u + c], bitcast<u32>(store));
+  }
 }
 `;
 
@@ -194,6 +313,11 @@ struct Out { @builtin(position) pos: vec4<f32>, @location(0) @interpolate(flat) 
 @vertex
 fn ant_vs(@builtin(vertex_index) v: u32, @builtin(instance_index) n: u32) -> Out {
   let a = ants[n];
+  if (a.colony == ${DEAD}u) {
+    var d: Out;
+    d.pos = vec4<f32>(2.0, 2.0, 0.0, 1.0); d.carry = 0u; d.colony = 0u;
+    return d;
+  }
   let q = vec2<f32>(f32(v == 1u || v == 4u || v == 5u), f32(v == 2u || v == 3u || v == 5u));
   let px = (vec2<f32>(a.x, a.y) + q * 0.7) * ${SCALE}.0;
   var o: Out;
@@ -242,38 +366,47 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
     }
   });
   const seed32 = hash32((seed >>> 0) ^ 0);
-  const state = { n: 0, per: 0, tick: 0 };
+  const state = { n: 0, per: 0, tick: 0, slots: 0, growth: false };
   const FIELD = MAX_COLONIES * W * H * 4;
   const antsBuf = device.createBuffer({ size: 32 * 1_000_000, usage: S | GPUBufferUsage.COPY_DST });
   const cells = buf(W * H * 4, S, cellsInit);
   const home = buf(FIELD, S, new Float32Array(MAX_COLONIES * W * H)), food = buf(FIELD, S, new Float32Array(MAX_COLONIES * W * H));
   const homeDep = buf(FIELD, S, new Uint32Array(MAX_COLONIES * W * H)), foodDep = buf(FIELD, S, new Uint32Array(MAX_COLONIES * W * H));
-  const counters = buf(16, S, new Uint32Array(4));
-  const stage = device.createBuffer({ size: 16, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const counters = buf(128, S, new Uint32Array(32));
+  const occ = buf(W * H * 4, S);
+  const stage = device.createBuffer({ size: 128, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
   const uni = device.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-  const colUni = device.createBuffer({ size: 128, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const colUni = device.createBuffer({ size: 192, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   // Parâmetros por colônia, como `Params` da CPU (mesmos nomes e padrões).
-  const params = Array.from({ length: MAX_COLONIES }, () => ({ evap: 0.995, sensor_angle: 0.6, sensor_dist: 5, turn: 0.35, noise: 0.15, drift: 0.06 }));
+  const params = Array.from({ length: MAX_COLONIES }, () => ({ evap: 0.995, sensor_angle: 0.6, sensor_dist: 5, turn: 0.35, noise: 0.15, drift: 0.06, aggression: 0, upkeep: 0.0005 }));
 
   const writeUniform = () => {
     const u = new ArrayBuffer(64), d = new DataView(u);
-    [W, H, state.n, state.tick, seed32, k].forEach((v, i) => d.setUint32(i * 4, v, true));
+    const fight = params.some((p, c) => c < k && p.aggression > 0);
+    [W, H, state.slots, state.tick, seed32, k, state.growth ? 1 : 0, 0, fight || state.growth ? 1 : 0].forEach((v, i) => d.setUint32(i * 4, v, true));
     device.queue.writeBuffer(uni, 0, u);
-    const f = new Float32Array(32);
+    const f = new Float32Array(48);
     params.forEach((p, c) => {
       const [nx, ny] = nests[c] ?? [0, 0];
-      f.set([p.evap, p.sensor_angle, p.sensor_dist, p.turn, p.noise, p.drift, nx, ny], c * 8);
+      f.set([p.evap, p.sensor_angle, p.sensor_dist, p.turn, p.noise, p.drift, nx, ny, p.aggression, p.upkeep], c * 12);
     });
     device.queue.writeBuffer(colUni, 0, f);
   };
 
-  const compute = (code, entries) => {
-    const pipeline = device.createComputePipeline({ layout: 'auto', compute: { module: device.createShaderModule({ code }), entryPoint: 'main' } });
-    const bind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [[0, uni], ...entries, [8, colUni]].map(([binding, buffer]) => ({ binding, resource: { buffer } })) });
+  // 'auto' só tem os bindings que o ponto de entrada usa: cada passo recebe só os seus (o uniforme P entra sempre).
+  const compute = (code, entries, entryPoint = 'main') => {
+    const pipeline = device.createComputePipeline({ layout: 'auto', compute: { module: device.createShaderModule({ code }), entryPoint } });
+    const bind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [[0, uni], ...entries].map(([binding, buffer]) => ({ binding, resource: { buffer } })) });
     return { pipeline, bind };
   };
-  const antsPass = compute(ANTS_SHADER, [[1, antsBuf], [2, cells], [3, home], [4, food], [5, homeDep], [6, foodDep], [7, counters]]);
-  const fieldPass = compute(FIELD_SHADER, [[1, home], [2, food], [3, homeDep], [4, foodDep]]);
+  const antsPass = compute(ANTS_SHADER, [[1, antsBuf], [2, cells], [3, home], [4, food], [5, homeDep], [6, foodDep], [7, counters], [8, colUni]]);
+  const fieldPass = compute(FIELD_SHADER, [[1, home], [2, food], [3, homeDep], [4, foodDep], [8, colUni]]);
+  const fightPasses = [
+    [compute(FIGHT_SHADER, [[9, occ]], 'clear'), W * H],
+    [compute(FIGHT_SHADER, [[1, antsBuf], [9, occ]], 'mark'), 0],
+    [compute(FIGHT_SHADER, [[1, antsBuf], [2, cells], [7, counters], [8, colUni], [9, occ]], 'resolve'), 0],
+  ];
+  const growPass = compute(GROW_SHADER, [[7, counters], [8, colUni]]);
 
   const drawModule = device.createShaderModule({ code: DRAW_SHADER });
   const bgPipe = device.createRenderPipeline({ layout: 'auto', vertex: { module: drawModule, entryPoint: 'bg_vs' }, fragment: { module: drawModule, entryPoint: 'bg_fs', targets: [{ format }] } });
@@ -283,6 +416,19 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
   const bgBind = drawBind(bgPipe, [[0, uni], [2, cells], [3, home], [4, food]]);
   const antBind = drawBind(antPipe, [[0, uni], [1, antsBuf]]);
 
+  /** Vagas = formigas + folga para nascer (só com crescimento); a folga começa vazia (colônia DEAD). */
+  const slotsFor = (n) => (state.growth ? Math.min(1_000_000, n * 2) : n);
+  function fillSlots(from, to) {
+    const data = new ArrayBuffer((to - from) * 32), u = new Uint32Array(data);
+    for (let j = 0; j < to - from; j++) u[j * 8 + 7] = DEAD;
+    if (to > from) device.queue.writeBuffer(antsBuf, from * 32, data);
+  }
+  function resetCounters() {
+    const c = new Uint32Array(28);
+    // Reserva inicial como na CPU: formigas × custo × RESERVE_TICKS.
+    for (let i = 0; i < k; i++) c[20 + i] = new Uint32Array(new Float32Array([state.n / k * params[i].upkeep * RESERVE_TICKS]).buffer)[0];
+    device.queue.writeBuffer(counters, 16, c.subarray(4)); // a coleta (0-3) é mantida
+  }
   /** `per` formigas por colônia (no máximo 1 milhão no total). As formigas se alternam entre colônias. */
   function setAnts(per) {
     per = Math.min(per, Math.floor(1_000_000 / k));
@@ -296,7 +442,9 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
       u[j * 8 + 7] = c;
     }
     if (n) device.queue.writeBuffer(antsBuf, 0, data);
-    state.n = n; state.per = per;
+    state.n = n; state.per = per; state.slots = slotsFor(n);
+    fillSlots(n, state.slots);
+    resetCounters();
   }
   setAnts(ants);
 
@@ -304,8 +452,15 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
     params,
     colonies: k,
     get ants() { return state.n; },
+    get growth() { return state.growth; },
     get tick() { return state.tick; },
     setAnts,
+    /** Liga ou desliga o crescimento: comida entregue vira formigas, e a fome mata. Ligar abre vagas para nascer. */
+    setGrowth(on) {
+      state.growth = !!on;
+      const slots = slotsFor(state.n);
+      if (slots > state.slots) { fillSlots(state.slots, slots); state.slots = slots; }
+    },
     /** Muda um parâmetro de uma colônia (c) ou de todas (c < 0). */
     setParam(c, name, value) {
       for (const [i, p] of params.entries()) if (c < 0 || c === i) p[name] = value;
@@ -317,7 +472,16 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
         const enc = device.createCommandEncoder();
         const pass = enc.beginComputePass();
         pass.setPipeline(antsPass.pipeline); pass.setBindGroup(0, antsPass.bind);
-        pass.dispatchWorkgroups(Math.ceil(state.n / 64));
+        pass.dispatchWorkgroups(Math.ceil(state.slots / 64));
+        if (params.some((p, c) => c < k && p.aggression > 0)) {
+          for (const [{ pipeline, bind }, cells] of fightPasses) {
+            pass.setPipeline(pipeline); pass.setBindGroup(0, bind);
+            pass.dispatchWorkgroups(Math.ceil((cells || state.slots) / 64));
+          }
+        }
+        if (state.growth || params.some((p, c) => c < k && p.aggression > 0)) {
+          pass.setPipeline(growPass.pipeline); pass.setBindGroup(0, growPass.bind); pass.dispatchWorkgroups(1);
+        }
         pass.setPipeline(fieldPass.pipeline); pass.setBindGroup(0, fieldPass.bind);
         pass.dispatchWorkgroups(Math.ceil(k * W * H / 64));
         pass.end();
@@ -330,7 +494,7 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
       const enc = device.createCommandEncoder();
       const pass = enc.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store', clearValue: { r: 1, g: 1, b: 1, a: 1 } }] });
       pass.setPipeline(bgPipe); pass.setBindGroup(0, bgBind); pass.draw(3);
-      pass.setPipeline(antPipe); pass.setBindGroup(0, antBind); pass.draw(6, state.n);
+      pass.setPipeline(antPipe); pass.setBindGroup(0, antBind); pass.draw(6, state.slots);
       pass.end();
       device.queue.submit([enc.finish()]);
     },
@@ -361,14 +525,18 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
       }
     },
     /** Comida entregue por colônia até agora: array com `colonies` números. */
-    async collected() {
+    async collected() { return (await this.stats()).collected; },
+    /** { collected, alive, store } por colônia. `alive` só vale com crescimento ou combate ligado (vem do passo de contagem). */
+    async stats() {
       const enc = device.createCommandEncoder();
-      enc.copyBufferToBuffer(counters, 0, stage, 0, 16);
+      enc.copyBufferToBuffer(counters, 0, stage, 0, 112);
       device.queue.submit([enc.finish()]);
       await stage.mapAsync(GPUMapMode.READ);
-      const n = [...new Uint32Array(stage.getMappedRange().slice(0))].slice(0, k);
+      const raw = stage.getMappedRange().slice(0);
       stage.unmap();
-      return n;
+      const u = new Uint32Array(raw), f = new Float32Array(raw);
+      const pick = (arr, from) => [...arr.slice(from, from + k)];
+      return { collected: pick(u, 0), alive: pick(u, 24), store: pick(f, 20) };
     },
     free() { device.destroy(); },
   };

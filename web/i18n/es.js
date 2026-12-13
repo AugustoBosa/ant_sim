@@ -12,7 +12,7 @@ export default {
   'tela.p': 'El simulador tiene cinco áreas. En el móvil, el mapa va primero y los controles quedan debajo.',
   'tela.d1': 'Riel amarillo', 'tela.d1d': 'A la izquierda, con todos los controles.',
   'tela.d2': 'Mapa', 'tela.d2d': 'El resto de la pantalla. Dibujas en él con el ratón o con el dedo.',
-  'tela.d3': 'Barra del mapa', 'tela.d3d': 'Encima del mapa: <b>Pausar</b> y la <b>velocidad</b> (de 1× a 10× pasos por fotograma).',
+  'tela.d3': 'Barra del mapa', 'tela.d3d': 'Encima del mapa: <b>Pausar</b> y la <b>velocidad</b> (de 0,25× a 10×; 1× = 60 pasos por segundo).',
   'tela.d4': 'Leyenda', 'tela.d4d': 'A la derecha del mapa, con las capas y la escala.',
   'tela.d5': 'Marcador', 'tela.d5d': 'Debajo del mapa: comida entregada y hormigas de cada colonia.',
   'tela.d6': 'Tema', 'tela.d6d': 'El botón redondo junto al nombre cambia entre el mapa claro y el nocturno. La elección queda guardada en este navegador.',

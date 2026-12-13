@@ -12,7 +12,7 @@ export default {
   'tela.p': 'Le simulateur a cinq zones. Sur téléphone, la carte vient en premier et les commandes passent en dessous.',
   'tela.d1': 'Rail jaune', 'tela.d1d': 'À gauche, avec tous les contrôles.',
   'tela.d2': 'Carte', 'tela.d2d': 'Le reste de l’écran. Vous y dessinez à la souris ou au doigt.',
-  'tela.d3': 'Barre de la carte', 'tela.d3d': 'Au-dessus de la carte : <b>Pause</b> et la <b>vitesse</b> (de 1× à 10× pas par image).',
+  'tela.d3': 'Barre de la carte', 'tela.d3d': 'Au-dessus de la carte : <b>Pause</b> et la <b>vitesse</b> (de 0,25× à 10× ; 1× = 60 pas par seconde).',
   'tela.d4': 'Légende', 'tela.d4d': 'À droite de la carte, avec les calques et l’échelle.',
   'tela.d5': 'Tableau des scores', 'tela.d5d': 'Sous la carte : nourriture livrée et fourmis de chaque colonie.',
   'tela.d6': 'Thème', 'tela.d6d': 'Le bouton rond à côté du nom bascule entre la carte claire et la carte de nuit. Le choix est enregistré dans ce navigateur.',
