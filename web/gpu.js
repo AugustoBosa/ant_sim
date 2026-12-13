@@ -1,4 +1,4 @@
-// Backend WebGPU opcional (protótipo, 1 a 4 colônias, com combate e crescimento). Porta `plan`, `fight`, `grow`
+// Backend WebGPU opcional (protótipo, 1 a 4 colônias, com combate, crescimento e colisão). Porta `plan`, `fight`, `grow`
 // e o passo de `Sim::step` (sim/src/lib.rs) para shaders: mesmo hash32, mesmas constantes. Não é bit a bit igual
 // à CPU: a ordem das formigas que disputam comida e o `sin`/`cos`/`exp` da placa mudam o resultado.
 // A CPU continua sendo o modo oficial (determinístico). Códigos de célula, como em `Sim::map`:
@@ -42,6 +42,7 @@ const ANTS_SHADER = COMMON + /* wgsl */ `
 @group(0) @binding(5) var<storage, read_write> home_dep: array<atomic<u32>>;
 @group(0) @binding(6) var<storage, read_write> food_dep: array<atomic<u32>>;
 @group(0) @binding(7) var<storage, read_write> counters: array<atomic<u32>>;
+@group(0) @binding(9) var<storage, read_write> occ: array<atomic<u32>>;
 
 fn hash32(x0: u32) -> u32 {
   var x = x0;
@@ -130,8 +131,26 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   }
   let nx = a.x + cos(a.dir);
   let ny = a.y + sin(a.dir);
-  let ni = idx(nx, ny);
-  if (ni >= 0 && cellv(ni) != 1u) { a.x = nx; a.y = ny; }
+  var ni = idx(nx, ny);
+  // Colisão (P.q1): reserva a célula de destino por troca atômica; fora do ninho, uma formiga por célula.
+  var can = ni >= 0 && cellv(ni) != 1u;
+  if (can && P.q1 == 1u && cellv(ni) < 0x10000u && ni != idx(a.x, a.y)) {
+    can = false;
+    for (var t = 0; t < 4; t++) {
+      let r = atomicCompareExchangeWeak(&occ[ni], 0u, gid.x + 1u);
+      if (r.exchanged) { can = true; break; }
+      if (r.old_value != 0u) { break; }
+    }
+    if (can) {
+      let oi = idx(a.x, a.y);
+      if (oi >= 0 && cellv(oi) < 0x10000u) { let r = atomicCompareExchangeWeak(&occ[oi], gid.x + 1u, 0u); }
+    } else if (ni >= 0) {
+      a.dir = rnd(a.id, 6u) * TAU; // ocupada: fica onde está e escolhe outro rumo
+      ni = -2;
+    }
+  }
+  if (can) { a.x = nx; a.y = ny; }
+  else if (ni == -2) { /* esbarrou numa formiga */ }
   else if (ni < 0 && carrying) { a.dir = atan2(cp.ny - a.y, cp.nx - a.x) + rnd(a.id, 1u) - 0.5; a.drift = 0.0; } // borda: reorienta pelo vetor do ninho
   else { a.dir = rnd(a.id, 1u) * TAU; }
 
@@ -207,6 +226,14 @@ fn mark(@builtin(global_invocation_id) gid: vec3<u32>) {
   let a = ants[gid.x];
   if (a.colony == ${DEAD}u) { return; }
   atomicStore(&occ[u32(a.y) * P.w + u32(a.x)], gid.x + 1u);
+}
+@compute @workgroup_size(64)
+fn mark_col(@builtin(global_invocation_id) gid: vec3<u32>) {
+  if (gid.x >= P.n) { return; }
+  let a = ants[gid.x];
+  if (a.colony == ${DEAD}u) { return; }
+  let i = u32(a.y) * P.w + u32(a.x);
+  if (atomicLoad(&cells[i]) < 0x10000u) { atomicStore(&occ[i], gid.x + 1u); }
 }
 fn drop_food(i: u32) {
   let v = atomicLoad(&cells[i]);
@@ -366,9 +393,9 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
     }
   });
   const seed32 = hash32((seed >>> 0) ^ 0);
-  const state = { n: 0, per: 0, tick: 0, slots: 0, growth: false };
+  const state = { n: 0, per: 0, tick: 0, slots: 0, growth: false, collision: false };
   const FIELD = MAX_COLONIES * W * H * 4;
-  const antsBuf = device.createBuffer({ size: 32 * 1_000_000, usage: S | GPUBufferUsage.COPY_DST });
+  const antsBuf = device.createBuffer({ size: 32 * 1_000_000, usage: S | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC });
   const cells = buf(W * H * 4, S, cellsInit);
   const home = buf(FIELD, S, new Float32Array(MAX_COLONIES * W * H)), food = buf(FIELD, S, new Float32Array(MAX_COLONIES * W * H));
   const homeDep = buf(FIELD, S, new Uint32Array(MAX_COLONIES * W * H)), foodDep = buf(FIELD, S, new Uint32Array(MAX_COLONIES * W * H));
@@ -383,7 +410,7 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
   const writeUniform = () => {
     const u = new ArrayBuffer(64), d = new DataView(u);
     const fight = params.some((p, c) => c < k && p.aggression > 0);
-    [W, H, state.slots, state.tick, seed32, k, state.growth ? 1 : 0, 0, fight || state.growth ? 1 : 0].forEach((v, i) => d.setUint32(i * 4, v, true));
+    [W, H, state.slots, state.tick, seed32, k, state.growth ? 1 : 0, state.collision ? 1 : 0, fight || state.growth ? 1 : 0].forEach((v, i) => d.setUint32(i * 4, v, true));
     device.queue.writeBuffer(uni, 0, u);
     const f = new Float32Array(48);
     params.forEach((p, c) => {
@@ -399,13 +426,14 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
     const bind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [[0, uni], ...entries].map(([binding, buffer]) => ({ binding, resource: { buffer } })) });
     return { pipeline, bind };
   };
-  const antsPass = compute(ANTS_SHADER, [[1, antsBuf], [2, cells], [3, home], [4, food], [5, homeDep], [6, foodDep], [7, counters], [8, colUni]]);
+  const antsPass = compute(ANTS_SHADER, [[1, antsBuf], [2, cells], [3, home], [4, food], [5, homeDep], [6, foodDep], [7, counters], [8, colUni], [9, occ]]);
   const fieldPass = compute(FIELD_SHADER, [[1, home], [2, food], [3, homeDep], [4, foodDep], [8, colUni]]);
   const fightPasses = [
     [compute(FIGHT_SHADER, [[9, occ]], 'clear'), W * H],
     [compute(FIGHT_SHADER, [[1, antsBuf], [9, occ]], 'mark'), 0],
     [compute(FIGHT_SHADER, [[1, antsBuf], [2, cells], [7, counters], [8, colUni], [9, occ]], 'resolve'), 0],
   ];
+  const markCol = compute(FIGHT_SHADER, [[1, antsBuf], [2, cells], [9, occ]], 'mark_col');
   const growPass = compute(GROW_SHADER, [[7, counters], [8, colUni]]);
 
   const drawModule = device.createShaderModule({ code: DRAW_SHADER });
@@ -455,6 +483,23 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
     get growth() { return state.growth; },
     get tick() { return state.tick; },
     setAnts,
+    /** Liga ou desliga a colisão: uma formiga por célula fora do ninho; quem esbarra fica parada e muda de rumo. */
+    setCollision(on) { state.collision = !!on; },
+    get collision() { return state.collision; },
+    /** Posições [x0, y0, x1, y1, ...] das formigas vivas (para testes; lê a GPU, é lento). */
+    async positions() {
+      const size = state.slots * 32;
+      const read = device.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+      const enc = device.createCommandEncoder();
+      enc.copyBufferToBuffer(antsBuf, 0, read, 0, size);
+      device.queue.submit([enc.finish()]);
+      await read.mapAsync(GPUMapMode.READ);
+      const f = new Float32Array(read.getMappedRange().slice(0)), u = new Uint32Array(f.buffer);
+      read.destroy();
+      const out = [];
+      for (let j = 0; j < state.slots; j++) if (u[j * 8 + 7] !== DEAD) out.push(f[j * 8], f[j * 8 + 1]);
+      return out;
+    },
     /** Liga ou desliga o crescimento: comida entregue vira formigas, e a fome mata. Ligar abre vagas para nascer. */
     setGrowth(on) {
       state.growth = !!on;
@@ -471,6 +516,11 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
         writeUniform();
         const enc = device.createCommandEncoder();
         const pass = enc.beginComputePass();
+        if (state.collision) { // ocupação no início do tick: limpa e marca cada formiga fora do ninho
+          const [{ pipeline, bind }] = fightPasses[0];
+          pass.setPipeline(pipeline); pass.setBindGroup(0, bind); pass.dispatchWorkgroups(Math.ceil(W * H / 64));
+          pass.setPipeline(markCol.pipeline); pass.setBindGroup(0, markCol.bind); pass.dispatchWorkgroups(Math.ceil(state.slots / 64));
+        }
         pass.setPipeline(antsPass.pipeline); pass.setBindGroup(0, antsPass.bind);
         pass.dispatchWorkgroups(Math.ceil(state.slots / 64));
         if (params.some((p, c) => c < k && p.aggression > 0)) {

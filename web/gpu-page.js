@@ -14,6 +14,7 @@ async function reset() {
   $('ajustar').innerHTML = '<option value="-1">Todas</option>' + [...Array(k).keys()].map((c) => `<option value="${c}">Colônia ${c + 1}</option>`).join('');
   for (const el of sliders) gpu.setParam(-1, el.dataset.param, Number(el.value)); // os controles valem para a nova sim
   gpu.setGrowth($('crescimento').checked);
+  gpu.setCollision($('colisao').checked);
 }
 
 // Cada slider mostra o valor e muda a colônia escolhida em "Ajustar" (ou todas).
@@ -25,6 +26,7 @@ for (const el of sliders) {
   show();
 }
 
+$('colisao').onchange = () => gpu?.setCollision($('colisao').checked);
 $('crescimento').onchange = () => gpu?.setGrowth($('crescimento').checked);
 $('formigas').addEventListener('input', () => {
   $('nformigas').textContent = count().toLocaleString('pt-BR');

@@ -21,7 +21,7 @@
 </header>
 <main>
   <h1>Laboratório GPU</h1>
-  <p>Protótipo em WebGPU, só para ver muitas formigas: até 4 colônias, com combate (agressividade) e crescimento (a colônia chega a no máximo o dobro do tamanho inicial). Quem carrega comida segue o feromônio de casa e só usa o vetor do ninho sem trilha ou depois de 100 ticks. Arraste um ninho para mudá-lo de lugar. Não é determinístico como o simulador principal; o oficial continua na CPU.</p>
+  <p>Protótipo em WebGPU, só para ver muitas formigas: até 4 colônias, com combate (agressividade), crescimento e colisão (a colônia chega a no máximo o dobro do tamanho inicial). Quem carrega comida segue o feromônio de casa e só usa o vetor do ninho sem trilha ou depois de 100 ticks. Arraste um ninho para mudá-lo de lugar. Não é determinístico como o simulador principal; o oficial continua na CPU.</p>
   <p id="aviso" hidden><b>Este navegador não tem WebGPU.</b> O simulador principal continua funcionando normalmente.</p>
   <canvas id="tela" aria-label="Mapa da simulação na GPU"></canvas>
   <div class="bar">
@@ -29,6 +29,7 @@
     <label>Formigas por colônia <input id="formigas" type="range" min="3" max="6" step="0.05" value="5"> <output id="nformigas"></output></label>
     <label>Pincel <select id="pincel"><option value="2">Comida</option><option value="1">Parede</option><option value="0">Borracha</option></select></label>
     <label><input id="crescimento" type="checkbox"> Crescimento</label>
+    <label><input id="colisao" type="checkbox"> Colisão</label>
     <button id="pausa" type="button">Pausar</button>
     <button id="reiniciar" type="button">Reiniciar</button>
     <button id="comparar" type="button">Comparar com a CPU</button>
