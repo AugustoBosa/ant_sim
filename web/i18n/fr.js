@@ -28,6 +28,7 @@ export default {
   'col.d1': 'Graine', 'col.d1d': 'Le nombre qui alimente le tirage au sort. La même graine avec les mêmes réglages et le même dessin donne toujours le même résultat.',
   'col.d2': 'Colonies', 'col.d2d': '1 colonie avec le nid au centre, ou 2 (bleue à gauche, orange à droite) qui se disputent la même nourriture.',
   'col.d3': 'Croissance', 'col.d3d': 'La nourriture livrée devient de nouvelles fourmis. Sans nourriture, la réserve s’épuise et les fourmis meurent ; la colonie peut s’éteindre.',
+  'col.d5': 'Collision entre fourmis', 'col.d5d': 'Quand l\'option est active, deux fourmis n\'occupent jamais la même case : celle qui heurte une case occupée s\'arrête et choisit un autre cap. Dans le nid, elles peuvent se superposer. Sur les pistes étroites, cela crée des files.',
   'col.d4': 'Redémarrer avec ces valeurs', 'col.d4d': 'Recommence à zéro avec la graine, les colonies et les fourmis choisies. Les autres réglages s’appliquent tout de suite, sans redémarrer.',
   'col.cap': 'En direct : 2 colonies se disputent la nourriture du centre.',
 

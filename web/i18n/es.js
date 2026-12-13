@@ -28,6 +28,7 @@ export default {
   'col.d1': 'Semilla', 'col.d1d': 'El número que alimenta el sorteo. La misma semilla con los mismos ajustes y el mismo dibujo da siempre el mismo resultado.',
   'col.d2': 'Colonias', 'col.d2d': '1 colonia con el nido en el centro, o 2 (azul a la izquierda, naranja a la derecha) disputando la misma comida.',
   'col.d3': 'Crecimiento', 'col.d3d': 'La comida entregada se convierte en hormigas nuevas. Sin comida, la reserva se agota y las hormigas mueren; la colonia puede extinguirse.',
+  'col.d5': 'Colisión entre hormigas', 'col.d5d': 'Con la opción activada, dos hormigas no ocupan la misma celda: la que choca con una ocupada se detiene y elige otro rumbo. Dentro del hormiguero pueden superponerse. En rastros estrechos se forman colas.',
   'col.d4': 'Reiniciar con estos valores', 'col.d4d': 'Empieza de cero con la semilla, las colonias y las hormigas elegidas. Los demás ajustes se aplican al momento, sin reiniciar.',
   'col.cap': 'En vivo: 2 colonias disputando la comida del centro.',
 

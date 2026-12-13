@@ -28,6 +28,7 @@ export default {
   'col.d1': 'Seed', 'col.d1d': 'The number that feeds the random draw. The same seed with the same settings and the same drawing always gives the same result.',
   'col.d2': 'Colonies', 'col.d2d': '1 colony with the nest in the center, or 2 (blue on the left, orange on the right) competing for the same food.',
   'col.d3': 'Growth', 'col.d3d': 'Delivered food becomes new ants. Without food, the reserve runs out and ants die; the colony can go extinct.',
+  'col.d5': 'Ant collision', 'col.d5d': 'With this on, two ants never share a cell: one that bumps into an occupied cell stops and picks a new heading. Inside the nest they may overlap. In narrow trails this makes queues.',
   'col.d4': 'Restart with these values', 'col.d4d': 'Starts over with the chosen seed, colonies and ants. The other settings apply at once, without restarting.',
   'col.cap': 'Live: 2 colonies competing for the food in the center.',
 

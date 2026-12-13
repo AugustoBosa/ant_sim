@@ -13,6 +13,7 @@ export function readPreset(search) {
     if (v !== null && v.trim() !== '' && Number.isFinite(Number(v))) out[k] = Number(v);
   }
   if (q.has('crescimento')) out.crescimento = q.get('crescimento') !== '0';
+  if (q.has('colisao')) out.colisao = q.get('colisao') !== '0';
   return out;
 }
 

@@ -121,6 +121,18 @@ const DEFAULT_PARAMS: Params = Params {
     drift: 0.06,
 };
 
+/// Marca (`set`) ou libera a célula da formiga `n` na grade de ocupação; o ninho nunca é ocupado.
+fn occupy(occ: &mut [u32], a: &Ant, cells: &[Cell], n: usize, set: bool) {
+    let i = a.y as usize * W + a.x as usize;
+    if !matches!(cells[i], Cell::Nest(_)) {
+        if set {
+            occ[i] = n as u32;
+        } else if occ[i] == n as u32 {
+            occ[i] = u32::MAX;
+        }
+    }
+}
+
 fn index(x: f32, y: f32) -> Option<usize> {
     (x >= 0.0 && y >= 0.0 && x < W as f32 && y < H as f32).then(|| y as usize * W + x as usize)
 }
@@ -149,6 +161,7 @@ pub struct Sim {
     next_id: u32,
     tick: u64,
     growth: bool,
+    collision: bool,
 }
 
 impl Sim {
@@ -191,6 +204,7 @@ impl Sim {
             next_id: 0,
             tick: 0,
             growth: false,
+            collision: false,
         };
         sim.set_ants(ants);
         sim
@@ -242,6 +256,11 @@ impl Sim {
     /// Liga ou desliga o crescimento: comida entregue vira formigas, e a fome mata.
     pub fn set_growth(&mut self, on: bool) {
         self.growth = on;
+    }
+
+    /// Liga ou desliga a colisão: duas formigas não ocupam a mesma célula (exceto dentro do ninho).
+    pub fn set_collision(&mut self, on: bool) {
+        self.collision = on;
     }
 
     pub fn ants_of(&self, colony: usize) -> usize {
@@ -495,7 +514,29 @@ impl Sim {
     /// (máximo, que não depende da ordem). 3: combate e crescimento. 4: feromônio novo e evaporação.
     pub fn step(&mut self) {
         let planned: Vec<Ant> = self.ants.iter().map(|&a| self.plan(a)).collect();
+        // Colisão: quem ocupa cada célula (fora do ninho), em ordem de formiga. Quem esbarra numa célula
+        // ocupada fica onde estava e sorteia um novo rumo.
+        let mut occ = vec![u32::MAX; if self.collision { W * H } else { 0 }];
+        if self.collision {
+            for (n, a) in self.ants.iter().enumerate() {
+                occupy(&mut occ, a, &self.cells, n, true);
+            }
+        }
         for (n, mut a) in planned.into_iter().enumerate() {
+            if self.collision {
+                let old = self.ants[n];
+                let ni = a.y as usize * W + a.x as usize;
+                let blocked = (a.x as usize, a.y as usize) != (old.x as usize, old.y as usize)
+                    && occ[ni] != u32::MAX
+                    && !matches!(self.cells[ni], Cell::Nest(_));
+                if blocked {
+                    (a.x, a.y) = (old.x, old.y);
+                    a.dir = self.rnd(a.id, 6) * TAU;
+                } else {
+                    occupy(&mut occ, &old, &self.cells, n, false);
+                    occupy(&mut occ, &a, &self.cells, n, true);
+                }
+            }
             let p = self.colonies[a.colony as usize].params;
             let i = a.y as usize * W + a.x as usize;
             match self.cells[i] {

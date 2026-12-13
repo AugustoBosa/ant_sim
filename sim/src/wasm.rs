@@ -139,6 +139,10 @@ impl App {
         self.sim.set_growth(on);
     }
 
+    pub fn set_collision(&mut self, on: bool) {
+        self.sim.set_collision(on);
+    }
+
     pub fn ants_of(&self, colony: u32) -> u32 {
         self.sim.ants_of(colony as usize) as u32
     }

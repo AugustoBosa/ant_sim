@@ -3,6 +3,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readPreset, presetUrl } from '../web/preset.js';
 
+test('readPreset: colisão', () => {
+  assert.deepEqual(readPreset('?colisao=1'), { colisao: true });
+  assert.deepEqual(readPreset('?colisao=0'), { colisao: false });
+});
+
 test('readPreset: números conhecidos, crescimento', () => {
   assert.deepEqual(readPreset('?seed=7&colonias=2&noise=0.4&crescimento=1'),
     { seed: 7, colonias: 2, noise: 0.4, crescimento: true });

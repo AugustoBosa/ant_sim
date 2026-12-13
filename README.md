@@ -14,6 +14,7 @@ Ant colony simulation in the browser. Ants forage with no map: they follow and l
 - **Move a nest:** drag any nest on the map to a new spot (it refuses to touch another nest). The colony's home pheromone resets, since it pointed at the old place. The new spot survives Restart, and a link can set it with `n0x=30&n0y=40` (nests 0 to 3).
 - **Two colonies:** nests on the left and right, competing for the same food. The score shows what each one collected.
 - **Growth:** delivered food becomes new ants; with no food the colony's reserve runs out and ants die (a colony can go extinct).
+- **Ant collision (optional):** two ants never share a cell outside the nest; one that bumps into another stops and picks a new heading, so narrow trails form queues. Preset key `colisao=1`.
 - **Combat:** enemy ants next to each other fight with each colony's aggression. The loser dies and drops its food, which is never lost.
 
 Light and dark (night map) themes: follows the system, with a toggle that is remembered.

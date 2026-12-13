@@ -13,6 +13,7 @@ const setVal = (id, v) => { const el = $(id); if (el && v !== undefined) el.valu
 for (const k of ['seed', 'colonias', 'formigas', ...PARAMS]) setVal(k, preset[k]);
 setVal('velocidade', preset.vel);
 if (preset.crescimento !== undefined) $('crescimento').checked = preset.crescimento;
+if (preset.colisao !== undefined) $('colisao').checked = preset.colisao;
 
 // Cada slider mostra seu valor no <output> ao lado.
 for (const el of document.querySelectorAll('input[type=range]')) {
@@ -66,6 +67,7 @@ function start(App) {
     app = App.with_colonies(seed, Number($('formigas').value), k);
     for (const el of params) app.set_param(el.dataset.param, Number(el.value));
     app.set_growth($('crescimento').checked);
+    app.set_collision($('colisao').checked);
     app.set_dark(isDark());
     app.set_view(view());
     // Comida inicial: no meio, à mesma distância dos dois ninhos; com 1 colônia, a meio caminho da borda.
@@ -134,6 +136,7 @@ function start(App) {
   $('reiniciar').onclick = reset;
   $('colonias').onchange = reset;
   $('crescimento').onchange = (e) => app.set_growth(e.target.checked);
+  $('colisao').onchange = (e) => app.set_collision(e.target.checked);
   $('formigas').addEventListener('input', (e) => app.set_ants(Number(e.target.value)));
   for (const el of params) el.addEventListener('input', () => setParam(el));
   addEventListener('theme', (e) => { app.set_dark(e.detail); n = 0; });
