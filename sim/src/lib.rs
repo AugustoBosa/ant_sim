@@ -32,6 +32,8 @@ const DOWNHILL: f32 = 0.4;
 const HOME_PULL: f32 = 0.3;
 /// Até quantas células à frente uma parede no rumo do ninho desliga a integração de caminho.
 const WALL_LOOK: i32 = 40;
+/// Ticks carregando comida depois dos quais a formiga se considera presa e usa o vetor do ninho mesmo com trilha.
+const STUCK_AGE: u32 = 100;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Cell {
@@ -454,13 +456,14 @@ impl Sim {
             a.dir += if left > right { -p.turn } else { p.turn };
         }
         a.dir += (self.rnd(a.id, 0) * 2.0 - 1.0) * noise;
-        if a.carrying {
-            // Integração de caminho, como formigas reais: quem carrega comida sabe para que lado
-            // fica o ninho e puxa a direção para lá, somando à trilha (que ajuda a contornar parede).
+        if a.carrying && (best < TRAIL_MIN || a.age > STUCK_AGE) {
+            // Sem feromônio de casa à vista, usa o vetor do ninho (integração de caminho, como as
+            // formigas reais). O feromônio tem prioridade: o vetor vale só sem trilha à vista, ou
+            // quando a viagem passa de STUCK_AGE ticks (trilha em círculo ou sem saída).
             let (hx, hy) = self.colonies[a.colony as usize].nest;
             // O rumo que ela acha certo: o real mais o erro acumulado no caminho.
             let want = libm::atan2f(hy - a.y, hx - a.x) + a.drift;
-            // Parede à frente nessa direção: deixa a trilha e a exploração contornarem.
+            // Parede à frente nessa direção: deixa a exploração contornar.
             let blocked = (1..=WALL_LOOK).any(|d| {
                 let (x, y) = (
                     a.x + libm::cosf(want) * d as f32,

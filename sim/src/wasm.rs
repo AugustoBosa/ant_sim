@@ -74,6 +74,8 @@ fn mix(base: [f32; 3], to: [f32; 3], a: f32) -> [f32; 3] {
 pub struct App {
     sim: Sim,
     dark: bool,
+    /// Feromônios desenhados: 0 todos, 1 só comida, 2 só casa, 3 nenhum. Só afeta o desenho.
+    view: u8,
 }
 
 #[wasm_bindgen]
@@ -83,6 +85,7 @@ impl App {
         App {
             sim: Sim::new(seed as u64, ants as usize),
             dark: false,
+            view: 0,
         }
     }
 
@@ -91,11 +94,17 @@ impl App {
         self.dark = on;
     }
 
+    /// O que mostrar dos feromônios: 0 todos, 1 só comida, 2 só casa, 3 nenhum.
+    pub fn set_view(&mut self, view: u8) {
+        self.view = view;
+    }
+
     /// Sim com `colonies` colônias (1 a 4) e `ants` formigas por colônia.
     pub fn with_colonies(seed: u32, ants: u32, colonies: u32) -> App {
         App {
             sim: Sim::with_colonies(seed as u64, ants as usize, colonies as usize),
             dark: false,
+            view: 0,
         }
     }
 
@@ -188,6 +197,12 @@ impl App {
     pub fn render(&self) -> Vec<u8> {
         let cols = &self.sim.colonies;
         let duel = cols.len() > 1;
+        let (show_food, show_home) = match self.view {
+            0 => (1.0, 1.0),
+            1 => (1.0, 0.0),
+            2 => (0.0, 1.0),
+            _ => (0.0, 0.0),
+        };
         let p = if self.dark { &DARK } else { &LIGHT };
         let mut px = Vec::with_capacity(W * H * 4);
         for i in 0..W * H {
@@ -200,13 +215,17 @@ impl App {
                     let mut rgb = p.paper;
                     for (c, t) in cols.iter().zip(p.trail) {
                         // No papel branco o rastro de casa cobre tudo; fica bem mais claro que o de comida.
-                        rgb = mix(rgb, t, (c.food[i] * 1.1).max(c.home[i] * 0.2));
+                        rgb = mix(
+                            rgb,
+                            t,
+                            (c.food[i] * 1.1 * show_food).max(c.home[i] * 0.2 * show_home),
+                        );
                     }
                     rgb.map(|v| v as u8)
                 }
                 Cell::Empty => {
-                    let rgb = mix(p.paper, p.solo[1], cols[0].home[i] * 0.25);
-                    mix(rgb, p.solo[0], cols[0].food[i] * 1.2).map(|v| v as u8)
+                    let rgb = mix(p.paper, p.solo[1], cols[0].home[i] * 0.25 * show_home);
+                    mix(rgb, p.solo[0], cols[0].food[i] * 1.2 * show_food).map(|v| v as u8)
                 }
             };
             px.extend_from_slice(&[rgb[0], rgb[1], rgb[2], 255]);

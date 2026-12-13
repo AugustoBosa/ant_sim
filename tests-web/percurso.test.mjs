@@ -1,4 +1,4 @@
-// Testes da sobreimpressão (ninhos, controles e percurso): node --test tests-web/
+// Testes da sobreimpressão (percurso): node --test tests-web/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { course, overprint, viaLength, W, H } from '../web/percurso.js';
@@ -19,15 +19,15 @@ test('course: ninhos e aglomerados de comida, cada ninho ligado ao controle mais
   assert.equal(c.legs[1][1], c.foods[1]);
 });
 
-test('overprint: camadas desligadas somem do SVG', () => {
+test('overprint: só desenha o percurso, e a camada desligada some', () => {
   const m = map();
   put(m, 10, 70, 2);
   for (let x = 30; x < 34; x++) put(m, x, 70, 5);
   const c = course(m);
-  const svg = overprint(c, { nests: true, foods: false, legs: false });
-  assert.doesNotMatch(svg, /<circle/);
-  assert.match(svg, /<path/);
-  assert.equal(overprint(c, { nests: false, foods: false, legs: false }), '');
+  const svg = overprint(c);
+  assert.match(svg, /<path class="leg"/);
+  assert.doesNotMatch(svg, /<circle|<text/);
+  assert.equal(overprint(c, { legs: false }), '');
 });
 
 test('course: sem comida, só os ninhos e nenhum percurso', () => {
@@ -35,7 +35,7 @@ test('course: sem comida, só os ninhos e nenhum percurso', () => {
   put(m, 10, 70, 2);
   const c = course(m);
   assert.deepEqual([c.nests.length, c.foods.length, c.legs.length], [1, 0, 0]);
-  assert.match(overprint(c), /^<path/);
+  assert.equal(overprint(c), '');
 });
 
 test('course: comida restante por aglomerado', () => {

@@ -1,4 +1,3 @@
-import { setup } from './experimento.js';
 import { course, overprint, viaLength, viaImage, dist } from './percurso.js';
 import { isDark } from './site.js';
 import { readPreset, PARAMS } from './preset.js';
@@ -24,7 +23,7 @@ for (const el of document.querySelectorAll('input[type=range]')) {
 }
 
 // Legenda do rodapé liga/desliga cada camada da sobreimpressão; a escolha fica salva.
-const layers = { nests: true, foods: true, legs: true, ...JSON.parse(localStorage.getItem('camadas') || '{}') };
+const layers = { legs: true, ...JSON.parse(localStorage.getItem('camadas') || '{}') };
 for (const b of document.querySelectorAll('[data-layer]')) {
   b.setAttribute('aria-pressed', layers[b.dataset.layer]);
   b.onclick = () => {
@@ -35,33 +34,11 @@ for (const b of document.querySelectorAll('[data-layer]')) {
   };
 }
 
-// Abas Simulação / Experimento: trocam o painel do trilho e a vista principal.
-const tabs = [$('t-sim'), $('t-exp')];
-function select(exp) {
-  document.body.classList.toggle('exp-on', exp);
-  tabs.forEach((t, i) => {
-    const on = (i === 1) === exp;
-    t.setAttribute('aria-selected', on);
-    t.tabIndex = on ? 0 : -1;
-    $(t.getAttribute('aria-controls')).hidden = !on;
-  });
-  dispatchEvent(new Event('resize')); // o gráfico redesenha no tamanho visível
-}
-tabs.forEach((t, i) => {
-  t.onclick = () => select(i === 1);
-  t.onkeydown = (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    select(i === 0);
-    tabs[i === 0 ? 1 : 0].focus();
-  };
-});
-
 try {
   const { default: init, App } = await import('./pkg/ant_sim.js');
   await init();
   start(App);
   mountHelp(App);
-  if (preset.aba) select(true);
 } catch (e) {
   $('info').textContent = '';
   $('erro').textContent = `Não foi possível carregar a simulação: ${e.message}. Recarregue a página; se continuar, o navegador pode não ter suporte a WebAssembly.`;
@@ -70,32 +47,31 @@ try {
 function start(App) {
   const canvas = $('tela');
   const ctx = canvas.getContext('2d');
-  // `base` recebe as mesmas pinceladas, mas não roda: guarda o mapa sem a comida já consumida.
   // Ninhos movidos pelo usuário (ou vindos da URL): sobrevivem a "Reiniciar" e à troca de colônias.
   const kept = [0, 1, 2, 3].map((c) => (preset[`n${c}x`] !== undefined && preset[`n${c}y`] !== undefined ? [preset[`n${c}x`], preset[`n${c}y`]] : null));
-  let app, base, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0;
+  let app, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0;
 
-  const draw = (x, y, r, brush) => { app.paint(x, y, r, brush); base.paint(x, y, r, brush); };
+  const draw = (x, y, r, brush) => app.paint(x, y, r, brush);
   const brush = () => Number(document.querySelector('[name=pincel]:checked').value);
   const target = () => Number(document.querySelector('[name=ajustar]:checked').value);
+  const view = () => Number(document.querySelector('[name=feromonio]:checked').value);
   const count = () => Number($('colonias').value);
   const two = () => count() > 1; // há competição (combate, nomes por cor)
   const NAMES = ['azul', 'laranja', 'verde-água', 'ocre'], SW = ['a', 'b', 'c', 'd'];
 
   function reset() {
     app?.free();
-    base?.free();
     const k = Number($('colonias').value);
     seed = Number($('seed').value) >>> 0;
     app = App.with_colonies(seed, Number($('formigas').value), k);
-    base = App.with_colonies(seed, 0, k);
     for (const el of params) app.set_param(el.dataset.param, Number(el.value));
     app.set_growth($('crescimento').checked);
     app.set_dark(isDark());
+    app.set_view(view());
     // Comida inicial: no meio, à mesma distância dos dois ninhos; com 1 colônia, a meio caminho da borda.
     if (k > 1) draw(canvas.width / 2, canvas.height / 2, 8, 2);
     else draw(canvas.width * 3 / 4, canvas.height / 4, 6, 2);
-    kept.forEach((p, c) => { if (p && c < k) { app.move_nest(c, p[0], p[1]); base.move_nest(c, p[0], p[1]); } });
+    kept.forEach((p, c) => { if (p && c < k) { app.move_nest(c, p[0], p[1]); } });
     $('ajustar').hidden = k < 2;
     for (let c = 1; c < 4; c++) $('team' + c).hidden = k <= c;
     for (const c of [2, 3]) $('aj' + c).hidden = k <= c;
@@ -136,7 +112,7 @@ function start(App) {
   };
   const moveNest = (e) => {
     const [x, y] = cell(e).map(Math.floor);
-    if (app.move_nest(grab, x, y)) { base.move_nest(grab, x, y); kept[grab] = [x, y]; }
+    if (app.move_nest(grab, x, y)) kept[grab] = [x, y];
     n = 0;
   };
   canvas.addEventListener('pointerdown', (e) => {
@@ -154,6 +130,7 @@ function start(App) {
     $('pausa').querySelector('span').textContent = paused ? 'Continuar' : 'Pausar';
     $('pausa').querySelector('svg').innerHTML = paused ? '<path d="M4 2.5v11l9-5.5z"/>' : '<rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/>';
   };
+  $('feromonio').onchange = () => app.set_view(view());
   $('reiniciar').onclick = reset;
   $('colonias').onchange = reset;
   $('crescimento').onchange = (e) => app.set_growth(e.target.checked);
@@ -188,24 +165,24 @@ function start(App) {
     const routes = layers.legs ? app.routes() : null;
     vias.clearRect(0, 0, 256, 144);
     if (routes) vias.putImageData(new ImageData(viaImage(routes, rgb(getComputedStyle(document.documentElement).getPropertyValue('--purple').trim())), 256, 144), 0, 0);
-    const growth = $('crescimento').checked;
-    $('st-nests').innerHTML = c.nests.map((_, i) => { const k = id[i]; return row(`${swatch(k)}<b>${fmt(app.collected_by(k))}</b> coletadas`,
-      `${fmt(app.ants_of(k))} formigas · ${fmt(app.carrying_of(k))} carregando${growth ? ` · reserva ${fmt(app.store_of(k))}` : ''}`); }).join('');
-    $('st-foods').innerHTML = c.foods.length ? c.foods.map((f, i) => row(`<em>${i + 1}</em><b>${fmt(f.left)}</b> restantes`,
-      `${fmt(Math.min(...c.nests.map((nest) => dist(nest, f))))} células do ninho`)).join('') : '<p><span>Nenhum monte de comida (3+ células).</span></p>';
     $('st-legs').innerHTML = c.legs.length ? c.legs.map(([nest, f], i) => {
       const v = viaLength(routes ?? app.routes(), nest, f);
-      return row(`${swatch(id[i])}<em>${c.foods.indexOf(f) + 1}</em> reta <b>${fmt(dist(nest, f))}</b>`,
+      return row(`${swatch(id[i])}reta <b>${fmt(dist(nest, f))}</b>`,
         v ? `via ${fmt(v.len)} células · força ${fmt(v.strength, 2)}` : 'sem via ainda');
     }).join('') : '<p><span>Sem percurso: pinte comida.</span></p>';
   }
 
   function frame(now) {
-    if (!paused) app.step(Number($('velocidade').value));
+    // Velocidade em ticks por quadro a 60 quadros/s (pode ser fração), medida pelo relógio.
+    owed = Math.min(owed + (now - (frame.t ?? now)) * 0.06 * Number($('velocidade').value), 20);
+    frame.t = now;
+    const ticks = Math.floor(owed);
+    owed -= ticks;
+    if (!paused) app.step(ticks); else owed = 0;
     ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
-    // Ninhos, controles e percurso mudam devagar: recalcula a cada meio segundo (n = 0 força já).
+    // Ninhos e percurso mudam devagar: recalcula a cada meio segundo (n = 0 força já).
     if (now >= n) { legend(); n = now + 500; }
     for (let c = 0; c < count(); c++) team(c);
     $('info').textContent = `seed ${seed} · tick ${fmt(app.tick())} · ${fps} FPS`;
@@ -214,5 +191,4 @@ function start(App) {
 
   reset();
   requestAnimationFrame(frame);
-  setup({ map: () => base.map() });
 }

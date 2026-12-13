@@ -1,4 +1,4 @@
-// Presets por URL (?seed=3&colonias=2&noise=0.4&aba=experimento): links do guia abrem o
+// Presets por URL (?seed=3&colonias=2&noise=0.4): links do guia abrem o
 // simulador já configurado. Só aceita chaves conhecidas com valor numérico; o resto é ignorado.
 export const PARAMS = ['evaporation', 'sensor_angle', 'sensor_dist', 'turn', 'aggression', 'noise', 'drift'];
 // n0x, n0y ... n3y: posição do ninho de cada colônia (células).
@@ -13,7 +13,6 @@ export function readPreset(search) {
     if (v !== null && v.trim() !== '' && Number.isFinite(Number(v))) out[k] = Number(v);
   }
   if (q.has('crescimento')) out.crescimento = q.get('crescimento') !== '0';
-  if (q.get('aba') === 'experimento') out.aba = 'experimento';
   return out;
 }
 

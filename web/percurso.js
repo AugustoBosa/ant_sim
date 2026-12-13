@@ -1,4 +1,4 @@
-// Sobreimpressão do mapa: ninhos (triângulo de largada) e aglomerados de comida (círculos de controle).
+// Percurso do mapa: acha ninhos e aglomerados de comida no mapa e liga cada ninho à comida mais próxima.
 // Lê o mapa de App.map(): 0 vazio, 1 parede, 2 ninho, 3+n comida.
 export const W = 256, H = 144;
 
@@ -33,19 +33,17 @@ export function course(map) {
   return { nests, foods, legs };
 }
 
-// SVG da sobreimpressão no sistema de coordenadas do mapa (viewBox 0 0 256 144).
-// `show` liga/desliga cada camada (ninhos, controles de comida, percurso).
-export function overprint({ nests, foods, legs }, show = { nests: true, foods: true, legs: true }) {
+// SVG da sobreimpressão no sistema de coordenadas do mapa (viewBox 0 0 256 144): só o percurso,
+// uma reta tracejada de cada ninho até a comida mais próxima. `show.legs` liga/desliga.
+export function overprint({ legs }, show = { legs: true }) {
   const f = (v) => v.toFixed(1);
-  const tri = (n) => `<path d="M${f(n.x)} ${f(n.y - 6.5)}l6 10.4h-12z"/>`;
   const leg = ([n, c]) => {
     const dx = c.x - n.x, dy = c.y - n.y, d = Math.hypot(dx, dy);
     if (d <= c.r + 7) return '';
     const ux = dx / d, uy = dy / d;
     return `<path class="leg" d="M${f(n.x + ux * 7)} ${f(n.y + uy * 7)}L${f(c.x - ux * c.r)} ${f(c.y - uy * c.r)}"/>`;
   };
-  return (show.nests ? nests.map(tri).join('') : '') + (show.legs ? legs.map(leg).join('') : '')
-    + (!show.foods ? '' : foods.map((c, i) => `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${f(c.r)}"/><text x="${f(c.x + c.r * 0.75 + 2)}" y="${f(c.y - c.r * 0.75)}">${i + 1}</text>`).join(''));
+  return show.legs ? legs.map(leg).join('') : '';
 }
 
 export const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);

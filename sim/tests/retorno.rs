@@ -75,8 +75,9 @@ fn parede_entre_ninho_e_comida_nao_trava_a_volta() {
 }
 
 #[test]
-fn erro_do_rumo_ao_ninho_pesa_na_coleta() {
-    // O slider "Erro do rumo ao ninho": muito erro deixa formigas com comida perdidas por mais tempo.
+fn feromonio_compensa_o_erro_do_rumo_ao_ninho() {
+    // O feromônio tem prioridade sobre o vetor do ninho; o vetor (com o erro do slider "Erro do rumo")
+    // só vale sem trilha à vista ou depois de STUCK_AGE ticks. Por isso um erro alto quase não pesa.
     let rodar = |drift: f32| {
         let mut s = Sim::new(1, 600);
         s.set_param("drift", drift);
@@ -86,10 +87,10 @@ fn erro_do_rumo_ao_ninho_pesa_na_coleta() {
         }
         s.collected()
     };
-    let (certo, torto) = (rodar(0.0), rodar(0.15));
-    println!("drift 0: {certo} · drift 0,15: {torto}");
+    let (certo, torto) = (rodar(0.0), rodar(0.2));
+    println!("drift 0: {certo} · drift 0,2: {torto}");
     assert!(
-        torto < certo * 3 / 4,
-        "erro alto não pesou: {certo} contra {torto}"
+        torto > certo * 3 / 4,
+        "erro alto derrubou a coleta: {certo} contra {torto}"
     );
 }

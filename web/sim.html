@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ant_sim — simulador de colônia de formigas</title>
-<meta name="description" content="Formigas sem mapa e sem memória acham comida seguindo trilhas de feromônio. Pinte comida e paredes, ajuste o comportamento e compare configurações.">
+<meta name="description" content="Formigas sem mapa e sem memória acham comida seguindo trilhas de feromônio. Pinte comida e paredes, ajuste o comportamento e veja as rotas surgirem.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -19,12 +19,7 @@
   </div>
   <nav class="nav" aria-label="Páginas"><a href="./">Início</a><a href="sim.html" aria-current="page">Simulação</a><a href="guia.html">Guia</a></nav>
   <p class="status num" id="info" aria-live="off">carregando…</p>
-  <div role="tablist" aria-label="Vistas">
-    <button role="tab" id="t-sim" aria-controls="p-sim" aria-selected="true">Simulação</button>
-    <button role="tab" id="t-exp" aria-controls="p-exp" aria-selected="false" tabindex="-1">Experimento</button>
-  </div>
-
-  <div class="panel" id="p-sim" role="tabpanel" aria-labelledby="t-sim">
+  <div class="panel" id="p-sim">
     <section>
       <h2>Pincel</h2>
       <div class="brushes" role="radiogroup" aria-label="Pincel">
@@ -61,23 +56,6 @@
       <div class="field" data-help="drift"><label for="drift">Erro do rumo ao ninho</label><output for="drift" class="num">0,06</output><input id="drift" data-param="drift" data-digits="2" type="range" min="0" max="0.2" step="0.01" value="0.06"></div>
     </section>
   </div>
-
-  <div class="panel" id="p-exp" role="tabpanel" aria-labelledby="t-exp" hidden>
-    <section>
-      <h2>Configurações</h2>
-      <div id="configs"></div>
-    </section>
-    <section>
-      <h2>Execução</h2>
-      <div class="field"><label for="modo">Modo</label><select id="modo"><option value="separado">Separadas</option><option value="duelo">Duelo</option></select></div>
-      <p class="hint">Separadas: cada uma sozinha no mapa. Duelo: A no ninho da esquerda, B no da direita.</p>
-      <div class="field"><label for="seeds">Seeds</label><input id="seeds" type="number" min="1" max="30" value="10"></div>
-      <div class="field"><label for="ticks">Ticks</label><input id="ticks" type="number" min="100" max="20000" step="100" value="3000"></div>
-      <label class="check"><input id="exp-crescimento" type="checkbox"> Com crescimento</label>
-      <button id="rodar" class="primary">Rodar experimento</button>
-      <p class="hint num" id="progresso" aria-live="polite"></p>
-    </section>
-  </div>
 </aside>
 
 <main class="map" id="sim">
@@ -89,41 +67,27 @@
   <aside class="legenda num" aria-label="Legenda do mapa">
     <div class="tools">
       <button class="primary" id="pausa"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><span>Pausar</span></button>
-      <label class="vel"><span>Velocidade</span><select id="velocidade"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+      <label class="vel"><span>Velocidade</span><select id="velocidade"><option value="0.25">0,25×</option><option value="0.5" selected>0,5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>
     </div>
     <h2>Legenda</h2>
-    <section class="layer">
-      <button aria-pressed="true" data-layer="nests"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5l5.5 9.5h-11z"/></svg>Ninho</button>
-      <div class="stats" id="st-nests" aria-live="off"></div>
+    <section class="layer" aria-label="Feromônios">
+      <h3>Feromônios</h3>
+      <div class="seg" role="radiogroup" aria-label="Feromônios no mapa" id="feromonio">
+        <label><input type="radio" name="feromonio" value="0" checked>Todos</label>
+        <label><input type="radio" name="feromonio" value="1">Comida</label>
+        <label><input type="radio" name="feromonio" value="2">Casa</label>
+        <label><input type="radio" name="feromonio" value="3">Nenhum</label>
+      </div>
+      <p class="hint">Comida: trilha de quem carrega comida. Casa: trilha de quem sai do ninho.</p>
     </section>
     <section class="layer">
-      <button aria-pressed="true" data-layer="foods"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/></svg>Comida</button>
-      <div class="stats" id="st-foods" aria-live="off"></div>
-    </section>
-    <section class="layer">
-      <button aria-pressed="true" data-layer="legs"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h3M6 7h3M11 7h2"/></svg>Percurso</button>
+      <button aria-pressed="true" data-layer="legs"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h3M6 7h3M11 7h2"/></svg>Percursos</button>
       <div class="stats" id="st-legs" aria-live="off"></div>
     </section>
     <div class="scale" aria-label="Escala: 50 células"><i></i>50 células</div>
   </aside>
   <p id="erro" role="alert"></p>
 </main>
-
-<section class="exp" id="experimento" aria-labelledby="exp-h">
-  <h2 id="exp-h">Experimento</h2>
-  <p class="lede">Roda A e B no mapa que você desenhou, com a comida inteira e as seeds de 1 a N, e compara a comida coletada. Ajuste as configurações e a execução no painel ao lado.</p>
-  <p id="exp-erro" role="alert"></p>
-  <p class="empty" id="vazio">Nenhum experimento rodado ainda.</p>
-  <div id="resultado" hidden>
-    <div class="legend" id="legenda"><span><i class="ln a"></i>A</span><span><i class="ln b"></i>B</span><span>linha = média · faixa = mínimo a máximo entre as seeds</span></div>
-    <div class="area">
-      <canvas id="grafico" aria-label="Comida coletada acumulada por tick, configurações A e B"></canvas>
-      <div id="dica" class="num" hidden></div>
-    </div>
-    <p id="resumo"></p>
-    <table id="tabela" aria-label="Comida coletada ao final"></table>
-  </div>
-</section>
 
 <footer class="score num" aria-live="off">
   <div class="team" id="team0"><i class="sw a"></i><div><b id="v0">0</b><small id="s0">coletada</small></div></div>
