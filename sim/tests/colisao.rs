@@ -1,7 +1,7 @@
 use ant_sim::*;
 use std::collections::HashSet;
 
-// Com colisão, duas formigas nunca ficam na mesma célula fora do ninho; sem ela, ficam.
+// Com colisão, duas formigas nunca ficam na mesma célula fora da zona livre do ninho (raio 10, maior que o disco do ninho); sem ela, ficam.
 fn sobrepostas(collision: bool) -> usize {
     let mut s = Sim::new(1, 800);
     s.set_collision(collision);
@@ -13,7 +13,11 @@ fn sobrepostas(collision: bool) -> usize {
         let dup = s
             .ants()
             .iter()
-            .filter(|a| !matches!(s.cell(a.x as usize, a.y as usize), Cell::Nest(_)))
+            .filter(|a| {
+                s.nests()
+                    .iter()
+                    .all(|&(nx, ny)| (a.x.floor() + 0.5 - nx).hypot(a.y.floor() + 0.5 - ny) > 10.0)
+            })
             .filter(|a| !seen.insert((a.x as usize, a.y as usize)))
             .count();
         worst = worst.max(dup);
@@ -39,4 +43,40 @@ fn colisao_e_deterministica() {
         s.hash()
     };
     assert_eq!(run(), run());
+}
+
+// A colisão não pode virar ruído: com ela, a coleta fica perto da de sem colisão (antes do desvio lateral e
+// do raio livre: 24%; agora ~70%), poucas carregadoras se perdem e poucas formigas livres cercam uma perdida.
+fn medida(collision: bool, seed: u64) -> (u32, f32) {
+    let mut s = Sim::new(seed, 800);
+    s.set_collision(collision);
+    s.paint(W as i32 / 2 + 60, H as i32 / 2 - 20, 6, Brush::Food);
+    let (mut lost, mut carrying) = (0u32, 0u32);
+    for t in 0..2000 {
+        s.step();
+        if t >= 600 && t % 25 == 0 {
+            for a in s.ants().iter().filter(|a| a.carrying) {
+                carrying += 1;
+                lost += (a.age > 300) as u32;
+            }
+        }
+    }
+    (s.collected(), lost as f32 / carrying.max(1) as f32)
+}
+
+#[test]
+fn colisao_nao_destroi_as_trilhas() {
+    let sem: u32 = (1..=3).map(|s| medida(false, s).0).sum();
+    let com: Vec<_> = (1..=3).map(|s| medida(true, s)).collect();
+    let coletadas: u32 = com.iter().map(|x| x.0).sum();
+    let perdidas = com.iter().map(|x| x.1).sum::<f32>() / 3.0;
+    println!(
+        "sem {sem} · com {coletadas} · perdidas {:.1}%",
+        perdidas * 100.0
+    );
+    assert!(
+        coletadas * 10 > sem * 6,
+        "coletou {coletadas} contra {sem} sem colisão"
+    );
+    assert!(perdidas < 0.12, "{:.1}% perdidas", perdidas * 100.0);
 }

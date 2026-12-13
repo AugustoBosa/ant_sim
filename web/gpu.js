@@ -30,6 +30,14 @@ struct Params { w: u32, h: u32, n: u32, tick: u32, seed: u32, k: u32, q0: u32, q
 struct Col { evap: f32, sensor_angle: f32, sensor_dist: f32, turn: f32, noise: f32, drift: f32, nx: f32, ny: f32, aggr: f32, upkeep: f32, p0: f32, p1: f32 };
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(8) var<uniform> cols: array<Col, 4>;
+// Perto de algum ninho (pelo centro da célula) a colisão não vale: raio 10, bem além do disco do ninho.
+fn in_zone(x: f32, y: f32) -> bool {
+  let cx = floor(x) + 0.5; let cy = floor(y) + 0.5;
+  for (var c = 0u; c < P.k; c++) {
+    if (distance(vec2<f32>(cx, cy), vec2<f32>(cols[c].nx, cols[c].ny)) <= 10.0) { return true; }
+  }
+  return false;
+}
 const PI = 3.14159265358979;
 const TAU = 6.28318530717959;
 `;
@@ -58,6 +66,14 @@ fn idx(x: f32, y: f32) -> i32 {
   return i32(y) * i32(P.w) + i32(x);
 }
 fn cellv(i: i32) -> u32 { return atomicLoad(&cells[i]); }
+fn claim(i: i32, id: u32) -> bool {
+  for (var t = 0; t < 4; t++) {
+    let r = atomicCompareExchangeWeak(&occ[i], 0u, id);
+    if (r.exchanged) { return true; }
+    if (r.old_value != 0u) { return false; }
+  }
+  return false;
+}
 
 fn sense(x: f32, y: f32, carrying: bool, colony: u32) -> f32 {
   let base = colony * P.w * P.h;
@@ -129,28 +145,36 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
       a.dir += clamp(diff - TAU * round(diff / TAU), -0.3, 0.3);
     }
   }
-  let nx = a.x + cos(a.dir);
-  let ny = a.y + sin(a.dir);
+  var nx = a.x + cos(a.dir);
+  var ny = a.y + sin(a.dir);
+  let oi = idx(a.x, a.y);
   var ni = idx(nx, ny);
-  // Colisão (P.q1): reserva a célula de destino por troca atômica; fora do ninho, uma formiga por célula.
-  var can = ni >= 0 && cellv(ni) != 1u;
-  if (can && P.q1 == 1u && cellv(ni) < 0x10000u && ni != idx(a.x, a.y)) {
-    can = false;
-    for (var t = 0; t < 4; t++) {
-      let r = atomicCompareExchangeWeak(&occ[ni], 0u, gid.x + 1u);
-      if (r.exchanged) { can = true; break; }
-      if (r.old_value != 0u) { break; }
-    }
-    if (can) {
-      let oi = idx(a.x, a.y);
-      if (oi >= 0 && cellv(oi) < 0x10000u) { let r = atomicCompareExchangeWeak(&occ[oi], gid.x + 1u, 0u); }
-    } else if (ni >= 0) {
-      a.dir = rnd(a.id, 6u) * TAU; // ocupada: fica onde está e escolhe outro rumo
-      ni = -2;
-    }
+  var moved = false;
+  var bumped = false;
+  if (ni >= 0 && cellv(ni) != 1u) {
+    if (P.q1 == 1u && ni != oi && !in_zone(nx, ny)) {
+      // Colisão: reserva a célula de destino por troca atômica (uma formiga por célula fora da zona livre).
+      if (claim(ni, gid.x + 1u)) { moved = true; }
+      else {
+        // Ocupada: desvia para uma célula livre ao lado (45° e 90°, lado sorteado); sem nenhuma, espera.
+        let sign = select(-1.0, 1.0, rnd(a.id, 6u) < 0.5);
+        var offs = array<f32, 4>(0.8, -0.8, 1.6, -1.6);
+        for (var t = 0; t < 4; t++) {
+          let d = a.dir + offs[t] * sign;
+          let tx = a.x + cos(d); let ty = a.y + sin(d);
+          let ti = idx(tx, ty);
+          if (ti < 0 || cellv(ti) == 1u) { continue; }
+          if (in_zone(tx, ty) || claim(ti, gid.x + 1u)) { nx = tx; ny = ty; ni = ti; a.dir = d; moved = true; break; }
+        }
+        bumped = !moved;
+      }
+    } else { moved = true; }
   }
-  if (can) { a.x = nx; a.y = ny; }
-  else if (ni == -2) { /* esbarrou numa formiga */ }
+  if (moved) {
+    a.x = nx; a.y = ny;
+    if (P.q1 == 1u && ni != oi && oi >= 0) { let r = atomicCompareExchangeWeak(&occ[oi], gid.x + 1u, 0u); }
+  }
+  else if (bumped) { /* esbarrou numa formiga: espera */ }
   else if (ni < 0 && carrying) { a.dir = atan2(cp.ny - a.y, cp.nx - a.x) + rnd(a.id, 1u) - 0.5; a.drift = 0.0; } // borda: reorienta pelo vetor do ninho
   else { a.dir = rnd(a.id, 1u) * TAU; }
 
@@ -172,7 +196,8 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   // Depósito: máximo de floats não negativos = máximo dos bits, então atomicMax em u32 serve.
   let strength = exp(-f32(a.age) * 0.005);
   let di = a.colony * P.w * P.h + u32(i);
-  if (a.carrying == 1u) { atomicMax(&food_dep[di], bitcast<u32>(strength)); }
+  // Quem carrega há mais de 200 ticks está perdido: não marca trilha de comida (senão atrai as outras).
+  if (a.carrying == 1u) { if (a.age <= 200u) { atomicMax(&food_dep[di], bitcast<u32>(strength)); } }
   else { atomicMax(&home_dep[di], bitcast<u32>(strength)); }
   a.age += 1u;
   a.drift += (rnd(a.id, 2u) * 2.0 - 1.0) * cp.drift;
@@ -233,7 +258,7 @@ fn mark_col(@builtin(global_invocation_id) gid: vec3<u32>) {
   let a = ants[gid.x];
   if (a.colony == ${DEAD}u) { return; }
   let i = u32(a.y) * P.w + u32(a.x);
-  if (atomicLoad(&cells[i]) < 0x10000u) { atomicStore(&occ[i], gid.x + 1u); }
+  if (!in_zone(a.x, a.y)) { atomicStore(&occ[i], gid.x + 1u); }
 }
 fn drop_food(i: u32) {
   let v = atomicLoad(&cells[i]);
@@ -433,7 +458,7 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
     [compute(FIGHT_SHADER, [[1, antsBuf], [9, occ]], 'mark'), 0],
     [compute(FIGHT_SHADER, [[1, antsBuf], [2, cells], [7, counters], [8, colUni], [9, occ]], 'resolve'), 0],
   ];
-  const markCol = compute(FIGHT_SHADER, [[1, antsBuf], [2, cells], [9, occ]], 'mark_col');
+  const markCol = compute(FIGHT_SHADER, [[1, antsBuf], [8, colUni], [9, occ]], 'mark_col');
   const growPass = compute(GROW_SHADER, [[7, counters], [8, colUni]]);
 
   const drawModule = device.createShaderModule({ code: DRAW_SHADER });

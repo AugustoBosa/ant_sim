@@ -5,6 +5,12 @@ pub mod wasm;
 pub const W: usize = 256;
 pub const H: usize = 144;
 const NEST_RADIUS: i32 = 4;
+/// Com colisão, as formigas podem se sobrepor até esta distância do centro do ninho (bem além do disco do
+/// ninho, para a entrada e a saída não formarem uma muralha).
+const FREE_ZONE: f32 = 10.0;
+/// Quem carrega comida há mais que isto (ticks) está perdido: para de marcar trilha de comida, senão as
+/// formigas sem comida seguem o rastro dela em vez de achar comida de verdade.
+const LOST_AGE: u32 = 200;
 const FOOD_PER_CELL: u16 = 20;
 /// Máximo numa célula: cabe no byte do mapa (3 + n). Comida largada pode passar de FOOD_PER_CELL.
 const MAX_FOOD: u16 = 252;
@@ -121,10 +127,19 @@ const DEFAULT_PARAMS: Params = Params {
     drift: 0.06,
 };
 
+/// Perto de algum ninho, onde a colisão não vale.
+fn in_free_zone(nests: &[(f32, f32)], x: f32, y: f32) -> bool {
+    // Pelo centro da célula, para a zona valer igual para todas as formigas da mesma célula.
+    let (x, y) = (x.floor() + 0.5, y.floor() + 0.5);
+    nests
+        .iter()
+        .any(|&(nx, ny)| (x - nx).hypot(y - ny) <= FREE_ZONE)
+}
+
 /// Marca (`set`) ou libera a célula da formiga `n` na grade de ocupação; o ninho nunca é ocupado.
-fn occupy(occ: &mut [u32], a: &Ant, cells: &[Cell], n: usize, set: bool) {
+fn occupy(occ: &mut [u32], a: &Ant, nests: &[(f32, f32)], n: usize, set: bool) {
     let i = a.y as usize * W + a.x as usize;
-    if !matches!(cells[i], Cell::Nest(_)) {
+    if !in_free_zone(nests, a.x, a.y) {
         if set {
             occ[i] = n as u32;
         } else if occ[i] == n as u32 {
@@ -514,12 +529,13 @@ impl Sim {
     /// (máximo, que não depende da ordem). 3: combate e crescimento. 4: feromônio novo e evaporação.
     pub fn step(&mut self) {
         let planned: Vec<Ant> = self.ants.iter().map(|&a| self.plan(a)).collect();
-        // Colisão: quem ocupa cada célula (fora do ninho), em ordem de formiga. Quem esbarra numa célula
-        // ocupada fica onde estava e sorteia um novo rumo.
+        // Colisão: quem ocupa cada célula (fora da zona livre do ninho), em ordem de formiga. Quem esbarra
+        // numa célula ocupada espera onde está e desvia só um pouco, para não perder o rumo da trilha.
+        let nests = self.nests();
         let mut occ = vec![u32::MAX; if self.collision { W * H } else { 0 }];
         if self.collision {
             for (n, a) in self.ants.iter().enumerate() {
-                occupy(&mut occ, a, &self.cells, n, true);
+                occupy(&mut occ, a, &nests, n, true);
             }
         }
         for (n, mut a) in planned.into_iter().enumerate() {
@@ -528,13 +544,29 @@ impl Sim {
                 let ni = a.y as usize * W + a.x as usize;
                 let blocked = (a.x as usize, a.y as usize) != (old.x as usize, old.y as usize)
                     && occ[ni] != u32::MAX
-                    && !matches!(self.cells[ni], Cell::Nest(_));
+                    && !in_free_zone(&nests, a.x, a.y);
                 if blocked {
-                    (a.x, a.y) = (old.x, old.y);
-                    a.dir = self.rnd(a.id, 6) * TAU;
-                } else {
-                    occupy(&mut occ, &old, &self.cells, n, false);
-                    occupy(&mut occ, &a, &self.cells, n, true);
+                    // Desvia para uma célula livre ao lado (45° e 90° de cada lado, lado sorteado); sem
+                    // nenhuma, espera onde está. Assim duas filas em sentidos opostos se cruzam.
+                    let sign = if self.rnd(a.id, 6) < 0.5 { 1.0 } else { -1.0 };
+                    let side = [0.8, -0.8, 1.6, -1.6].into_iter().find_map(|off| {
+                        let d = a.dir + off * sign;
+                        let (tx, ty) = (old.x + libm::cosf(d), old.y + libm::sinf(d));
+                        index(tx, ty)
+                            .filter(|&ti| {
+                                self.cells[ti] != Cell::Wall
+                                    && (occ[ti] == u32::MAX || in_free_zone(&nests, tx, ty))
+                            })
+                            .map(|_| (tx, ty, d))
+                    });
+                    match side {
+                        Some((tx, ty, d)) => (a.x, a.y, a.dir) = (tx, ty, d),
+                        None => (a.x, a.y) = (old.x, old.y),
+                    }
+                }
+                {
+                    occupy(&mut occ, &old, &nests, n, false);
+                    occupy(&mut occ, &a, &nests, n, true);
                 }
             }
             let p = self.colonies[a.colony as usize].params;
@@ -570,7 +602,9 @@ impl Sim {
             } else {
                 &mut c.home_dep
             };
-            field[i] = field[i].max(strength);
+            if !(a.carrying && a.age > LOST_AGE) {
+                field[i] = field[i].max(strength);
+            }
             a.age = a.age.saturating_add(1);
             a.drift += (self.rnd(a.id, 2) * 2.0 - 1.0) * p.drift;
             self.ants[n] = a;

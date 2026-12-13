@@ -28,7 +28,7 @@ export default {
   'col.d1': 'Seme', 'col.d1d': 'Il numero che alimenta l’estrazione casuale. Lo stesso seme con le stesse impostazioni e lo stesso disegno dà sempre lo stesso risultato.',
   'col.d2': 'Colonie', 'col.d2d': '1 colonia con il nido al centro, oppure 2 (blu a sinistra, arancione a destra) che si contendono lo stesso cibo.',
   'col.d3': 'Crescita', 'col.d3d': 'Il cibo consegnato diventa nuove formiche. Senza cibo la riserva finisce e le formiche muoiono; la colonia può estinguersi.',
-  'col.d5': 'Collisione tra formiche', 'col.d5d': 'Con l\'opzione attiva, due formiche non occupano mai la stessa cella: quella che urta una cella occupata si ferma e sceglie un\'altra direzione. Dentro il nido possono sovrapporsi. Sulle piste strette si formano code.',
+  'col.d5': 'Collisione tra formiche', 'col.d5d': 'Con l\'opzione attiva, due formiche non occupano mai la stessa cella: quella che urta una cella occupata si ferma e sceglie un\'altra direzione. Vicino al nido (raggio di 10 celle) possono sovrapporsi, così l\'ingresso non diventa un muro. Quella che urta si sposta di lato se c\'è spazio. Sulle piste strette si formano code.',
   'col.d4': 'Ricomincia con questi valori', 'col.d4d': 'Riparte da zero con il seme, le colonie e le formiche scelte. Le altre impostazioni valgono subito, senza ricominciare.',
   'col.cap': 'Dal vivo: 2 colonie si contendono il cibo al centro.',
 

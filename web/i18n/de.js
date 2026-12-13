@@ -28,7 +28,7 @@ export default {
   'col.d1': 'Seed', 'col.d1d': 'Die Zahl, die den Zufall speist. Gleicher Seed mit gleichen Einstellungen und gleicher Zeichnung ergibt immer dasselbe Ergebnis.',
   'col.d2': 'Kolonien', 'col.d2d': '1 Kolonie mit dem Nest in der Mitte, oder 2 (blau links, orange rechts), die um dasselbe Futter kämpfen.',
   'col.d3': 'Wachstum', 'col.d3d': 'Abgeliefertes Futter wird zu neuen Ameisen. Ohne Futter geht die Reserve aus und Ameisen sterben; die Kolonie kann aussterben.',
-  'col.d5': 'Kollision zwischen Ameisen', 'col.d5d': 'Ist die Option an, belegen zwei Ameisen nie dieselbe Zelle: Wer auf eine besetzte Zelle trifft, hält an und wählt eine neue Richtung. Im Nest dürfen sie sich überlappen. Auf schmalen Spuren entstehen so Staus.',
+  'col.d5': 'Kollision zwischen Ameisen', 'col.d5d': 'Ist die Option an, belegen zwei Ameisen nie dieselbe Zelle: Wer auf eine besetzte Zelle trifft, hält an und wählt eine neue Richtung. In Nestnähe (Radius 10 Zellen) dürfen sie sich überlappen, damit der Eingang nicht zur Mauer wird. Wer anstößt, weicht aus, wenn Platz ist. Auf schmalen Spuren entstehen so Staus.',
   'col.d4': 'Mit diesen Werten neu starten', 'col.d4d': 'Fängt mit dem gewählten Seed, den Kolonien und den Ameisen von vorn an. Die anderen Einstellungen wirken sofort, ohne Neustart.',
   'col.cap': 'Live: 2 Kolonien kämpfen um das Futter in der Mitte.',
 

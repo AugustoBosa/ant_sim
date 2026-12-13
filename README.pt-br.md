@@ -14,7 +14,7 @@ Simulação de colônia de formigas no navegador. As formigas buscam comida sem 
 - **Mover o ninho:** arraste qualquer ninho no mapa para outro lugar (não deixa encostar em outro ninho). O feromônio de casa da colônia é zerado, pois apontava para o lugar antigo. O novo lugar vale após Reiniciar, e um link pode defini-lo com `n0x=30&n0y=40` (ninhos 0 a 3).
 - **Duas colônias:** ninhos à esquerda e à direita, disputando a mesma comida. O placar mostra o que cada uma coletou.
 - **Crescimento:** comida entregue vira formigas novas; sem comida, a reserva da colônia acaba e as formigas morrem (a colônia pode ser extinta).
-- **Colisão entre formigas (opcional):** duas formigas nunca ocupam a mesma célula fora do ninho; quem esbarra para e escolhe outro rumo, então trilhas estreitas formam filas. Chave de preset `colisao=1`.
+- **Colisão entre formigas (opcional):** duas formigas nunca ocupam a mesma célula fora de um raio de 10 células em volta do ninho (a entrada não vira muralha); quem esbarra desvia para o lado se houver espaço, senão espera. Quem carrega comida há mais de 200 ticks (perdida) para de marcar trilha de comida, para as outras não a perseguirem. Chave de preset `colisao=1`.
 - **Combate:** formigas inimigas lado a lado lutam com a agressividade de cada colônia. A que perde morre e larga a comida, que nunca se perde.
 
 Tema claro e escuro (mapa noturno): segue o sistema, com botão para trocar que fica salvo.
