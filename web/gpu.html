@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ant_sim — laboratório GPU (WebGPU)</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+<style>
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  #tela { width: 100%; max-width: 1024px; aspect-ratio: 256 / 144; display: block; border: 1px solid var(--line, #ccc); touch-action: none; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+  .bar label { display: flex; gap: 6px; align-items: center; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./">ant_sim</a>
+  <nav class="nav" aria-label="Páginas"><a href="./">Início</a><a href="sim.html">Simulação</a><a href="guia.html">Guia</a><a href="gpu.html" aria-current="page">GPU</a></nav>
+</header>
+<main>
+  <h1>Laboratório GPU</h1>
+  <p>Protótipo em WebGPU, só para ver muitas formigas: 1 colônia, sem combate nem crescimento. Não é determinístico como o simulador principal; o oficial continua na CPU.</p>
+  <p id="aviso" hidden><b>Este navegador não tem WebGPU.</b> O simulador principal continua funcionando normalmente.</p>
+  <canvas id="tela" aria-label="Mapa da simulação na GPU"></canvas>
+  <div class="bar">
+    <label>Formigas <input id="formigas" type="range" min="3" max="6" step="0.05" value="5"> <output id="nformigas"></output></label>
+    <label>Pincel <select id="pincel"><option value="2">Comida</option><option value="1">Parede</option><option value="0">Borracha</option></select></label>
+    <button id="pausa" type="button">Pausar</button>
+    <button id="reiniciar" type="button">Reiniciar</button>
+    <button id="comparar" type="button">Comparar com a CPU</button>
+  </div>
+  <p id="info" class="num" aria-live="off"></p>
+  <pre id="resultado"></pre>
+</main>
+<script type="module" src="gpu-page.js"></script>
+</body>
+</html>

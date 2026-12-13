@@ -64,7 +64,7 @@ pub struct Ant {
 }
 
 /// Hash de 32 bits (lowbias32): só inteiros, igual em CPU, WASM e shader.
-fn hash32(mut x: u32) -> u32 {
+pub fn hash32(mut x: u32) -> u32 {
     x ^= x >> 16;
     x = x.wrapping_mul(0x7feb_352d);
     x ^= x >> 15;

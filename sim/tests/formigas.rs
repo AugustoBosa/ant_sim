@@ -61,3 +61,9 @@ fn parametro_invalido_nao_quebra() {
     }
     roda(&mut s, 100);
 }
+
+// Mesmo vetor de tests-web/gpu.test.mjs: o hash do sorteio por formiga é o mesmo na GPU.
+#[test]
+fn hash32_igual_ao_do_shader() {
+    assert_eq!([1, 12345, 4294967295].map(ant_sim::hash32), [1753845952,2435775735,1734902346]);
+}
