@@ -76,7 +76,9 @@ function start(App) {
   const draw = (x, y, r, brush) => { app.paint(x, y, r, brush); base.paint(x, y, r, brush); };
   const brush = () => Number(document.querySelector('[name=pincel]:checked').value);
   const target = () => Number(document.querySelector('[name=ajustar]:checked').value);
-  const two = () => $('colonias').value === '2';
+  const count = () => Number($('colonias').value);
+  const two = () => count() > 1; // há competição (combate, nomes por cor)
+  const NAMES = ['azul', 'laranja', 'verde-água', 'ocre'], SW = ['a', 'b', 'c', 'd'];
 
   function reset() {
     app?.free();
@@ -92,7 +94,9 @@ function start(App) {
     if (k > 1) draw(canvas.width / 2, canvas.height / 2, 8, 2);
     else draw(canvas.width * 3 / 4, canvas.height / 4, 6, 2);
     $('ajustar').hidden = k < 2;
-    $('team1').hidden = k < 2;
+    for (let c = 1; c < 4; c++) $('team' + c).hidden = k <= c;
+    for (const c of [2, 3]) $('aj' + c).hidden = k <= c;
+    document.querySelector('[name=ajustar][value="-1"]').checked = true;
     n = 0;
   }
 
@@ -140,29 +144,32 @@ function start(App) {
     $('v' + c).textContent = fmt(app.collected_by(c));
     // Com crescimento ou duelo (onde há combate), mostra quantas formigas cada colônia tem agora.
     const counts = $('crescimento').checked || two();
-    const name = two() ? (c ? 'laranja' : 'azul') : 'coletada';
+    const name = two() ? NAMES[c] : 'coletada';
     $('s' + c).textContent = counts ? `${name} · ${ants ? `${fmt(ants)} formiga${ants > 1 ? 's' : ''}` : 'extinta'}` : name;
   };
 
   // Sobreimpressão, vias e números da legenda. Mudam devagar: 2x por segundo.
   const vias = $('vias').getContext('2d');
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const swatch = (c) => (two() ? `<i class="sw ${c ? 'b' : 'a'}"></i>` : '');
+  const swatch = (c) => (two() ? `<i class="sw ${SW[c]}"></i>` : '');
   const row = (head, rest) => `<p>${head}<span>${rest}</span></p>`;
   function legend() {
     const c = course(app.map());
+    // O mapa não diz de que colônia é cada ninho: pareia cada um com o centro mais próximo.
+    const at = app.nests();
+    const id = c.nests.map((n) => [...Array(at.length / 2).keys()].reduce((a, b) => (Math.hypot(n.x - at[2 * b], n.y - at[2 * b + 1]) < Math.hypot(n.x - at[2 * a], n.y - at[2 * a + 1]) ? b : a)));
     $('over').innerHTML = overprint(c, layers);
     const routes = layers.legs ? app.routes() : null;
     vias.clearRect(0, 0, 256, 144);
     if (routes) vias.putImageData(new ImageData(viaImage(routes, rgb(getComputedStyle(document.documentElement).getPropertyValue('--purple').trim())), 256, 144), 0, 0);
     const growth = $('crescimento').checked;
-    $('st-nests').innerHTML = c.nests.map((_, k) => row(`${swatch(k)}<b>${fmt(app.collected_by(k))}</b> coletadas`,
-      `${fmt(app.ants_of(k))} formigas · ${fmt(app.carrying_of(k))} carregando${growth ? ` · reserva ${fmt(app.store_of(k))}` : ''}`)).join('');
+    $('st-nests').innerHTML = c.nests.map((_, i) => { const k = id[i]; return row(`${swatch(k)}<b>${fmt(app.collected_by(k))}</b> coletadas`,
+      `${fmt(app.ants_of(k))} formigas · ${fmt(app.carrying_of(k))} carregando${growth ? ` · reserva ${fmt(app.store_of(k))}` : ''}`); }).join('');
     $('st-foods').innerHTML = c.foods.length ? c.foods.map((f, i) => row(`<em>${i + 1}</em><b>${fmt(f.left)}</b> restantes`,
       `${fmt(Math.min(...c.nests.map((nest) => dist(nest, f))))} células do ninho`)).join('') : '<p><span>Nenhum monte de comida (3+ células).</span></p>';
-    $('st-legs').innerHTML = c.legs.length ? c.legs.map(([nest, f], k) => {
+    $('st-legs').innerHTML = c.legs.length ? c.legs.map(([nest, f], i) => {
       const v = viaLength(routes ?? app.routes(), nest, f);
-      return row(`${swatch(k)}<em>${c.foods.indexOf(f) + 1}</em> reta <b>${fmt(dist(nest, f))}</b>`,
+      return row(`${swatch(id[i])}<em>${c.foods.indexOf(f) + 1}</em> reta <b>${fmt(dist(nest, f))}</b>`,
         v ? `via ${fmt(v.len)} células · força ${fmt(v.strength, 2)}` : 'sem via ainda');
     }).join('') : '<p><span>Sem percurso: pinte comida.</span></p>';
   }
@@ -174,8 +181,7 @@ function start(App) {
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
     // Ninhos, controles e percurso mudam devagar: recalcula a cada meio segundo (n = 0 força já).
     if (now >= n) { legend(); n = now + 500; }
-    team(0);
-    if (two()) team(1);
+    for (let c = 0; c < count(); c++) team(c);
     $('info').textContent = `seed ${seed} · tick ${fmt(app.tick())} · ${fps} FPS`;
     requestAnimationFrame(frame);
   }

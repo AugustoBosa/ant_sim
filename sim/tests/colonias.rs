@@ -75,3 +75,50 @@ fn mapa_de_duelo_nao_cria_ninho_em_sim_simples() {
     assert_eq!(simples.cell(W / 4, H / 2), Cell::Empty);
     assert_eq!(simples.cell(W / 2, H / 2), Cell::Nest(0));
 }
+
+fn arena(seed: u64, k: usize) -> Sim {
+    let mut s = Sim::with_colonies(seed, 150, k);
+    s.paint(W as i32 / 2, H as i32 / 2, 8, Brush::Food);
+    s
+}
+
+#[test]
+fn ate_quatro_colonias_com_ninhos_a_mesma_distancia_do_centro() {
+    for k in 1..=4usize {
+        let s = Sim::with_colonies(1, 10, k);
+        assert_eq!(s.colonies(), k);
+        assert_eq!(s.ants().len(), 10 * k);
+        let dist = |c: usize| {
+            let a = s.ants().iter().find(|a| a.colony as usize == c).unwrap();
+            ((a.x - W as f32 / 2.0).powi(2) + (a.y - H as f32 / 2.0).powi(2)).sqrt()
+        };
+        if k > 2 {
+            assert!((1..k).all(|c| (dist(c) - dist(0)).abs() < 2.0), "k={k}");
+        }
+        let ninhos = (0..W * H).filter(|&i| s.cell(i % W, i / W) == Cell::Nest((k - 1) as u8)).count();
+        assert!(ninhos > 40, "ninho {} ausente com {k} colônias", k - 1);
+    }
+    assert_eq!(Sim::with_colonies(1, 1, 9).colonies(), 4, "acima do máximo vira 4");
+}
+
+#[test]
+fn conserva_comida_e_todas_coletam_com_4_colonias() {
+    for k in [3, 4] {
+        let mut s = arena(2, k);
+        let inicial = s.food_left();
+        s.curve(3000, 3000);
+        let carregando = s.ants().iter().filter(|a| a.carrying).count() as u32;
+        let soma: u32 = (0..k).map(|c| s.collected_by(c)).sum();
+        assert_eq!(s.collected(), soma);
+        assert_eq!(s.collected() + carregando + s.food_left(), inicial, "k={k}");
+        assert!(soma > 0);
+    }
+}
+
+#[test]
+fn quatro_colonias_sao_deterministicas() {
+    let (mut a, mut b) = (arena(5, 4), arena(5, 4));
+    a.curve(500, 500);
+    b.curve(500, 500);
+    assert_eq!(a.hash(), b.hash());
+}

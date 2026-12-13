@@ -9,6 +9,16 @@ const FOOD_PER_CELL: u16 = 20;
 /// Máximo numa célula: cabe no byte do mapa (3 + n). Comida largada pode passar de FOOD_PER_CELL.
 const MAX_FOOD: u16 = 252;
 const MAX_ANTS: usize = 5000;
+/// Colônias por mapa. Cabe em `Cell::Nest(u8)` e nas paletas do render.
+pub const MAX_COLONIES: usize = 4;
+/// Ninhos por número de colônias, todos à mesma distância (~50 células) do centro do mapa,
+/// onde nasce a comida: dá chance igual a todas. Com 2 mantém a posição de sempre (64).
+const NESTS: [&[(i32, i32)]; MAX_COLONIES] = [
+    &[(128, 72)],
+    &[(64, 72), (192, 72)],
+    &[(128, 22), (171, 97), (85, 97)],
+    &[(91, 35), (165, 35), (91, 109), (165, 109)],
+];
 /// Com crescimento, a colônia só se reproduz com reserva para este número de ticks de custo.
 const RESERVE_TICKS: f32 = 3000.0;
 /// Abaixo disto o feromônio não conta como trilha (some no ruído da evaporação).
@@ -47,11 +57,23 @@ pub struct Ant {
     pub carrying: bool,
     pub age: u32,
     pub colony: u8,
+    /// Identidade estável: entra no sorteio de cada formiga, que não depende da ordem do vetor.
+    pub id: u32,
     /// Erro (rad) do rumo que ela acha que leva ao ninho. Cresce a cada passo, zera no ninho.
     pub drift: f32,
 }
 
-/// SplitMix64: pequeno, determinístico e igual em nativo e WASM.
+/// Hash de 32 bits (lowbias32): só inteiros, igual em CPU, WASM e shader.
+fn hash32(mut x: u32) -> u32 {
+    x ^= x >> 16;
+    x = x.wrapping_mul(0x7feb_352d);
+    x ^= x >> 15;
+    x = x.wrapping_mul(0x846c_a68b);
+    x ^ (x >> 16)
+}
+
+/// SplitMix64 (serial): só para o que acontece fora do passo das formigas, como a direção de
+/// uma formiga que nasce. Determinístico e igual em nativo e WASM.
 struct Rng(u64);
 
 impl Rng {
@@ -108,6 +130,9 @@ struct Colony {
     params: Params,
     home: Vec<f32>,
     food: Vec<f32>,
+    /// Depósitos do tick em curso; viram `home`/`food` no fim do tick.
+    home_dep: Vec<f32>,
+    food_dep: Vec<f32>,
     collected: u32,
     /// Comida entregue e ainda não gasta. Só é usada com crescimento ligado.
     store: f32,
@@ -118,6 +143,9 @@ pub struct Sim {
     cells: Vec<Cell>,
     ants: Vec<Ant>,
     rng: Rng,
+    /// Semente de 32 bits do sorteio por formiga.
+    seed: u32,
+    next_id: u32,
     tick: u64,
     growth: bool,
 }
@@ -127,16 +155,11 @@ impl Sim {
         Self::with_colonies(seed, ants, 1)
     }
 
-    /// `colonies` entre 1 e 2; `ants` é o número por colônia.
+    /// `colonies` entre 1 e `MAX_COLONIES`; `ants` é o número por colônia.
     pub fn with_colonies(seed: u64, ants: usize, colonies: usize) -> Self {
-        let nests: &[i32] = if colonies >= 2 {
-            &[W as i32 / 4, 3 * W as i32 / 4]
-        } else {
-            &[W as i32 / 2]
-        };
-        let cy = H as i32 / 2;
+        let nests = NESTS[colonies.clamp(1, MAX_COLONIES) - 1];
         let mut cells = vec![Cell::Empty; W * H];
-        for (c, &cx) in nests.iter().enumerate() {
+        for (c, &(cx, cy)) in nests.iter().enumerate() {
             for dy in -NEST_RADIUS..=NEST_RADIUS {
                 for dx in -NEST_RADIUS..=NEST_RADIUS {
                     if dx * dx + dy * dy <= NEST_RADIUS * NEST_RADIUS {
@@ -148,11 +171,13 @@ impl Sim {
         let mut sim = Sim {
             colonies: nests
                 .iter()
-                .map(|&cx| Colony {
+                .map(|&(cx, cy)| Colony {
                     nest: (cx as f32, cy as f32),
                     params: DEFAULT_PARAMS,
                     home: vec![0.0; W * H],
                     food: vec![0.0; W * H],
+                    home_dep: vec![0.0; W * H],
+                    food_dep: vec![0.0; W * H],
                     collected: 0,
                     // Começa com a reserva-alvo: folga contra a fome, sem nascimentos de saída.
                     store: ants.min(MAX_ANTS) as f32 * DEFAULT_PARAMS.upkeep * RESERVE_TICKS,
@@ -161,6 +186,8 @@ impl Sim {
             cells,
             ants: Vec::new(),
             rng: Rng(seed),
+            seed: hash32(seed as u32 ^ (seed >> 32) as u32),
+            next_id: 0,
             tick: 0,
             growth: false,
         };
@@ -230,8 +257,10 @@ impl Sim {
             carrying: false,
             age: 0,
             colony: colony as u8,
+            id: self.next_id,
             drift: 0.0,
         });
+        self.next_id += 1;
     }
 
     /// Remove a última formiga da colônia. Devolve se ela carregava comida.
@@ -352,58 +381,72 @@ impl Sim {
         best
     }
 
+    /// Número em [0, 1) de uma formiga num tick: hash de 32 bits de (seed, tick, id, k), sem estado.
+    /// Não depende da ordem das formigas, então a fase 1 pode rodar em paralelo ou em shader.
+    fn rnd(&self, id: u32, k: u32) -> f32 {
+        let h = hash32(self.seed ^ hash32(self.tick as u32 ^ hash32(id ^ hash32(k.wrapping_add(0x5bd1_e995)))));
+        (h >> 8) as f32 / (1u32 << 24) as f32
+    }
+
+    /// Fase 1 (só lê o mundo): decide direção e passo de uma formiga. Não muda comida, feromônio
+    /// nem outras formigas; o resultado só vale depois da fase 2.
+    fn plan(&self, mut a: Ant) -> Ant {
+        let p = self.colonies[a.colony as usize].params;
+        let look = |offset: f32| {
+            let d = a.dir + offset;
+            self.sense(
+                a.x + libm::cosf(d) * p.sensor_dist,
+                a.y + libm::sinf(d) * p.sensor_dist,
+                a.carrying,
+                a.colony,
+            )
+        };
+        let (left, front, right) = (look(-p.sensor_angle), look(0.0), look(p.sensor_angle));
+        let best = left.max(front).max(right);
+        // O que ela procura na própria posição: compara com os sensores para saber o sentido
+        // da trilha, não só se há trilha.
+        let here = self.sense(a.x, a.y, a.carrying, a.colony);
+        let mut noise = p.noise;
+        if best < TRAIL_MIN {
+            // Nada para seguir: explora com mais giro aleatório até achar trilha ou alvo.
+            noise = noise.max(EXPLORE_NOISE);
+        } else if here > TRAIL_MIN && best < here * DOWNHILL {
+            // Na trilha, mas tudo à frente cheira menos: está indo para longe do alvo. Meia-volta.
+            a.dir += PI;
+        } else if front < left || front < right {
+            a.dir += if left > right { -p.turn } else { p.turn };
+        }
+        a.dir += (self.rnd(a.id, 0) * 2.0 - 1.0) * noise;
+        if a.carrying {
+            // Integração de caminho, como formigas reais: quem carrega comida sabe para que lado
+            // fica o ninho e puxa a direção para lá, somando à trilha (que ajuda a contornar parede).
+            let (hx, hy) = self.colonies[a.colony as usize].nest;
+            // O rumo que ela acha certo: o real mais o erro acumulado no caminho.
+            let want = libm::atan2f(hy - a.y, hx - a.x) + a.drift;
+            // Parede à frente nessa direção: deixa a trilha e a exploração contornarem.
+            let blocked = (1..=WALL_LOOK).any(|d| {
+                let (x, y) = (a.x + libm::cosf(want) * d as f32, a.y + libm::sinf(want) * d as f32);
+                index(x, y).is_some_and(|i| self.cells[i] == Cell::Wall)
+            });
+            if !blocked {
+                a.dir += libm::remainderf(want - a.dir, TAU).clamp(-HOME_PULL, HOME_PULL);
+            }
+        }
+        let (nx, ny) = (a.x + libm::cosf(a.dir), a.y + libm::sinf(a.dir));
+        match index(nx, ny) {
+            Some(i) if self.cells[i] != Cell::Wall => (a.x, a.y) = (nx, ny),
+            _ => a.dir = self.rnd(a.id, 1) * TAU,
+        }
+        a
+    }
+
+    /// Um tick em fases. 1: cada formiga decide sozinha, lendo só o estado do tick anterior.
+    /// 2: em ordem de formiga, aplica o que disputa recursos (comida, ninho) e deposita feromônio
+    /// (máximo, que não depende da ordem). 3: combate e crescimento. 4: feromônio novo e evaporação.
     pub fn step(&mut self) {
-        for n in 0..self.ants.len() {
-            let mut a = self.ants[n];
+        let planned: Vec<Ant> = self.ants.iter().map(|&a| self.plan(a)).collect();
+        for (n, mut a) in planned.into_iter().enumerate() {
             let p = self.colonies[a.colony as usize].params;
-
-            let look = |offset: f32| {
-                let d = a.dir + offset;
-                self.sense(
-                    a.x + libm::cosf(d) * p.sensor_dist,
-                    a.y + libm::sinf(d) * p.sensor_dist,
-                    a.carrying,
-                    a.colony,
-                )
-            };
-            let (left, front, right) = (look(-p.sensor_angle), look(0.0), look(p.sensor_angle));
-            let best = left.max(front).max(right);
-            // O que ela procura na própria posição: compara com os sensores para saber o sentido
-            // da trilha, não só se há trilha.
-            let here = self.sense(a.x, a.y, a.carrying, a.colony);
-            let mut noise = p.noise;
-            if best < TRAIL_MIN {
-                // Nada para seguir: explora com mais giro aleatório até achar trilha ou alvo.
-                noise = noise.max(EXPLORE_NOISE);
-            } else if here > TRAIL_MIN && best < here * DOWNHILL {
-                // Na trilha, mas tudo à frente cheira menos: está indo para longe do alvo. Meia-volta.
-                a.dir += PI;
-            } else if front < left || front < right {
-                a.dir += if left > right { -p.turn } else { p.turn };
-            }
-            a.dir += (self.rng.f32() * 2.0 - 1.0) * noise;
-            if a.carrying {
-                // Integração de caminho, como formigas reais: quem carrega comida sabe para que lado
-                // fica o ninho e puxa a direção para lá, somando à trilha (que ajuda a contornar parede).
-                let (hx, hy) = self.colonies[a.colony as usize].nest;
-                // O rumo que ela acha certo: o real mais o erro acumulado no caminho.
-                let want = libm::atan2f(hy - a.y, hx - a.x) + a.drift;
-                // Parede à frente nessa direção: deixa a trilha e a exploração contornarem.
-                let blocked = (1..=WALL_LOOK).any(|d| {
-                    let (x, y) = (a.x + libm::cosf(want) * d as f32, a.y + libm::sinf(want) * d as f32);
-                    index(x, y).is_some_and(|i| self.cells[i] == Cell::Wall)
-                });
-                if !blocked {
-                    a.dir += libm::remainderf(want - a.dir, TAU).clamp(-HOME_PULL, HOME_PULL);
-                }
-            }
-
-            let (nx, ny) = (a.x + libm::cosf(a.dir), a.y + libm::sinf(a.dir));
-            match index(nx, ny) {
-                Some(i) if self.cells[i] != Cell::Wall => (a.x, a.y) = (nx, ny),
-                _ => a.dir = self.rng.f32() * TAU,
-            }
-
             let i = a.y as usize * W + a.x as usize;
             match self.cells[i] {
                 Cell::Food(left) if !a.carrying => {
@@ -431,10 +474,10 @@ impl Sim {
 
             let strength = libm::expf(-(a.age as f32) * 0.005);
             let c = &mut self.colonies[a.colony as usize];
-            let field = if a.carrying { &mut c.food } else { &mut c.home };
+            let field = if a.carrying { &mut c.food_dep } else { &mut c.home_dep };
             field[i] = field[i].max(strength);
             a.age = a.age.saturating_add(1);
-            a.drift += (self.rng.f32() * 2.0 - 1.0) * p.drift;
+            a.drift += (self.rnd(a.id, 2) * 2.0 - 1.0) * p.drift;
             self.ants[n] = a;
         }
         if self.colonies.iter().any(|c| c.params.aggression > 0.0) {
@@ -445,8 +488,9 @@ impl Sim {
         }
         for c in &mut self.colonies {
             let e = c.params.evaporation;
-            for v in c.home.iter_mut().chain(c.food.iter_mut()) {
-                *v *= e;
+            for (f, d) in c.home.iter_mut().zip(c.home_dep.iter_mut()).chain(c.food.iter_mut().zip(c.food_dep.iter_mut())) {
+                *f = f.max(*d) * e;
+                *d = 0.0;
             }
         }
         self.tick += 1;
@@ -471,9 +515,9 @@ impl Sim {
                 continue;
             };
             let aggr = |c: u8| self.colonies[c as usize].params.aggression;
-            let loser = if self.rng.f32() < aggr(a.colony) {
+            let loser = if self.rnd(a.id, 3) < aggr(a.colony) {
                 o
-            } else if self.rng.f32() < aggr(self.ants[o].colony) {
+            } else if self.rnd(a.id, 4) < aggr(self.ants[o].colony) {
                 n
             } else {
                 continue;
@@ -583,6 +627,11 @@ impl Sim {
         self.colonies.get(colony).map_or(0, |c| c.collected)
     }
 
+    /// Centro do ninho de cada colônia, na ordem das colônias.
+    pub fn nests(&self) -> Vec<(f32, f32)> {
+        self.colonies.iter().map(|c| c.nest).collect()
+    }
+
     pub fn colonies(&self) -> usize {
         self.colonies.len()
     }
@@ -628,6 +677,7 @@ impl Sim {
             mix(a.carrying as u64);
             mix(a.age as u64);
             mix(a.colony as u64);
+            mix(a.id as u64);
             mix(a.drift.to_bits() as u64);
         }
         for i in 0..W * H {

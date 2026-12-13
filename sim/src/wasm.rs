@@ -1,4 +1,4 @@
-use crate::{Brush, Cell, Sim, H, W};
+use crate::{Brush, Cell, Sim, H, MAX_COLONIES, W};
 use wasm_bindgen::prelude::*;
 
 /// Paleta de mapa de orientação (ver DESIGN.md): papel, paredes, comida, colônia azul (água)
@@ -9,10 +9,10 @@ struct Palette {
     food: [u8; 3],
     carry: [u8; 3],
     /// Ninho, a mesma cor de A e B no experimento.
-    nest: [[u8; 3]; 2],
-    trail: [[f32; 3]; 2],
+    nest: [[u8; 3]; MAX_COLONIES],
+    trail: [[f32; 3]; MAX_COLONIES],
     /// Formigas em contraste com o rastro.
-    ant: [[u8; 3]; 2],
+    ant: [[u8; 3]; MAX_COLONIES],
     /// Uma colônia: rastro de comida e rastro de casa.
     solo: [[f32; 3]; 2],
 }
@@ -22,9 +22,9 @@ const LIGHT: Palette = Palette {
     wall: [26, 26, 26],
     food: [73, 164, 71],
     carry: [46, 122, 44],
-    nest: [[31, 143, 208], [184, 97, 29]],
-    trail: [[159.0, 208.0, 238.0], [232.0, 185.0, 143.0]],
-    ant: [[14, 95, 145], [122, 58, 11]],
+    nest: [[31, 143, 208], [184, 97, 29], [14, 130, 120], [138, 120, 16]],
+    trail: [[159.0, 208.0, 238.0], [232.0, 185.0, 143.0], [150.0, 214.0, 206.0], [214.0, 203.0, 128.0]],
+    ant: [[14, 95, 145], [122, 58, 11], [8, 82, 76], [82, 70, 4]],
     solo: [[176.0, 219.0, 168.0], [184.0, 218.0, 240.0]],
 };
 
@@ -34,9 +34,9 @@ const DARK: Palette = Palette {
     wall: [214, 207, 188],
     food: [108, 195, 106],
     carry: [150, 220, 140],
-    nest: [[91, 179, 230], [217, 138, 74]],
-    trail: [[40.0, 84.0, 112.0], [110.0, 70.0, 38.0]],
-    ant: [[180, 222, 246], [246, 204, 164]],
+    nest: [[91, 179, 230], [217, 138, 74], [90, 200, 186], [200, 184, 72]],
+    trail: [[40.0, 84.0, 112.0], [110.0, 70.0, 38.0], [30.0, 90.0, 82.0], [96.0, 88.0, 30.0]],
+    ant: [[180, 222, 246], [246, 204, 164], [180, 240, 230], [238, 228, 150]],
     solo: [[56.0, 98.0, 52.0], [40.0, 70.0, 92.0]],
 };
 
@@ -66,7 +66,7 @@ impl App {
         self.dark = on;
     }
 
-    /// Sim com `colonies` colônias (1 ou 2) e `ants` formigas por colônia.
+    /// Sim com `colonies` colônias (1 a 4) e `ants` formigas por colônia.
     pub fn with_colonies(seed: u32, ants: u32, colonies: u32) -> App {
         App {
             sim: Sim::with_colonies(seed as u64, ants as usize, colonies as usize),
@@ -127,6 +127,11 @@ impl App {
 
     pub fn map(&self) -> Vec<u8> {
         self.sim.map()
+    }
+
+    /// Posição dos ninhos: x0, y0, x1, y1... na ordem das colônias.
+    pub fn nests(&self) -> Vec<f32> {
+        self.sim.nests().iter().flat_map(|&(x, y)| [x, y]).collect()
     }
 
     pub fn routes(&self) -> Vec<u8> {
