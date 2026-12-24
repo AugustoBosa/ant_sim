@@ -94,6 +94,32 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 312px minmax(0, 
 .seg label:hover { background: var(--open-2); }
 .seg label:has(input:checked) { background: var(--ink); color: var(--on-ink); }
 
+/* Botões nos cantos do mapa: recolher as colunas, tela cheia e, sem a coluna da direita, pausar. */
+.canto { position: absolute; top: 4px; display: flex; gap: 6px; z-index: 1; }
+.canto.esq { left: 8px; }
+.canto.dir { right: 8px; }
+.canto button { padding: 0; width: 34px; height: 34px; }
+.canto button[aria-expanded=false], .canto button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+.aviso { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); margin: 0; font-size: 13px; line-height: 22px; color: var(--ink-2); white-space: nowrap; }
+.aviso.agora { color: var(--blue); font-weight: 600; }
+/* Título com uma ação pequena ao lado: não ocupa altura da coluna. */
+.titulo { display: flex; align-items: center; justify-content: space-between; }
+.titulo button { border: 0; background: none; padding: 2px 4px; margin: -4px -4px -4px 0; font-size: 13px; color: var(--purple); text-decoration: underline; text-underline-offset: 3px; }
+.titulo button:hover:not(:disabled) { background: var(--open-2); }
+.titulo button:disabled { color: var(--ink-2); text-decoration: none; cursor: default; }
+body:not(.sem-dir):not(.cheia) #pausa-mini { display: none; }
+@media (min-width: 901px) {
+  .sim .map { grid-area: 1 / 2; }
+  .sem-esq .rail, .sem-dir .legenda { display: none; }
+  body.sim.sem-esq { grid-template-columns: 0 minmax(0, 1fr) 312px; }
+  body.sim.sem-dir { grid-template-columns: 312px minmax(0, 1fr) 0; }
+  body.sim.sem-esq.sem-dir { grid-template-columns: 0 minmax(0, 1fr) 0; }
+  /* Sem as duas colunas sobra largura: os botões vão para os lados e o mapa ganha altura. */
+  .sem-esq.sem-dir .map { padding: 12px 56px; }
+  .sem-esq.sem-dir .frame { width: min(100%, calc((100vh - 120px) * 16 / 9)); }
+  .sem-esq.sem-dir .canto { flex-direction: column; }
+}
+
 /* Botão (?) e pop-up de ajuda. */
 .help { width: 22px; height: 22px; padding: 0; border-radius: 50%; font: 700 13px var(--cond); border-width: 1.5px; color: var(--purple); border-color: var(--purple); background: transparent; }
 .help:hover { background: var(--purple); color: var(--on-accent); }
@@ -134,9 +160,8 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 312px minmax(0, 
 .over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .over path { fill: none; stroke: var(--purple); stroke-width: 0.9; stroke-linejoin: round; }
 .over path.leg { stroke-dasharray: 2.5 1.8; }
-/* Chuva: riscos sobre o mapa enquanto as trilhas são lavadas. */
-.frame.chuva::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.35; background: repeating-linear-gradient(105deg, transparent 0 9px, var(--blue) 9px 10px); }
 .frame .vias { position: absolute; inset: 0; outline: 0; pointer-events: none; }
+.tools .primary { padding-inline: 10px; }
 .tools { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 .vel { display: flex; align-items: center; gap: 6px; font-weight: 500; }
 .vel select { width: auto; }
@@ -280,6 +305,10 @@ body:has(.guide) { min-height: 100vh; display: flex; flex-direction: column; }
   .panel { overflow: visible; }
   .sim .map { grid-row: 1; }
   .map { padding: 12px; }
+  .canto { position: static; justify-self: end; margin-bottom: 8px; }
+  .canto.esq, #ver-dir, body:not(.cheia) #pausa-mini { display: none; }
+  .cheia .rail, .cheia .legenda { display: none; }
+  .aviso { top: 18px; left: 12px; transform: none; }
   .frame, .sheet .frame { width: 100%; }
   .legenda { grid-column: 1; grid-row: 2; overflow: visible; border-left: 0; border-top: 2px solid var(--ink); padding: 12px; }
   .stats { flex-direction: row; flex-wrap: wrap; gap: 6px 18px; }

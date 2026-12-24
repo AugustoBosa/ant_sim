@@ -16,6 +16,8 @@ export default {
   'tela.d4': 'Légende', 'tela.d4d': 'En bas de la colonne de droite : les parcours, les combats et l’échelle.',
   'tela.d5': 'Tableau des scores', 'tela.d5d': 'Sous la carte : nourriture livrée et fourmis de chaque colonie.',
   'tela.d6': 'Thème', 'tela.d6d': 'Le bouton rond à côté du nom bascule entre la carte claire et la carte de nuit. Le choix est enregistré dans ce navigateur.',
+  'tela.d7': 'La carte seule', 'tela.d7d': 'Les boutons aux coins de la carte replient chaque colonne. Celui du milieu, ou la touche <b>F</b>, passe en plein écran ; la barre d’espace met en pause.',
+  'tela.d8': 'Copier le lien', 'tela.d8d': 'À côté du titre Mapa (<b>Copiar link</b>). Le lien ouvre la même carte avec les mêmes réglages généraux. Il ne contient ni le dessin fait à la main ni les réglages de chaque colonie.',
   'tela.cap': 'En direct : 1 colonie et un tas de nourriture dans le coin.',
 
   'pincel.h': 'Pinceau',
@@ -30,9 +32,9 @@ export default {
   'col.d2': 'Colonies', 'col.d2d': 'De 1 à 4. Avec 1, le nid est au centre ; avec plus, les colonies (bleue, orange, bleu-vert et ocre) se disputent la même nourriture.',
   'col.d3': 'Croissance', 'col.d3d': 'La nourriture livrée devient de nouvelles fourmis. Sans nourriture, la réserve s’épuise et les fourmis meurent ; la colonie peut s’éteindre.',
   'col.d6': 'La nourriture repousse', 'col.d6d': 'La nourriture revient peu à peu là où elle a été placée, jusqu’à sa taille d’origine.',
-  'col.d7': 'Pluie', 'col.d7d': 'Tous les 1 500 ticks, il pleut pendant 300 ticks. La pluie lave les phéromones et les fourmis doivent refaire leurs pistes.',
+  'col.d7': 'Pluie', 'col.d7d': 'Tous les 1 500 ticks, il pleut pendant 300 ticks. La pluie lave les phéromones et les fourmis doivent refaire leurs pistes. L’avis au-dessus de la carte compte les ticks restants.',
   'col.d5': 'Collision entre fourmis', 'col.d5d': 'Quand l’option est active, une seule fourmi tient par case. Celle qui porte de la nourriture a la priorité : une fourmi vide de sa colonie s’écarte ou, sans place, échange sa position avec elle. Les autres se décalent sans changer de cap, ou attendent. Près du nid (rayon de 10 cases), elles peuvent se superposer, pour que l’entrée ne devienne pas un mur.',
-  'col.d4': 'Redémarrer avec ces valeurs', 'col.d4d': 'Recommence à zéro avec la graine, les colonies et les fourmis choisies. Les autres réglages s’appliquent tout de suite, sans redémarrer.',
+  'col.d4': 'Redémarrer avec ces valeurs', 'col.d4d': 'Recommence à zéro avec la graine, les colonies et les fourmis choisies. Les autres réglages s’appliquent tout de suite, sans redémarrer. Ce que vous avez peint reste ; <b>Limpar desenho</b> l’efface.',
   'col.cap': 'En direct : 2 colonies se disputent la nourriture du centre.',
 
   'comp.h': 'Comportement',

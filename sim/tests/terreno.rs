@@ -72,6 +72,19 @@ fn chuva_lava_as_trilhas() {
 }
 
 #[test]
+fn aviso_da_chuva_acerta_o_tick_da_mudanca() {
+    let mut s = Sim::new(1, 0);
+    s.set_rain(true);
+    for want in [true, false, true] {
+        let left = s.rain_change() as u32;
+        s.curve(left - 1, left);
+        assert_ne!(s.raining(), want, "mudou antes da hora");
+        s.step();
+        assert_eq!(s.raining(), want);
+    }
+}
+
+#[test]
 fn terreno_e_clima_sao_deterministicos() {
     let run = || {
         let mut s = Sim::with_colonies(3, 200, 2);

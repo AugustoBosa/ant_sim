@@ -16,6 +16,8 @@ export default {
   'tela.d4': 'Leyenda', 'tela.d4d': 'Al final de la columna derecha: los recorridos, los combates y la escala.',
   'tela.d5': 'Marcador', 'tela.d5d': 'Debajo del mapa: comida entregada y hormigas de cada colonia.',
   'tela.d6': 'Tema', 'tela.d6d': 'El botón redondo junto al nombre cambia entre el mapa claro y el nocturno. La elección queda guardada en este navegador.',
+  'tela.d7': 'Solo el mapa', 'tela.d7d': 'Los botones en las esquinas del mapa recogen cada columna. El del medio, o la tecla <b>F</b>, abre la pantalla completa; la barra espaciadora pausa.',
+  'tela.d8': 'Copiar enlace', 'tela.d8d': 'Junto al título Mapa (<b>Copiar link</b>). El enlace abre el mismo mapa con los mismos ajustes generales. No incluye lo dibujado a mano ni los ajustes de cada colonia.',
   'tela.cap': 'En vivo: 1 colonia y un montón de comida en la esquina.',
 
   'pincel.h': 'Pincel',
@@ -30,9 +32,9 @@ export default {
   'col.d2': 'Colonias', 'col.d2d': 'De 1 a 4. Con 1, el nido está en el centro; con más, las colonias (azul, naranja, verde azulado y ocre) se disputan la misma comida.',
   'col.d3': 'Crecimiento', 'col.d3d': 'La comida entregada se convierte en hormigas nuevas. Sin comida, la reserva se agota y las hormigas mueren; la colonia puede extinguirse.',
   'col.d6': 'La comida renace', 'col.d6d': 'La comida vuelve poco a poco donde se puso, hasta su tamaño original.',
-  'col.d7': 'Lluvia', 'col.d7d': 'Cada 1.500 ticks llueve durante 300 ticks. La lluvia lava las feromonas y las hormigas deben rehacer los rastros.',
+  'col.d7': 'Lluvia', 'col.d7d': 'Cada 1.500 ticks llueve durante 300 ticks. La lluvia lava las feromonas y las hormigas deben rehacer los rastros. El aviso sobre el mapa cuenta los ticks que faltan.',
   'col.d5': 'Colisión entre hormigas', 'col.d5d': 'Con la opción activada, solo cabe una hormiga por celda. La que lleva comida tiene prioridad: la vacía de su colonia se aparta o, sin espacio, cambia de lugar con ella. Las demás se desvían sin cambiar de rumbo o esperan. Cerca del nido (radio de 10 celdas) pueden superponerse, para que la entrada no sea una muralla.',
-  'col.d4': 'Reiniciar con estos valores', 'col.d4d': 'Empieza de cero con la semilla, las colonias y las hormigas elegidas. Los demás ajustes se aplican al momento, sin reiniciar.',
+  'col.d4': 'Reiniciar con estos valores', 'col.d4d': 'Empieza de cero con la semilla, las colonias y las hormigas elegidas. Los demás ajustes se aplican al momento, sin reiniciar. Lo que pintaste se conserva; <b>Limpar desenho</b> lo borra.',
   'col.cap': 'En vivo: 2 colonias disputando la comida del centro.',
 
   'comp.h': 'Comportamiento',

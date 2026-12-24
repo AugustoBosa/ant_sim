@@ -12,7 +12,7 @@
 <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
 </head>
 <body class="sim">
-<aside class="rail" aria-label="Controles">
+<aside class="rail" id="barra-esq" aria-label="Controles">
   <div class="brand">
     <h1><a href="./">ant_sim</a></h1>
     <button class="theme" data-theme-toggle aria-label="Mapa noturno"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 12.5A7 7 0 0 1 7.5 4a7 7 0 1 0 8.5 8.5z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4"/></svg></button>
@@ -21,12 +21,12 @@
   <p class="status num" id="info" aria-live="off">carregando…</p>
   <div class="panel" id="p-sim">
     <section>
-      <h2>Mapa</h2>
+      <div class="titulo"><h2>Mapa</h2><button id="copiar" title="Leva o mapa e os ajustes gerais; não leva o desenho feito à mão nem os ajustes de cada colônia">Copiar link</button></div>
       <div class="field"><label for="mapa">Mapa pronto</label><select id="mapa"><option value="">Livre</option></select></div>
       <p class="hint" id="mapa-hint" aria-live="polite"></p>
     </section>
     <section>
-      <h2>Pincel</h2>
+      <div class="titulo"><h2>Pincel</h2><button id="limpar" title="Apaga o que você pintou e reinicia" disabled>Limpar desenho</button></div>
       <div class="brushes" role="radiogroup" aria-label="Pincel">
         <label><input type="radio" name="pincel" value="2" checked><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/></svg>Comida</label>
         <label><input type="radio" name="pincel" value="1"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="8" width="16" height="6" fill="currentColor"/></svg>Parede</label>
@@ -57,8 +57,18 @@
 </aside>
 
 <main class="map" id="sim">
+  <div class="canto esq">
+    <button id="ver-esq" aria-controls="barra-esq" aria-expanded="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M6 2.5v11"/></svg></button>
+  </div>
+  <p class="aviso num" id="aviso-chuva" hidden></p>
+  <div class="canto dir">
+    <button id="pausa-mini"></button>
+    <button id="cheia" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+    <button id="ver-dir" aria-controls="barra-dir" aria-expanded="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M10 2.5v11"/></svg></button>
+  </div>
   <div class="frame">
     <canvas id="tela" width="256" height="144" aria-label="Mapa da simulação: arraste para pintar com o pincel escolhido; arraste um ninho para mudá-lo de lugar"></canvas>
+    <canvas id="gotas" class="vias" width="1024" height="576" aria-hidden="true"></canvas>
     <canvas id="lutas" class="vias" width="1024" height="576" aria-hidden="true"></canvas>
     <canvas id="vias" class="vias" width="256" height="144" aria-hidden="true"></canvas>
     <svg id="over" class="over" viewBox="0 0 256 144" aria-hidden="true"></svg>
@@ -66,7 +76,7 @@
   <p id="erro" role="alert"></p>
 </main>
 
-<aside class="legenda num" aria-label="Execução, comportamento e legenda">
+<aside class="legenda num" id="barra-dir" aria-label="Execução, comportamento e legenda">
   <div class="tools">
     <button class="primary" id="pausa"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><span>Pausar</span></button>
     <label class="vel"><span>Velocidade</span><select id="velocidade"><option value="0.25">0,25×</option><option value="0.5" selected>0,5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>

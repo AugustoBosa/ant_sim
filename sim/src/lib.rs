@@ -328,6 +328,16 @@ impl Sim {
         self.rain && self.tick >= RAIN_EVERY && self.tick % RAIN_EVERY < RAIN_TICKS
     }
 
+    /// Ticks até a chuva começar ou, se está chovendo, até ela parar.
+    pub fn rain_change(&self) -> u64 {
+        let t = self.tick % RAIN_EVERY;
+        if self.raining() {
+            RAIN_TICKS - t
+        } else {
+            RAIN_EVERY - t
+        }
+    }
+
     pub fn is_mud(&self, x: usize, y: usize) -> bool {
         self.mud[y * W + x]
     }

@@ -1,9 +1,11 @@
 import { course, overprint, viaLength, viaImage, dist } from './percurso.js';
 import { isDark } from './site.js';
-import { readPreset, PARAMS, SWITCHES } from './preset.js';
+import { readPreset, presetUrl, diff, PARAMS, SWITCHES } from './preset.js';
 import { mountHelp } from './ajuda.js';
 import { MAPS, startMap } from './mapas.js';
 import { PROFILES, startProfile } from './perfis.js';
+import { drawRain } from './chuva.js';
+import { createDrawing } from './desenho.js';
 
 const $ = (id) => document.getElementById(id);
 const params = [...document.querySelectorAll('[data-param]')];
@@ -62,6 +64,47 @@ for (const b of document.querySelectorAll('[data-layer]')) {
   };
 }
 
+// Colunas recolhidas: a escolha fica salva. Em tela cheia as duas somem, mas os botões ainda as abrem.
+const bars = { esq: 'da esquerda', dir: 'da direita' };
+const saved = JSON.parse(localStorage.getItem('barras') || '{}');
+function showBar(k, on) {
+  document.body.classList.toggle(`sem-${k}`, !on);
+  const b = $(`ver-${k}`);
+  b.setAttribute('aria-expanded', on);
+  b.title = `${on ? 'Recolher' : 'Mostrar'} a coluna ${bars[k]}`;
+  b.setAttribute('aria-label', b.title);
+}
+const isFull = () => document.body.classList.contains('cheia');
+for (const k in bars) {
+  showBar(k, saved[k] ?? true);
+  $(`ver-${k}`).onclick = () => {
+    const on = document.body.classList.contains(`sem-${k}`);
+    showBar(k, on);
+    if (isFull()) return;
+    saved[k] = on;
+    localStorage.setItem('barras', JSON.stringify(saved));
+  };
+}
+function setFull(on) {
+  document.body.classList.toggle('cheia', on);
+  $('cheia').setAttribute('aria-pressed', on);
+  $('cheia').title = on ? 'Sair da tela cheia (F)' : 'Tela cheia (F)';
+  for (const k in bars) showBar(k, !on && (saved[k] ?? true));
+}
+// O iPhone não tem tela cheia para páginas: lá, só recolhe os painéis.
+$('cheia').onclick = async () => {
+  const on = !isFull();
+  setFull(on);
+  try { await (on ? document.documentElement.requestFullscreen?.() : document.fullscreenElement && document.exitFullscreen()); } catch { /* recusada pelo navegador: ficam os painéis recolhidos */ }
+};
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFull(false); });
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('comparar').open || e.target.matches('select, input[type=number]')) return;
+  if (e.key.toLowerCase() === 'f') $('cheia').click();
+  // O espaço já aciona o botão, a caixa ou o link em foco.
+  if (e.key === ' ' && !e.target.matches('button, input, a, summary')) { e.preventDefault(); $('pausa').click(); }
+});
+
 try {
   const { default: init, App } = await import('./pkg/ant_sim.js');
   await init();
@@ -79,6 +122,7 @@ function start(App) {
   const kept = [0, 1, 2, 3].map((c) => (preset[`n${c}x`] !== undefined && preset[`n${c}y`] !== undefined ? [preset[`n${c}x`], preset[`n${c}y`]] : null));
   let app, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0, first = []; // first: tick da 1ª entrega de cada colônia
   let marks = []; // combates recentes: [célula, instante]
+  const drawing = createDrawing(); // o que o usuário pintou: refeito a cada "Reiniciar"
 
   const draw = (x, y, r, brush) => app.paint(x, y, r, brush);
   const brush = () => Number(document.querySelector('[name=pincel]:checked').value);
@@ -189,6 +233,7 @@ function start(App) {
       else draw(canvas.width * 3 / 4, canvas.height / 4, 6, 2);
       kept.forEach((p, c) => { if (p && c < k) { app.move_nest(c, p[0], p[1]); } });
     }
+    drawing.replay(draw);
     for (let c = 1; c < 4; c++) $('team' + c).hidden = k <= c;
     for (let c = 0; c < 4; c++) $('cfg' + c).hidden = k < 2;
     if (opened >= 0 && (k < 2 || opened >= k)) openCard(-1); else showParams();
@@ -211,8 +256,11 @@ function start(App) {
     // Preenche a linha desde o último ponto, para um arraste rápido não deixar buracos.
     const steps = Math.max(Math.abs(x - x0), Math.abs(y - y0), 1);
     for (let i = 1; i <= steps; i++) {
-      draw(Math.round(x0 + (x - x0) * i / steps), Math.round(y0 + (y - y0) * i / steps), Number($('raio').value), brush());
+      const at = [Math.round(x0 + (x - x0) * i / steps), Math.round(y0 + (y - y0) * i / steps), Number($('raio').value), brush()];
+      draw(...at);
+      drawing.mark(...at);
     }
+    $('limpar').disabled = false;
     [lastX, lastY] = [x, y];
     n = 0; // redesenha a sobreimpressão logo
   }
@@ -242,10 +290,34 @@ function start(App) {
     else canvas.style.cursor = nestAt(e) >= 0 ? 'grab' : '';
   });
   canvas.addEventListener('pointerup', () => { grab = -1; canvas.style.cursor = ''; });
-  $('pausa').onclick = () => {
-    paused = !paused;
-    $('pausa').querySelector('span').textContent = paused ? 'Continuar' : 'Pausar';
+  function showPause() {
+    const label = paused ? 'Continuar' : 'Pausar', mini = $('pausa-mini');
+    $('pausa').querySelector('span').textContent = label;
     $('pausa').querySelector('svg').innerHTML = paused ? '<path d="M4 2.5v11l9-5.5z"/>' : '<rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/>';
+    mini.replaceChildren($('pausa').querySelector('svg').cloneNode(true));
+    mini.setAttribute('aria-label', label);
+    $('pausa').title = mini.title = `${label} (espaço)`;
+  }
+  $('pausa').onclick = $('pausa-mini').onclick = () => { paused = !paused; showPause(); };
+  showPause();
+  const clearDrawing = () => { drawing.clear(); $('limpar').disabled = true; };
+  $('limpar').onclick = () => { clearDrawing(); reset(); };
+
+  // Link com o mapa e os ajustes gerais. Com 2+ colônias os ajustes são de cada uma, e a URL só sabe valer para todas.
+  function link() {
+    const set = MAPS[$('mapa').value]?.set ?? {}, solo = two() ? [] : PARAMS;
+    const now = { seed: Number($('seed').value), vel: Number($('velocidade').value) }, base = { seed: Number($('seed').defaultValue), vel: 0.5 };
+    for (const k of ['formigas', ...solo]) { now[k] = Number($(k).value); base[k] = Number(set[k] ?? $(k).defaultValue); }
+    for (const k of SWITCHES) { now[k] = $(k).checked; base[k] = set[k] ?? false; }
+    if ($('mapa').value) now.mapa = $('mapa').value; else { now.colonias = count(); base.colonias = 1; }
+    kept.forEach((p, c) => { if (p && c < count()) [now[`n${c}x`], now[`n${c}y`]] = p; });
+    return new URL(presetUrl(diff(now, base)), location.href).href;
+  }
+  $('copiar').onclick = async () => {
+    try { await navigator.clipboard.writeText(link()); } catch { prompt('Copie o link:', link()); return; }
+    $('copiar').textContent = 'Link copiado';
+    clearTimeout(link.t);
+    link.t = setTimeout(() => { $('copiar').textContent = 'Copiar link'; }, 2000);
   };
   $('feromonio').onchange = () => app.set_view(view());
   $('reiniciar').onclick = reset;
@@ -255,6 +327,7 @@ function start(App) {
     solo = readSolo();
     vals = profiles(pickParams(MAPS[e.target.value]?.set));
     kept.fill(null);
+    clearDrawing();
     reset();
   };
   // Cada mapa pronto tem ninhos fixos: outro número de colônias volta ao mapa livre.
@@ -324,9 +397,24 @@ function start(App) {
     lutas.globalAlpha = 1;
   }
 
+  // Chuva: entra e sai aos poucos. Para na pausa; com movimento reduzido fica numa imagem parada.
+  const gotas = $('gotas').getContext('2d');
+  let wetness = 0, clock = 0;
+  function rain(dt) {
+    const on = $('chuva').checked, wet = app.raining(), old = wetness;
+    wetness = Math.min(1, Math.max(0, wetness + (wet ? dt : -dt) / 400));
+    if (!paused && !still.matches) clock += dt / 1000;
+    if (wetness || old) drawRain(gotas, clock, wetness, isDark() ? { ink: '#a9d8f5', shade: 'rgb(91 150 200 / 0.12)' } : { ink: '#1f6fa8', shade: 'rgb(40 80 120 / 0.2)' });
+    $('aviso-chuva').hidden = !on;
+    if (!on) return;
+    $('aviso-chuva').classList.toggle('agora', wet);
+    $('aviso-chuva').textContent = wet ? `Chovendo: para em ${fmt(app.rain_change())} ticks` : `Chuva em ${fmt(app.rain_change())} ticks`;
+  }
+
   function frame(now) {
+    const dt = now - (frame.t ?? now);
     // Velocidade em ticks por quadro a 60 quadros/s (pode ser fração), medida pelo relógio.
-    owed = Math.min(owed + (now - (frame.t ?? now)) * 0.06 * Number($('velocidade').value), 20);
+    owed = Math.min(owed + dt * 0.06 * Number($('velocidade').value), 20);
     frame.t = now;
     const ticks = Math.floor(owed);
     owed -= ticks;
@@ -343,9 +431,8 @@ function start(App) {
     // Ninhos e percurso mudam devagar: recalcula a cada meio segundo (n = 0 força já).
     if (now >= n) { legend(); if ($('comparar').open) compare(); n = now + 500; }
     for (let c = 0; c < count(); c++) team(c);
-    const wet = app.raining();
-    canvas.parentElement.classList.toggle('chuva', wet);
-    $('info').textContent = `seed ${seed} · tick ${fmt(app.tick())} · ${fps} FPS${wet ? ' · chovendo' : ''}`;
+    rain(dt);
+    $('info').textContent = `seed ${seed} · tick ${fmt(app.tick())} · ${fps} FPS`;
     requestAnimationFrame(frame);
   }
 

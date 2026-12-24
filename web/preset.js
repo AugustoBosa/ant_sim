@@ -22,5 +22,8 @@ export function readPreset(search) {
   return out;
 }
 
-// Monta a URL de um preset, para os links do guia.
+/** O que muda em `now` em relação a `base`: o link só leva o que não é o padrão. */
+export const diff = (now, base) => Object.fromEntries(Object.entries(now).filter(([k, v]) => v !== base[k]));
+
+// Monta a URL de um preset, para os links do guia e o botão "Copiar link".
 export const presetUrl = (p) => `sim.html?${new URLSearchParams(Object.entries(p).map(([k, v]) => [k, typeof v === 'boolean' ? Number(v) : v]))}`;

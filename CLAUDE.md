@@ -6,7 +6,7 @@ Simulação de formigas (colônia, feromônios, forrageamento). Stack: app web c
 - Testes: `cargo test --manifest-path sim/Cargo.toml` e `node --test tests-web/*.test.mjs`
 - Build web: `wasm-pack build sim --target web --out-dir ../web/pkg`
 - Rodar: `python -m http.server 8000 -d web` e abrir http://localhost:8000
-- Deploy: push na `main` publica em https://augustobosa.github.io/ant_sim/ (repo público). `Docs/`, `.claude/` e `graphify-out/` ficam fora do git; `Docs/` tem repo privado próprio (`ant_sim-docs`).
+- Deploy: push na `main` publica em https://augustobosa.github.io/ant_sim/ (repo público). `Docs/`, `.claude/` e `graphify-out/` ficam fora do git, só nesta máquina.
 - Toolchain: `stable-x86_64-pc-windows-msvc`. Se `cargo` não estiver no PATH, usar `%USERPROFILE%\.cargo\bin`.
 
 ## Fluxo de trabalho

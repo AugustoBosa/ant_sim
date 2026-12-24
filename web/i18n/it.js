@@ -16,6 +16,8 @@ export default {
   'tela.d4': 'Legenda', 'tela.d4d': 'In fondo alla colonna di destra: i percorsi, i combattimenti e la scala.',
   'tela.d5': 'Punteggio', 'tela.d5d': 'Sotto la mappa: cibo consegnato e formiche di ogni colonia.',
   'tela.d6': 'Tema', 'tela.d6d': 'Il pulsante rotondo accanto al nome passa dalla mappa chiara a quella notturna. La scelta resta salvata in questo browser.',
+  'tela.d7': 'Solo la mappa', 'tela.d7d': 'I pulsanti negli angoli della mappa chiudono ciascuna colonna. Quello al centro, o il tasto <b>F</b>, apre a schermo intero; la barra spaziatrice mette in pausa.',
+  'tela.d8': 'Copia link', 'tela.d8d': 'Accanto al titolo Mapa (<b>Copiar link</b>). Il link apre la stessa mappa con le stesse impostazioni generali. Non include ciò che hai disegnato a mano né le impostazioni di ogni colonia.',
   'tela.cap': 'Dal vivo: 1 colonia e un mucchio di cibo nell’angolo.',
 
   'pincel.h': 'Pennello',
@@ -30,9 +32,9 @@ export default {
   'col.d2': 'Colonie', 'col.d2d': 'Da 1 a 4. Con 1, il nido è al centro; con di più, le colonie (blu, arancione, verde acqua e ocra) si contendono lo stesso cibo.',
   'col.d3': 'Crescita', 'col.d3d': 'Il cibo consegnato diventa nuove formiche. Senza cibo la riserva finisce e le formiche muoiono; la colonia può estinguersi.',
   'col.d6': 'Il cibo ricresce', 'col.d6d': 'Il cibo torna poco a poco dove è stato messo, fino alla dimensione originale.',
-  'col.d7': 'Pioggia', 'col.d7d': 'Ogni 1.500 tick piove per 300 tick. La pioggia lava via i feromoni e le formiche devono rifare le piste.',
+  'col.d7': 'Pioggia', 'col.d7d': 'Ogni 1.500 tick piove per 300 tick. La pioggia lava via i feromoni e le formiche devono rifare le piste. L’avviso sopra la mappa conta i tick che mancano.',
   'col.d5': 'Collisione tra formiche', 'col.d5d': 'Con l’opzione attiva, in ogni cella sta una sola formica. Chi porta cibo ha la precedenza: una formica vuota della stessa colonia si sposta di lato o, senza spazio, si scambia di posto con lei. Le altre si spostano senza cambiare rotta, o aspettano. Vicino al nido (raggio di 10 celle) possono sovrapporsi, così l’ingresso non diventa un muro.',
-  'col.d4': 'Ricomincia con questi valori', 'col.d4d': 'Riparte da zero con il seme, le colonie e le formiche scelte. Le altre impostazioni valgono subito, senza ricominciare.',
+  'col.d4': 'Ricomincia con questi valori', 'col.d4d': 'Riparte da zero con il seme, le colonie e le formiche scelte. Le altre impostazioni valgono subito, senza ricominciare. Ciò che hai dipinto resta; <b>Limpar desenho</b> lo cancella.',
   'col.cap': 'Dal vivo: 2 colonie si contendono il cibo al centro.',
 
   'comp.h': 'Comportamento',

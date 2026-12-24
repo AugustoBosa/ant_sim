@@ -16,6 +16,8 @@ export default {
   'tela.d4': 'Legende', 'tela.d4d': 'Unten in der rechten Spalte: die Strecken, die Kämpfe und der Maßstab.',
   'tela.d5': 'Punktestand', 'tela.d5d': 'Unter der Karte: abgeliefertes Futter und Ameisen jeder Kolonie.',
   'tela.d6': 'Design', 'tela.d6d': 'Der runde Knopf neben dem Namen wechselt zwischen heller Karte und Nachtkarte. Die Wahl wird in diesem Browser gespeichert.',
+  'tela.d7': 'Nur die Karte', 'tela.d7d': 'Die Knöpfe in den Ecken der Karte klappen jede Spalte ein. Der mittlere oder die Taste <b>F</b> schaltet auf Vollbild; die Leertaste pausiert.',
+  'tela.d8': 'Link kopieren', 'tela.d8d': 'Neben der Überschrift Mapa (<b>Copiar link</b>). Der Link öffnet dieselbe Karte mit denselben allgemeinen Einstellungen. Handgezeichnetes und die Einstellungen der einzelnen Kolonien sind nicht dabei.',
   'tela.cap': 'Live: 1 Kolonie und ein Futterhaufen in der Ecke.',
 
   'pincel.h': 'Pinsel',
@@ -30,9 +32,9 @@ export default {
   'col.d2': 'Kolonien', 'col.d2d': 'Von 1 bis 4. Bei 1 liegt das Nest in der Mitte; bei mehr kämpfen die Kolonien (Blau, Orange, Türkis und Ocker) um dasselbe Futter.',
   'col.d3': 'Wachstum', 'col.d3d': 'Abgeliefertes Futter wird zu neuen Ameisen. Ohne Futter geht die Reserve aus und Ameisen sterben; die Kolonie kann aussterben.',
   'col.d6': 'Futter wächst nach', 'col.d6d': 'Futter kommt nach und nach dort zurück, wo es platziert wurde, bis zur ursprünglichen Größe.',
-  'col.d7': 'Regen', 'col.d7d': 'Alle 1.500 Ticks regnet es 300 Ticks lang. Der Regen wäscht die Pheromone weg, und die Ameisen müssen ihre Spuren neu anlegen.',
+  'col.d7': 'Regen', 'col.d7d': 'Alle 1.500 Ticks regnet es 300 Ticks lang. Der Regen wäscht die Pheromone weg, und die Ameisen müssen ihre Spuren neu anlegen. Der Hinweis über der Karte zählt die verbleibenden Ticks.',
   'col.d5': 'Kollision zwischen Ameisen', 'col.d5d': 'Ist die Option an, passt nur eine Ameise in jede Zelle. Wer Futter trägt, hat Vorrang: Eine leere Ameise derselben Kolonie weicht zur Seite oder tauscht ohne Platz die Stelle mit ihr. Die anderen weichen aus, ohne die Richtung zu ändern, oder warten. In Nestnähe (Radius 10 Zellen) dürfen sie sich überlappen, damit der Eingang nicht zur Mauer wird.',
-  'col.d4': 'Mit diesen Werten neu starten', 'col.d4d': 'Fängt mit dem gewählten Seed, den Kolonien und den Ameisen von vorn an. Die anderen Einstellungen wirken sofort, ohne Neustart.',
+  'col.d4': 'Mit diesen Werten neu starten', 'col.d4d': 'Fängt mit dem gewählten Seed, den Kolonien und den Ameisen von vorn an. Die anderen Einstellungen wirken sofort, ohne Neustart. Was du gemalt hast, bleibt; <b>Limpar desenho</b> löscht es.',
   'col.cap': 'Live: 2 Kolonien kämpfen um das Futter in der Mitte.',
 
   'comp.h': 'Verhalten',

@@ -16,6 +16,8 @@ export default {
   'tela.d4': 'Legend', 'tela.d4d': 'At the bottom of the right column: the courses, the fights and the scale.',
   'tela.d5': 'Scoreboard', 'tela.d5d': 'Below the map: food delivered and ants of each colony.',
   'tela.d6': 'Theme', 'tela.d6d': 'The round button next to the name switches between the light and the night map. Your choice is saved in this browser.',
+  'tela.d7': 'Map only', 'tela.d7d': 'The buttons in the corners of the map fold each column away. The middle one, or the <b>F</b> key, goes full screen; the space bar pauses.',
+  'tela.d8': 'Copy link', 'tela.d8d': 'Next to the Map heading (<b>Copiar link</b>). The link opens the same map with the same general settings. It leaves out what you drew by hand and the settings of each colony.',
   'tela.cap': 'Live: 1 colony and a pile of food in the corner.',
 
   'pincel.h': 'Brush',
@@ -30,9 +32,9 @@ export default {
   'col.d2': 'Colonies', 'col.d2d': 'From 1 to 4. With 1, the nest is in the center; with more, the colonies (blue, orange, teal and ochre) compete for the same food.',
   'col.d3': 'Growth', 'col.d3d': 'Delivered food becomes new ants. Without food, the reserve runs out and ants die; the colony can go extinct.',
   'col.d6': 'Food regrows', 'col.d6d': 'Food slowly comes back where it was placed, up to its original size.',
-  'col.d7': 'Rain', 'col.d7d': 'Every 1,500 ticks it rains for 300 ticks. Rain washes pheromones away, and the ants have to rebuild their trails.',
+  'col.d7': 'Rain', 'col.d7d': 'Every 1,500 ticks it rains for 300 ticks. Rain washes pheromones away, and the ants have to rebuild their trails. The notice above the map counts the ticks left.',
   'col.d5': 'Ant collision', 'col.d5d': 'With this on, only one ant fits in each cell. Ants carrying food have priority: an empty nestmate steps aside or, with no room, swaps places with it. The others sidestep without changing course, or wait. Near the nest (10-cell radius) they may overlap, so the entrance never becomes a wall.',
-  'col.d4': 'Restart with these values', 'col.d4d': 'Starts over with the chosen seed, colonies and ants. The other settings apply at once, without restarting.',
+  'col.d4': 'Restart with these values', 'col.d4d': 'Starts over with the chosen seed, colonies and ants. The other settings apply at once, without restarting. What you painted stays; <b>Limpar desenho</b> clears it.',
   'col.cap': 'Live: 2 colonies competing for the food in the center.',
 
   'comp.h': 'Behavior',

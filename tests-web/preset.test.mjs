@@ -1,7 +1,7 @@
 // Testes dos presets por URL: node --test tests-web/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readPreset, presetUrl } from '../web/preset.js';
+import { readPreset, presetUrl, diff } from '../web/preset.js';
 
 test('readPreset: colisão', () => {
   assert.deepEqual(readPreset('?colisao=1'), { colisao: true });
@@ -35,5 +35,11 @@ test('readPreset: mapa pronto, só com id conhecido', () => {
 test('readPreset: posição dos ninhos', () => {
   assert.deepEqual(readPreset('?n0x=30&n0y=40&n1x=x'), { n0x: 30, n0y: 40 });
   const p = { n1x: 200, n1y: 20 };
+  assert.deepEqual(readPreset(presetUrl(p).split('?')[1]), p);
+});
+
+test('diff: o link só leva o que muda, inclusive opção desligada', () => {
+  const p = diff({ seed: 1, vel: 2, chuva: false, noise: 0.15, mapa: 'ponte' }, { seed: 1, vel: 0.5, chuva: true, noise: 0.15 });
+  assert.deepEqual(p, { vel: 2, chuva: false, mapa: 'ponte' });
   assert.deepEqual(readPreset(presetUrl(p).split('?')[1]), p);
 });

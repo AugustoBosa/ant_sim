@@ -220,6 +220,11 @@ impl App {
         self.sim.raining()
     }
 
+    /// Ticks até a chuva começar ou, se está chovendo, até ela parar.
+    pub fn rain_change(&self) -> u32 {
+        self.sim.rain_change() as u32
+    }
+
     pub fn curve(&mut self, ticks: u32, every: u32) -> Vec<u32> {
         self.sim.curve(ticks, every)
     }
