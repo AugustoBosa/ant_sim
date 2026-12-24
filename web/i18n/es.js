@@ -20,7 +20,7 @@ export default {
 
   'pincel.h': 'Pincel',
   'pincel.d1': 'Comida', 'pincel.d1d': 'Pinta montones de comida. Cada celda tiene varias porciones; las hormigas llevan una cada vez.',
-  'pincel.d2': 'Pared', 'pincel.d2d': 'Las hormigas no atraviesan las paredes ni dejan olor en ellas. Con sensores largos, huelen el otro lado de una pared fina.',
+  'pincel.d2': 'Pared', 'pincel.d2d': 'Las hormigas no atraviesan las paredes, no dejan olor en ellas y no huelen lo que hay al otro lado. La que choca con una pared la sigue hasta rodearla.',
   'pincel.d3': 'Goma', 'pincel.d3d': 'Borra comida y paredes. No borra los nidos.',
   'pincel.cap': 'En vivo: cada pocos segundos aparece un montón de comida nuevo, y las hormigas lo encuentran.',
 
@@ -33,7 +33,7 @@ export default {
   'col.cap': 'En vivo: 2 colonias disputando la comida del centro.',
 
   'comp.h': 'Comportamiento',
-  'comp.p': 'Con 2 o más colonias, elige antes <b>Todas</b> o el color de una colonia para ajustar solo esa. Cada control deslizante tiene un botón <b>?</b> en el simulador con un diagrama y dos simulaciones reales lado a lado, una con el valor bajo y otra con el alto.',
+  'comp.p': 'Con 2 o más colonias, cada una empieza con un perfil distinto. Haz clic en la colonia para abrir su tarjeta, cambiar el perfil o ajustar solo sus valores. Cada control deslizante tiene un botón <b>?</b> en el simulador con un diagrama y dos simulaciones reales lado a lado, una con el valor bajo y otra con el alto.',
 
   'placar.h': 'Marcador y leyenda',
   'placar.p1': 'El marcador muestra cuánta comida llevó cada colonia al nido y, con crecimiento o duelo, cuántas hormigas tiene ahora. La leyenda junto al mapa controla lo que se dibuja encima:',
@@ -52,13 +52,13 @@ export default {
   't2.h': 'Laberinto',
   't2.1': 'Abre el simulador y elige el pincel <b>Pared</b>, tamaño 2.',
   't2.2': 'Dibuja una pared entre el nido y la comida, dejando un paso estrecho.',
-  't2.3': 'Mira cómo las hormigas encuentran el paso. Con <b>Distancia de los sensores</b> alta tardan más, porque huelen por encima de la pared.',
+  't2.3': 'Mira cómo las hormigas encuentran el paso. Con <b>Distancia de los sensores</b> alta tardan más en fijar el rastro.',
   't2.4': 'Abre un segundo paso más corto: en poco tiempo el rastro se muda a él.',
   't2.cap': 'En vivo: una pared con un paso estrecho entre el nido y la comida.',
   't3.h': 'Duelo y combate',
   't3.1': 'Abre el preset: 2 colonias, crecimiento activado, agresividad 0,3.',
   't3.2': 'Sigue el marcador: quien lleva más comida gana hormigas nuevas.',
-  't3.3': 'Elige <b>Naranja</b> en Comportamiento y sube la agresividad a 0,8. Pelear cuesta hormigas: mira si compensa.',
+  't3.3': 'Haz clic en <b>Naranja</b> en Comportamiento y, en su tarjeta, sube la agresividad a 0,8. Pelear cuesta hormigas: mira si compensa.',
   't3.cap': 'En vivo: duelo con crecimiento activado y agresividad 0,3.',
 
   'faq.h': 'Preguntas frecuentes',
@@ -84,10 +84,12 @@ export default {
   'help.formigas.text': 'Cuántas hormigas tiene cada colonia. Más hormigas exploran más terreno y refuerzan los rastros más rápido; pocas hormigas tardan en encontrar la comida y los rastros desaparecen antes de reforzarse.',
   'help.evaporation.title': 'Persistencia de la feromona',
   'help.evaporation.text': 'Fracción de la feromona que queda en cada tick. Cerca de 1, los rastros duran mucho: las hormigas encuentran rutas estables, pero tardan en abandonar una comida que se acabó. Más bajo, los rastros desaparecen rápido y solo quedan las rutas muy usadas.',
+  'help.deposit.title': 'Caída del depósito',
+  'help.deposit.text': 'Cuánto se debilita la marca que deja la hormiga en cada tick de viaje, contado desde el nido o la comida. Es lo que da sentido al rastro: el olor es más fuerte cerca de donde salió. En 0, todas las marcas son iguales y las hormigas pierden ese sentido. En 0,005, la marca cae a la mitad en 139 ticks; en 0,03, en 23, y los viajes largos casi no dejan rastro.',
   'help.sensor_angle.title': 'Ángulo de los sensores',
   'help.sensor_angle.text': 'Cada hormiga huele tres puntos delante: uno en el centro y dos abiertos según este ángulo (en radianes). Un ángulo pequeño hace que la hormiga siga rastros rectos y pierda las curvas; un ángulo grande capta curvas cerradas, pero la hormiga se distrae con rastros vecinos.',
   'help.sensor_dist.title': 'Distancia de los sensores',
-  'help.sensor_dist.text': 'A qué distancia, en celdas, huele la hormiga delante. Cerca, reacciona solo a lo que tiene pegado y sigue cada desvío del rastro; lejos, anticipa curvas y ataja, pero puede oler a través de paredes finas.',
+  'help.sensor_dist.text': 'A qué distancia, en celdas, huele la hormiga delante. Cerca, reacciona solo a lo que tiene pegado y sigue cada desvío del rastro; lejos, anticipa curvas y ataja, pero pierde detalles y pasos estrechos. El alcance se detiene en la primera pared: no huele el otro lado.',
   'help.turn.title': 'Fuerza del giro',
   'help.turn.text': 'Cuánto gira la hormiga (en radianes por tick) cuando un sensor lateral huele más que el central. Un giro débil da curvas amplias y la hormiga tarda en entrar en el rastro; un giro fuerte la pega al rastro, pero también la hace zigzaguear.',
   'help.aggression.title': 'Agresividad',

@@ -20,7 +20,7 @@ export default {
 
   'pincel.h': 'Brush',
   'pincel.d1': 'Food', 'pincel.d1d': 'Paints piles of food. Each cell holds several portions; ants carry one at a time.',
-  'pincel.d2': 'Wall', 'pincel.d2d': 'Ants cannot cross walls or leave scent on them. With long sensors, they smell the other side of a thin wall.',
+  'pincel.d2': 'Wall', 'pincel.d2d': 'Ants cannot cross walls, leave scent on them, or smell what is on the other side. An ant that hits a wall follows it until it gets around.',
   'pincel.d3': 'Eraser', 'pincel.d3d': 'Erases food and walls. It does not erase nests.',
   'pincel.cap': 'Live: a new pile of food appears every few seconds, and the ants find it.',
 
@@ -33,7 +33,7 @@ export default {
   'col.cap': 'Live: 2 colonies competing for the food in the center.',
 
   'comp.h': 'Behavior',
-  'comp.p': 'With 2 or more colonies, first pick <b>All</b> or the color of one colony to tune only that one. Each slider has a <b>?</b> button in the simulator with a diagram and two real simulations side by side, one with the low value and one with the high value.',
+  'comp.p': 'With 2 or more colonies, each one starts with a different profile. Click a colony to open its card, change its profile or tune only its values. Each slider has a <b>?</b> button in the simulator with a diagram and two real simulations side by side, one with the low value and one with the high value.',
 
   'placar.h': 'Scoreboard and legend',
   'placar.p1': 'The scoreboard shows how much food each colony brought to the nest and, with growth or a duel, how many ants it has now. The legend next to the map controls what is drawn on top of it:',
@@ -52,13 +52,13 @@ export default {
   't2.h': 'Maze',
   't2.1': 'Open the simulator and choose the <b>Wall</b> brush, size 2.',
   't2.2': 'Draw a wall between the nest and the food, leaving a narrow gap.',
-  't2.3': 'Watch the ants find the gap. With a high <b>Sensor distance</b>, they take longer, because they smell over the wall.',
+  't2.3': 'Watch the ants find the gap. With a high <b>Sensor distance</b>, they take longer to settle on a trail.',
   't2.4': 'Open a second, shorter gap: soon the trail moves to it.',
   't2.cap': 'Live: a wall with a narrow gap between the nest and the food.',
   't3.h': 'Duel and combat',
   't3.1': 'Open the preset: 2 colonies, growth on, aggression 0.3.',
   't3.2': 'Watch the scoreboard: whoever brings more food gets new ants.',
-  't3.3': 'Pick <b>Orange</b> under Behavior and raise aggression to 0.8. Fighting costs ants: see if it pays off.',
+  't3.3': 'Click <b>Orange</b> under Behavior and, on its card, raise aggression to 0.8. Fighting costs ants: see if it pays off.',
   't3.cap': 'Live: a duel with growth on and aggression 0.3.',
 
   'faq.h': 'Frequently asked questions',
@@ -84,10 +84,12 @@ export default {
   'help.formigas.text': 'How many ants each colony has. More ants explore more ground and reinforce trails faster; few ants take a long time to find food and the trails fade before being reinforced.',
   'help.evaporation.title': 'Pheromone persistence',
   'help.evaporation.text': 'Fraction of the pheromone left after each tick. Close to 1, trails last a long time: ants find stable routes but are slow to abandon food that ran out. Lower, trails fade fast and only heavily used routes remain.',
+  'help.deposit.title': 'Deposit decay',
+  'help.deposit.text': 'How much the mark an ant leaves weakens with each tick of travel, counted from the nest or the food. This is what gives a trail its direction: the scent is stronger near where the ant came from. At 0, every mark is equal and ants lose that direction. At 0.005 the mark halves in 139 ticks; at 0.03, in 23, and long trips leave almost no trail.',
   'help.sensor_angle.title': 'Sensor angle',
   'help.sensor_angle.text': 'Each ant smells three points ahead: one in the center and two opened by this angle (in radians). A small angle makes the ant follow straight trails and miss curves; a large angle catches sharp curves, but the ant gets distracted by nearby trails.',
   'help.sensor_dist.title': 'Sensor distance',
-  'help.sensor_dist.text': 'How far ahead, in cells, the ant smells. Close, it reacts only to what is right next to it and follows every bend of the trail; far, it anticipates curves and cuts corners, but can smell across thin walls.',
+  'help.sensor_dist.text': 'How far ahead, in cells, the ant smells. Close, it reacts only to what is right next to it and follows every bend of the trail; far, it anticipates curves and cuts corners, but misses details and narrow gaps. The range stops at the first wall: it cannot smell the other side.',
   'help.turn.title': 'Turn strength',
   'help.turn.text': 'How much the ant turns (in radians per tick) when a side sensor smells more than the center one. A weak turn makes wide curves and the ant is slow to join the trail; a strong turn makes it stick to the trail, but also zigzag.',
   'help.aggression.title': 'Aggression',

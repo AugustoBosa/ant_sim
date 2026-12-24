@@ -139,6 +139,18 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 320px minmax(0, 
 
 /* Rodapé: placar. */
 .score { grid-column: 2; border-top: 2px solid var(--ink); display: flex; align-items: center; gap: 32px; padding: 10px 24px; flex-wrap: wrap; }
+/* Colônias: lista no painel e card com as configurações de uma delas. */
+.ajustes { display: flex; flex-direction: column; gap: 12px; }
+.colonies { display: grid; gap: 8px; }
+.colonies button { justify-content: flex-start; }
+.colonies button span { margin-left: auto; font-weight: 400; color: var(--ink-2); }
+.colonies button[aria-expanded=true] { border-color: var(--purple); box-shadow: inset 0 0 0 1px var(--purple); }
+.cfg { padding: 6px; }
+.card { position: fixed; inset: 108px 12px auto auto; width: 300px; max-height: calc(100vh - 120px); overflow: auto; margin: 0; padding: 14px 16px 16px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 32px rgb(20 18 10 / 0.25); }
+.card:popover-open { display: flex; flex-direction: column; gap: 12px; }
+.card header { display: flex; align-items: center; gap: 10px; }
+.card h2 { font: 700 24px/1 var(--cond); flex: 1; }
+.card .close { border: 0; background: transparent; padding: 4px; color: var(--ink-2); }
 .team { display: flex; align-items: center; gap: 10px; }
 .team .sw { width: 28px; height: 6px; border-radius: 1px; }
 .team b { display: block; font: 700 26px/1 var(--cond); }
@@ -237,6 +249,7 @@ body:has(.guide) { min-height: 100vh; display: flex; flex-direction: column; }
 .faq details p { margin: 10px 0 0; color: var(--ink-2); }
 
 @media (max-width: 900px) {
+  .card { inset: auto 8px 8px 8px; width: auto; max-height: 62vh; }
   body.sim { grid-template-columns: 1fr; grid-template-rows: auto auto auto; height: auto; }
   .rail { grid-row: 3; }
   .panel { overflow: visible; }

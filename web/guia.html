@@ -60,7 +60,7 @@
         <div>
           <dl>
             <div><dt data-t="pincel.d1">Comida</dt><dd data-t="pincel.d1d">Pinta montes de comida. Cada célula tem várias porções; as formigas levam uma por vez.</dd></div>
-            <div><dt data-t="pincel.d2">Parede</dt><dd data-t="pincel.d2d">As formigas não atravessam paredes nem deixam cheiro nelas. Com sensores longos, elas cheiram o outro lado de uma parede fina.</dd></div>
+            <div><dt data-t="pincel.d2">Parede</dt><dd data-t="pincel.d2d">As formigas não atravessam paredes nem deixam cheiro nelas, e não cheiram o que está do outro lado. Quem bate numa parede segue rente a ela até dar a volta.</dd></div>
             <div><dt data-t="pincel.d3">Borracha</dt><dd data-t="pincel.d3d">Apaga comida e paredes. Não apaga os ninhos.</dd></div>
           </dl>
           <div data-help-list="raio"></div>
@@ -90,8 +90,8 @@
     <section class="pane" id="comportamento">
       <p class="kicker" data-t="k.use">Guia de uso</p>
       <h2 data-t="comp.h">Comportamento</h2>
-      <p data-t="comp.p">Com 2 ou mais colônias, escolha antes <b>Todas</b> ou a cor de uma colônia, para ajustar só ela. Cada slider tem um botão <b>?</b> no simulador com um diagrama e duas simulações reais lado a lado, uma com o valor baixo e outra com o alto.</p>
-      <div data-help-list="evaporation sensor_angle sensor_dist turn aggression noise drift"></div>
+      <p data-t="comp.p">Com 2 ou mais colônias, cada uma começa com um perfil diferente. Clique na colônia para abrir o card dela, trocar o perfil ou ajustar só os valores dela. Cada slider tem um botão <b>?</b> no simulador com um diagrama e duas simulações reais lado a lado, uma com o valor baixo e outra com o alto.</p>
+      <div data-help-list="evaporation deposit sensor_angle sensor_dist turn aggression noise drift"></div>
     </section>
 
     <section class="pane" id="placar">
@@ -135,7 +135,7 @@
           <ol>
             <li data-t="t2.1">Abra o simulador e escolha o pincel <b>Parede</b>, tamanho 2.</li>
             <li data-t="t2.2">Desenhe uma parede entre o ninho e a comida, deixando uma passagem estreita.</li>
-            <li data-t="t2.3">Veja as formigas acharem a passagem. Com <b>Distância dos sensores</b> alta, elas demoram mais, porque cheiram por cima da parede.</li>
+            <li data-t="t2.3">Veja as formigas acharem a passagem. Com <b>Distância dos sensores</b> alta, elas demoram mais a firmar a trilha.</li>
             <li data-t="t2.4">Abra uma segunda passagem mais curta: em pouco tempo a trilha migra para ela.</li>
           </ol>
           <a class="btn primary" href="sim.html?colonias=1&amp;formigas=1500" data-t="open">Abrir no simulador</a>
@@ -153,7 +153,7 @@
           <ol>
             <li data-t="t3.1">Abra o preset: 2 colônias, crescimento ligado, agressividade 0,3.</li>
             <li data-t="t3.2">Acompanhe o placar: quem leva mais comida ganha formigas novas.</li>
-            <li data-t="t3.3">Escolha <b>Laranja</b> em Comportamento e suba a agressividade para 0,8. Brigar custa formigas: veja se compensa.</li>
+            <li data-t="t3.3">Clique em <b>Laranja</b> em Comportamento e, no card, suba a agressividade para 0,8. Brigar custa formigas: veja se compensa.</li>
           </ol>
           <a class="btn primary" href="sim.html?colonias=2&amp;crescimento=1&amp;aggression=0.3" data-t="open">Abrir no simulador</a>
         </div>

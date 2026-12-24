@@ -67,6 +67,20 @@ export const HELP = {
       label(c, `sobra ${(keep * 100).toFixed(1).replace('.', ',')}% por tick`, 10, 20, ink.ink);
     },
   },
+  deposit: {
+    title: 'Queda do depósito',
+    text: 'Quanto a marca que a formiga deixa enfraquece a cada tick de viagem, contado desde o ninho ou a comida. É isso que indica o sentido da trilha: o cheiro fica mais forte perto de onde ela saiu. Em 0, toda marca sai igual e as formigas perdem esse sentido. Em 0,005, a marca cai à metade em 139 ticks; em 0,03, em 23, e viagens longas quase não deixam trilha.',
+    low: 0, high: 0.015, unit: 'por tick', digits: 3, compare: { param: 'deposit' },
+    diagram(c, w, h, t, ink) {
+      const k = sweep(t, 0, 0.03), y = h / 2, x0 = 24;
+      const x1 = x0 + (t * 60) % (w - x0 - 20);
+      for (let x = x0; x < x1; x += 3) { c.globalAlpha = Math.exp(-k * (x - x0)); c.fillStyle = ink.blue; c.fillRect(x, y - 5, 3, 10); }
+      c.globalAlpha = 1; c.fillStyle = ink.blue;
+      c.beginPath(); c.arc(x0, y, 9, 0, TAU); c.fill();
+      ant(c, x1 + 8, y, 0, ink.ink);
+      label(c, `queda ${k.toFixed(3).replace('.', ',')} por tick`, 10, 20, ink.ink);
+    },
+  },
   sensor_angle: {
     title: 'Ângulo dos sensores',
     text: 'Cada formiga cheira três pontos à frente: um no centro e dois abertos por esse ângulo (em radianos). Ângulo pequeno faz a formiga seguir trilhas retas e perder curvas; ângulo grande pega curvas fechadas, mas a formiga se distrai com trilhas vizinhas.',
@@ -85,7 +99,7 @@ export const HELP = {
   },
   sensor_dist: {
     title: 'Distância dos sensores',
-    text: 'A que distância, em células, a formiga cheira à frente. Perto, ela reage só ao que está colado nela e segue cada desvio da trilha; longe, ela antecipa curvas e corta caminho, mas pode pular por cima de paredes finas no cheiro.',
+    text: 'A que distância, em células, a formiga cheira à frente. Perto, ela reage só ao que está colado nela e segue cada desvio da trilha; longe, ela antecipa curvas e corta caminho, mas perde detalhes e passagens estreitas. O alcance para na primeira parede: ela não cheira o outro lado.',
     low: 2, high: 14, unit: 'células', compare: { param: 'sensor_dist' },
     diagram(c, w, h, t, ink) {
       const d = sweep(t, 2, 14), x = 40, y = h / 2, s = 7;

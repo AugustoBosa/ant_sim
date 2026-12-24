@@ -62,7 +62,7 @@ const DARK: Palette = Palette {
         [180, 240, 230],
         [238, 228, 150],
     ],
-    solo: [[56.0, 98.0, 52.0], [40.0, 70.0, 92.0]],
+    solo: [[56.0, 98.0, 52.0], [46.0, 96.0, 132.0]],
 };
 
 fn mix(base: [f32; 3], to: [f32; 3], a: f32) -> [f32; 3] {
@@ -208,6 +208,13 @@ impl App {
             _ => (0.0, 0.0),
         };
         let p = if self.dark { &DARK } else { &LIGHT };
+        // O rastro de casa cobre quase todo o mapa. Junto com o de comida fica mais fraco, para não
+        // escondê-lo; sozinho usa a força toda. No papel escuro o mesmo peso aparece menos.
+        let home_w = match (self.view, self.dark) {
+            (2, _) => 2.0,
+            (_, true) => 0.6,
+            _ => 0.35,
+        } * show_home;
         let mut px = Vec::with_capacity(W * H * 4);
         for i in 0..W * H {
             let rgb = match self.sim.cells[i] {
@@ -218,17 +225,16 @@ impl App {
                     // Rastro de cada colônia na sua cor; o de comida pesa mais que o de casa.
                     let mut rgb = p.paper;
                     for (c, t) in cols.iter().zip(p.trail) {
-                        // No papel branco o rastro de casa cobre tudo; fica bem mais claro que o de comida.
                         rgb = mix(
                             rgb,
                             t,
-                            (c.food[i] * 1.1 * show_food).max(c.home[i] * 0.2 * show_home),
+                            (c.food[i] * 1.1 * show_food).max(c.home[i] * home_w),
                         );
                     }
                     rgb.map(|v| v as u8)
                 }
                 Cell::Empty => {
-                    let rgb = mix(p.paper, p.solo[1], cols[0].home[i] * 0.25 * show_home);
+                    let rgb = mix(p.paper, p.solo[1], cols[0].home[i] * home_w);
                     mix(rgb, p.solo[0], cols[0].food[i] * 1.2 * show_food).map(|v| v as u8)
                 }
             };

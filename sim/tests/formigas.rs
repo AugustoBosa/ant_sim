@@ -77,3 +77,19 @@ fn hash32_igual_ao_do_shader() {
         [1753845952, 2435775735, 1734902346]
     );
 }
+
+/// O controle do depósito: 0,005 é o padrão, e uma queda maior muda o que as formigas fazem.
+#[test]
+fn queda_do_deposito_e_ajustavel() {
+    let run = |deposit: Option<f32>| {
+        let mut s = Sim::new(1, 300);
+        if let Some(v) = deposit {
+            s.set_param("deposit", v);
+        }
+        s.paint(180, 72, 5, Brush::Food);
+        (0..400).for_each(|_| s.step());
+        s.hash()
+    };
+    assert_eq!(run(None), run(Some(0.005)));
+    assert_ne!(run(None), run(Some(0.02)));
+}

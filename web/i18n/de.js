@@ -20,7 +20,7 @@ export default {
 
   'pincel.h': 'Pinsel',
   'pincel.d1': 'Futter', 'pincel.d1d': 'Malt Futterhaufen. Jede Zelle hat mehrere Portionen; die Ameisen tragen jeweils eine.',
-  'pincel.d2': 'Wand', 'pincel.d2d': 'Ameisen gehen nicht durch Wände und hinterlassen dort keinen Geruch. Mit weit reichenden Sensoren riechen sie die andere Seite einer dünnen Wand.',
+  'pincel.d2': 'Wand', 'pincel.d2d': 'Ameisen gehen nicht durch Wände, hinterlassen dort keinen Geruch und riechen nicht, was dahinter liegt. Wer an eine Wand stößt, folgt ihr, bis er sie umgangen hat.',
   'pincel.d3': 'Radierer', 'pincel.d3d': 'Löscht Futter und Wände. Nester löscht er nicht.',
   'pincel.cap': 'Live: alle paar Sekunden erscheint ein neuer Futterhaufen, und die Ameisen finden ihn.',
 
@@ -33,7 +33,7 @@ export default {
   'col.cap': 'Live: 2 Kolonien kämpfen um das Futter in der Mitte.',
 
   'comp.h': 'Verhalten',
-  'comp.p': 'Bei 2 oder mehr Kolonien wähle zuerst <b>Alle</b> oder die Farbe einer Kolonie, um nur diese einzustellen. Jeder Regler hat im Simulator einen <b>?</b>-Knopf mit einem Diagramm und zwei echten Simulationen nebeneinander, eine mit dem niedrigen und eine mit dem hohen Wert.',
+  'comp.p': 'Ab 2 Kolonien startet jede mit einem anderen Profil. Klicke auf eine Kolonie, um ihre Karte zu öffnen, das Profil zu wechseln oder nur ihre Werte anzupassen. Jeder Regler hat im Simulator einen <b>?</b>-Knopf mit einem Diagramm und zwei echten Simulationen nebeneinander, eine mit dem niedrigen und eine mit dem hohen Wert.',
 
   'placar.h': 'Punktestand und Legende',
   'placar.p1': 'Die Anzeige zeigt, wie viel Futter jede Kolonie ins Nest gebracht hat und, mit Wachstum oder Duell, wie viele Ameisen sie jetzt hat. Die Legende neben der Karte steuert, was darüber gezeichnet wird:',
@@ -52,13 +52,13 @@ export default {
   't2.h': 'Labyrinth',
   't2.1': 'Öffne den Simulator und wähle den Pinsel <b>Wand</b>, Größe 2.',
   't2.2': 'Zeichne eine Wand zwischen Nest und Futter und lass einen schmalen Durchgang frei.',
-  't2.3': 'Sieh zu, wie die Ameisen den Durchgang finden. Mit hoher <b>Sensorentfernung</b> brauchen sie länger, weil sie über die Wand hinweg riechen.',
+  't2.3': 'Sieh zu, wie die Ameisen den Durchgang finden. Mit hoher <b>Sensorentfernung</b> brauchen sie länger, bis die Spur steht.',
   't2.4': 'Öffne einen zweiten, kürzeren Durchgang: bald wandert die Spur dorthin.',
   't2.cap': 'Live: eine Wand mit schmalem Durchgang zwischen Nest und Futter.',
   't3.h': 'Duell und Kampf',
   't3.1': 'Öffne die Voreinstellung: 2 Kolonien, Wachstum an, Aggressivität 0,3.',
   't3.2': 'Beobachte den Punktestand: wer mehr Futter bringt, bekommt neue Ameisen.',
-  't3.3': 'Wähle unter Verhalten <b>Orange</b> und erhöhe die Aggressivität auf 0,8. Kämpfen kostet Ameisen: sieh, ob es sich lohnt.',
+  't3.3': 'Klicke unter Verhalten auf <b>Orange</b> und erhöhe auf der Karte die Aggressivität auf 0,8. Kämpfen kostet Ameisen: sieh, ob es sich lohnt.',
   't3.cap': 'Live: Duell mit Wachstum an und Aggressivität 0,3.',
 
   'faq.h': 'Häufige Fragen',
@@ -84,10 +84,12 @@ export default {
   'help.formigas.text': 'Wie viele Ameisen jede Kolonie hat. Mehr Ameisen erkunden mehr Gelände und verstärken Spuren schneller; wenige Ameisen brauchen lange, um Futter zu finden, und die Spuren verschwinden, bevor sie verstärkt werden.',
   'help.evaporation.title': 'Pheromon-Beständigkeit',
   'help.evaporation.text': 'Anteil des Pheromons, der pro Tick übrig bleibt. Nahe 1 halten Spuren lange: die Ameisen finden stabile Wege, geben aber erschöpftes Futter nur langsam auf. Niedriger verschwinden Spuren schnell und nur stark genutzte Wege bleiben.',
+  'help.deposit.title': 'Abnahme der Markierung',
+  'help.deposit.text': 'Wie stark die Markierung einer Ameise mit jedem Tick der Reise schwächer wird, gezählt ab Nest oder Futter. Das gibt der Spur ihre Richtung: der Geruch ist nahe dem Startpunkt stärker. Bei 0 sind alle Markierungen gleich und die Ameisen verlieren diese Richtung. Bei 0,005 halbiert sich die Markierung in 139 Ticks, bei 0,03 in 23, und lange Reisen hinterlassen kaum eine Spur.',
   'help.sensor_angle.title': 'Sensorwinkel',
   'help.sensor_angle.text': 'Jede Ameise riecht drei Punkte vor sich: einen in der Mitte und zwei um diesen Winkel (in Radiant) geöffnet. Ein kleiner Winkel lässt die Ameise geraden Spuren folgen und Kurven verpassen; ein großer Winkel erwischt enge Kurven, aber die Ameise lässt sich von benachbarten Spuren ablenken.',
   'help.sensor_dist.title': 'Sensorentfernung',
-  'help.sensor_dist.text': 'Wie weit voraus, in Zellen, die Ameise riecht. Nah reagiert sie nur auf das, was direkt an ihr liegt, und folgt jeder Abweichung der Spur; weit voraus nimmt sie Kurven vorweg und kürzt ab, kann aber durch dünne Wände riechen.',
+  'help.sensor_dist.text': 'Wie weit voraus, in Zellen, die Ameise riecht. Nah reagiert sie nur auf das, was direkt an ihr liegt, und folgt jeder Abweichung der Spur; weit voraus nimmt sie Kurven vorweg und kürzt ab, übersieht aber Details und enge Durchgänge. Die Reichweite endet an der ersten Wand: die andere Seite riecht sie nicht.',
   'help.turn.title': 'Drehstärke',
   'help.turn.text': 'Wie stark die Ameise sich dreht (in Radiant pro Tick), wenn ein seitlicher Sensor mehr riecht als der mittlere. Schwache Drehung ergibt weite Kurven und die Ameise findet nur langsam auf die Spur; starke Drehung lässt sie an der Spur kleben, aber auch im Zickzack laufen.',
   'help.aggression.title': 'Aggressivität',

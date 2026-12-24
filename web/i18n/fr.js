@@ -20,7 +20,7 @@ export default {
 
   'pincel.h': 'Pinceau',
   'pincel.d1': 'Nourriture', 'pincel.d1d': 'Peint des tas de nourriture. Chaque case contient plusieurs portions ; les fourmis en emportent une à la fois.',
-  'pincel.d2': 'Mur', 'pincel.d2d': 'Les fourmis ne traversent pas les murs et n’y laissent pas d’odeur. Avec des capteurs longs, elles sentent l’autre côté d’un mur fin.',
+  'pincel.d2': 'Mur', 'pincel.d2d': 'Les fourmis ne traversent pas les murs, n’y laissent pas d’odeur et ne sentent pas ce qu’il y a de l’autre côté. Celle qui heurte un mur le longe jusqu’à le contourner.',
   'pincel.d3': 'Gomme', 'pincel.d3d': 'Efface la nourriture et les murs. N’efface pas les nids.',
   'pincel.cap': 'En direct : un nouveau tas de nourriture apparaît toutes les quelques secondes, et les fourmis le trouvent.',
 
@@ -33,7 +33,7 @@ export default {
   'col.cap': 'En direct : 2 colonies se disputent la nourriture du centre.',
 
   'comp.h': 'Comportement',
-  'comp.p': 'Avec 2 colonies ou plus, choisissez d’abord <b>Toutes</b> ou la couleur d’une colonie pour ne régler que celle-ci. Chaque curseur a un bouton <b>?</b> dans le simulateur avec un schéma et deux vraies simulations côte à côte, l’une avec la valeur basse et l’autre avec la valeur haute.',
+  'comp.p': 'Avec 2 colonies ou plus, chacune commence avec un profil différent. Cliquez sur la colonie pour ouvrir sa fiche, changer de profil ou régler seulement ses valeurs. Chaque curseur a un bouton <b>?</b> dans le simulateur avec un schéma et deux vraies simulations côte à côte, l’une avec la valeur basse et l’autre avec la valeur haute.',
 
   'placar.h': 'Scores et légende',
   'placar.p1': 'Le tableau affiche la nourriture que chaque colonie a rapportée au nid et, avec croissance ou duel, combien de fourmis elle compte maintenant. La légende à côté de la carte commande ce qui est dessiné dessus :',
@@ -52,13 +52,13 @@ export default {
   't2.h': 'Labyrinthe',
   't2.1': 'Ouvrez le simulateur et choisissez le pinceau <b>Mur</b>, taille 2.',
   't2.2': 'Dessinez un mur entre le nid et la nourriture, en laissant un passage étroit.',
-  't2.3': 'Regardez les fourmis trouver le passage. Avec une <b>Distance des capteurs</b> élevée, elles mettent plus de temps, car elles sentent par-dessus le mur.',
+  't2.3': 'Regardez les fourmis trouver le passage. Avec une <b>Distance des capteurs</b> élevée, elles mettent plus de temps à fixer la piste.',
   't2.4': 'Ouvrez un deuxième passage plus court : bientôt la piste s’y déplace.',
   't2.cap': 'En direct : un mur avec un passage étroit entre le nid et la nourriture.',
   't3.h': 'Duel et combat',
   't3.1': 'Ouvrez le préréglage : 2 colonies, croissance activée, agressivité 0,3.',
   't3.2': 'Suivez les scores : celle qui rapporte le plus de nourriture gagne de nouvelles fourmis.',
-  't3.3': 'Choisissez <b>Orange</b> dans Comportement et montez l’agressivité à 0,8. Se battre coûte des fourmis : voyez si cela vaut la peine.',
+  't3.3': 'Cliquez sur <b>Orange</b> dans Comportement et, sur sa fiche, montez l’agressivité à 0,8. Se battre coûte des fourmis : voyez si cela vaut la peine.',
   't3.cap': 'En direct : duel avec croissance activée et agressivité 0,3.',
 
   'faq.h': 'Questions fréquentes',
@@ -84,10 +84,12 @@ export default {
   'help.formigas.text': 'Combien de fourmis a chaque colonie. Plus de fourmis explorent plus de terrain et renforcent les pistes plus vite ; peu de fourmis mettent du temps à trouver la nourriture et les pistes disparaissent avant d’être renforcées.',
   'help.evaporation.title': 'Persistance de la phéromone',
   'help.evaporation.text': 'Fraction de la phéromone qui reste à chaque tick. Proche de 1, les pistes durent longtemps : les fourmis trouvent des routes stables, mais tardent à abandonner une nourriture épuisée. Plus bas, les pistes disparaissent vite et seules restent les routes très utilisées.',
+  'help.deposit.title': 'Baisse du dépôt',
+  'help.deposit.text': 'De combien la marque laissée par la fourmi faiblit à chaque tick de trajet, compté depuis le nid ou la nourriture. C’est ce qui donne son sens à la piste : l’odeur est plus forte près du point de départ. À 0, toutes les marques sont égales et les fourmis perdent ce sens. À 0,005, la marque baisse de moitié en 139 ticks ; à 0,03, en 23, et les longs trajets ne laissent presque pas de piste.',
   'help.sensor_angle.title': 'Angle des capteurs',
   'help.sensor_angle.text': 'Chaque fourmi sent trois points devant elle : un au centre et deux écartés de cet angle (en radians). Un petit angle fait suivre des pistes droites et rater les virages ; un grand angle attrape les virages serrés, mais la fourmi se laisse distraire par les pistes voisines.',
   'help.sensor_dist.title': 'Distance des capteurs',
-  'help.sensor_dist.text': 'À quelle distance, en cases, la fourmi sent devant elle. Près, elle ne réagit qu’à ce qui la touche et suit chaque écart de la piste ; loin, elle anticipe les virages et coupe au plus court, mais peut sentir à travers les murs fins.',
+  'help.sensor_dist.text': 'À quelle distance, en cases, la fourmi sent devant elle. Près, elle ne réagit qu’à ce qui la touche et suit chaque écart de la piste ; loin, elle anticipe les virages et coupe au plus court, mais manque des détails et des passages étroits. La portée s’arrête au premier mur : elle ne sent pas l’autre côté.',
   'help.turn.title': 'Force du virage',
   'help.turn.text': 'De combien la fourmi tourne (en radians par tick) quand un capteur latéral sent plus que le central. Un virage faible donne de larges courbes et la fourmi tarde à rejoindre la piste ; un virage fort la colle à la piste, mais la fait aussi zigzaguer.',
   'help.aggression.title': 'Agressivité',

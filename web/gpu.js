@@ -27,7 +27,7 @@ export function hash32(x) {
 const COMMON = /* wgsl */ `
 struct Ant { x: f32, y: f32, dir: f32, carrying: u32, age: u32, id: u32, drift: f32, colony: u32 };
 struct Params { w: u32, h: u32, n: u32, tick: u32, seed: u32, k: u32, q0: u32, q1: u32, q2: u32, q3: u32, q4: u32, q5: u32, q6: u32, q7: u32, q8: u32, q9: u32 };
-struct Col { evap: f32, sensor_angle: f32, sensor_dist: f32, turn: f32, noise: f32, drift: f32, nx: f32, ny: f32, aggr: f32, upkeep: f32, p0: f32, p1: f32 };
+struct Col { evap: f32, sensor_angle: f32, sensor_dist: f32, turn: f32, noise: f32, drift: f32, nx: f32, ny: f32, aggr: f32, upkeep: f32, deposit: f32, p1: f32 };
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(8) var<uniform> cols: array<Col, 4>;
 // Perto de algum ninho (pelo centro da célula) a colisão não vale: raio 10, bem além do disco do ninho.
@@ -87,7 +87,7 @@ fn sense(x: f32, y: f32, carrying: bool, colony: u32) -> f32 {
   for (var dy = -1; dy <= 1; dy++) {
     for (var dx = -1; dx <= 1; dx++) {
       let j = idx(x + f32(dx), y + f32(dy));
-      if (j < 0) { continue; }
+      if (j < 0 || corner(x, y, x + f32(dx), y + f32(dy))) { continue; }
       let v = cellv(j);
       if ((carrying && v == 0x10000u + colony) || (!carrying && v >= 4u && v < 0x10000u)) { return 1e30; }
       let f = base + u32(j);
@@ -95,6 +95,19 @@ fn sense(x: f32, y: f32, carrying: bool, colony: u32) -> f32 {
     }
   }
   return best;
+}
+// Sensor na direção d: o alcance para na primeira parede (como Sim::look).
+fn look(x0: f32, y0: f32, d: f32, dist: f32, carrying: bool, colony: u32) -> f32 {
+  var x = x0; var y = y0; var r = 0.0;
+  while (r < dist) {
+    r = min(r + 1.0, dist);
+    let nx = x0 + cos(d) * r; let ny = y0 + sin(d) * r;
+    let i = idx(nx, ny);
+    if (i < 0) { return -1.0; }
+    if (cellv(i) == 1u || corner(x, y, nx, ny)) { return -1.0; }
+    x = nx; y = ny;
+  }
+  return sense(x, y, carrying, colony);
 }
 
 @compute @workgroup_size(64)
@@ -122,9 +135,9 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   let cp = cols[a.colony];
   let carrying = a.carrying == 1u;
   // Fase 1 (plan): decide a direção e o passo.
-  let left = sense(a.x + cos(a.dir - cp.sensor_angle) * cp.sensor_dist, a.y + sin(a.dir - cp.sensor_angle) * cp.sensor_dist, carrying, a.colony);
-  let front = sense(a.x + cos(a.dir) * cp.sensor_dist, a.y + sin(a.dir) * cp.sensor_dist, carrying, a.colony);
-  let right = sense(a.x + cos(a.dir + cp.sensor_angle) * cp.sensor_dist, a.y + sin(a.dir + cp.sensor_angle) * cp.sensor_dist, carrying, a.colony);
+  let left = look(a.x, a.y, a.dir - cp.sensor_angle, cp.sensor_dist, carrying, a.colony);
+  let front = look(a.x, a.y, a.dir, cp.sensor_dist, carrying, a.colony);
+  let right = look(a.x, a.y, a.dir + cp.sensor_angle, cp.sensor_dist, carrying, a.colony);
   let best = max(left, max(front, right));
   let here = sense(a.x, a.y, carrying, a.colony);
   var noise = cp.noise;
@@ -180,7 +193,18 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   }
   else if (bumped) { /* esbarrou numa formiga: espera */ }
   else if (ni < 0 && carrying) { a.dir = atan2(cp.ny - a.y, cp.nx - a.x) + rnd(a.id, 1u) - 0.5; a.drift = 0.0; } // borda: reorienta pelo vetor do ninho
-  else { a.dir = rnd(a.id, 1u) * TAU; }
+  else {
+    // Parede: gira para o lado livre mais próximo e segue rente a ela (como Sim::plan). Borda: sorteia.
+    var dir = rnd(a.id, 1u) * TAU;
+    for (var k = 2; ni >= 0 && k <= 21; k++) {
+      let d = a.dir + f32(k / 2) * select(-0.3, 0.3, k % 2 == 0);
+      let tx = a.x + cos(d); let ty = a.y + sin(d);
+      let ti = idx(tx, ty);
+      if (ti < 0) { continue; }
+      if (cellv(ti) != 1u && !corner(a.x, a.y, tx, ty)) { dir = d; break; }
+    }
+    a.dir = dir;
+  }
 
   // Fase 2 (apply): comida e ninho. A comida usa troca atômica, então só uma formiga leva cada unidade.
   let i = idx(a.x, a.y);
@@ -198,7 +222,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   }
   if (cellv(i) == 0x10000u + a.colony) { a.age = 0u; a.drift = 0.0; }
   // Depósito: máximo de floats não negativos = máximo dos bits, então atomicMax em u32 serve.
-  let strength = exp(-f32(a.age) * 0.005);
+  let strength = exp(-f32(a.age) * cp.deposit);
   let di = a.colony * P.w * P.h + u32(i);
   // Quem carrega há mais de 200 ticks está perdido: não marca trilha de comida (senão atrai as outras).
   if (a.carrying == 1u) { if (a.age <= 200u) { atomicMax(&food_dep[di], bitcast<u32>(strength)); } }
@@ -351,12 +375,12 @@ fn bg_fs(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
   if (v >= 4u) { return vec4<f32>(73.0, 164.0, 71.0, 255.0) / 255.0; }
   var rgb = vec3<f32>(1.0);
   if (P.k == 1u) {
-    rgb = mix(rgb, vec3<f32>(184.0, 218.0, 240.0) / 255.0, clamp(home[i] * 0.25, 0.0, 1.0));
+    rgb = mix(rgb, vec3<f32>(184.0, 218.0, 240.0) / 255.0, clamp(home[i] * 0.35, 0.0, 1.0));
     rgb = mix(rgb, vec3<f32>(176.0, 219.0, 168.0) / 255.0, clamp(food[i] * 1.2, 0.0, 1.0));
   } else {
     for (var c = 0u; c < P.k; c++) {
       let j = c * P.w * P.h + i;
-      rgb = mix(rgb, TRAIL[c] / 255.0, clamp(max(food[j] * 1.1, home[j] * 0.2), 0.0, 1.0));
+      rgb = mix(rgb, TRAIL[c] / 255.0, clamp(max(food[j] * 1.1, home[j] * 0.35), 0.0, 1.0));
     }
   }
   return vec4<f32>(rgb, 1.0);
@@ -434,7 +458,7 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
   const uni = device.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const colUni = device.createBuffer({ size: 192, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   // Parâmetros por colônia, como `Params` da CPU (mesmos nomes e padrões).
-  const params = Array.from({ length: MAX_COLONIES }, () => ({ evap: 0.995, sensor_angle: 0.6, sensor_dist: 5, turn: 0.35, noise: 0.15, drift: 0.06, aggression: 0, upkeep: 0.0005 }));
+  const params = Array.from({ length: MAX_COLONIES }, () => ({ evap: 0.995, deposit: 0.005, sensor_angle: 0.6, sensor_dist: 5, turn: 0.35, noise: 0.15, drift: 0.06, aggression: 0, upkeep: 0.0005 }));
 
   const writeUniform = () => {
     const u = new ArrayBuffer(64), d = new DataView(u);
@@ -444,7 +468,7 @@ export async function createGpu(canvas, { ants = 100000, colonies = 1, seed = 1,
     const f = new Float32Array(48);
     params.forEach((p, c) => {
       const [nx, ny] = nests[c] ?? [0, 0];
-      f.set([p.evap, p.sensor_angle, p.sensor_dist, p.turn, p.noise, p.drift, nx, ny, p.aggression, p.upkeep], c * 12);
+      f.set([p.evap, p.sensor_angle, p.sensor_dist, p.turn, p.noise, p.drift, nx, ny, p.aggression, p.upkeep, p.deposit], c * 12);
     });
     device.queue.writeBuffer(colUni, 0, f);
   };

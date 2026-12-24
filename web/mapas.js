@@ -10,8 +10,8 @@ const disc = (m, cx, cy, r, v = FOOD) => {
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) m[(cy + y) * W + cx + x] = v;
 };
 
-/** Labirinto por busca em profundidade com seed fixa; `loops` paredes a menos criam caminhos alternativos. */
-function maze(m, cols, rows, seed, loops) {
+/** Labirinto por busca em profundidade com seed fixa, no canto w × h; `loops` paredes a menos criam caminhos alternativos. */
+function maze(m, cols, rows, seed, loops, w = W, h = H) {
   const rnd = (n) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return Math.floor((seed >>> 8) / 2 ** 24 * n); };
   const near = (c) => {
     const x = c % cols, y = (c - x) / cols;
@@ -30,7 +30,7 @@ function maze(m, cols, rows, seed, loops) {
   const shut = [];
   for (let c = 0; c < cols * rows; c++) for (const d of near(c)) if (d > c && !open.has(key(c, d))) shut.push([c, d]);
   for (let i = 0; i < loops; i++) shut.splice(rnd(shut.length), 1);
-  const px = (x) => Math.round(x * W / cols), py = (y) => Math.round(y * H / rows);
+  const px = (x) => Math.round(x * w / cols), py = (y) => Math.round(y * h / rows);
   for (const [c, d] of shut) {
     const x = c % cols, y = (c - x) / cols;
     if (d === c + 1) rect(m, px(x + 1) - 2, py(y) - 2, px(x + 1) + 1, py(y + 1) + 1);
@@ -112,7 +112,7 @@ export const MAPS = {
   },
   corrida: {
     name: 'Corrida', nests: [[24, 36], [24, 107]],
-    hint: 'Duas pistas iguais e separadas: ninguém encosta em ninguém. Mude um valor só da Azul ou só da Laranja, clique em Reiniciar e compare.',
+    hint: 'Duas pistas iguais e separadas: só o jeito de cada colônia decide. Clique numa delas, mude o perfil, reinicie e compare.',
     draw(m) {
       rect(m, 0, 69, 255, 74);
       for (const [x, a, b] of [[90, 0, 40], [165, 28, 68]]) {
@@ -121,6 +121,20 @@ export const MAPS = {
       }
       disc(m, 226, 34, 7);
       disc(m, 226, 109, 7);
+    },
+  },
+  'corrida-labirinto': {
+    name: 'Corrida no labirinto', nests: [[13, 12], [242, 12], [13, 131], [242, 131]], set: { formigas: 800 },
+    hint: 'Quatro labirintos iguais, espelhados e fechados, um para cada colônia. Veja qual perfil entrega primeiro e qual leva mais.',
+    draw(m) {
+      maze(m, 5, 3, 7, 1, 128, 72);
+      disc(m, 112, 56, 5);
+      for (let y = 0; y < H / 2; y++) for (let x = 0; x < W / 2; x++) {
+        const v = m[y * W + x];
+        for (const i of [y * W + W - 1 - x, (H - 1 - y) * W + x, (H - 1 - y) * W + W - 1 - x]) m[i] = v;
+      }
+      rect(m, 126, 0, 129, 143);
+      rect(m, 0, 70, 255, 73);
     },
   },
   rio: {
@@ -150,7 +164,7 @@ export const MAPS = {
   },
   quadrantes: {
     name: 'Quatro cantos', nests: [[30, 24], [225, 24], [30, 119], [225, 119]], set: { formigas: 800 },
-    hint: 'Uma colônia em cada canto e a comida no centro, à mesma distância. Sem briga: ligue a Agressividade e compare.',
+    hint: 'Uma colônia em cada canto e a comida no centro, à mesma distância. Sem briga: suba a Agressividade de uma delas e compare.',
     draw(m) {
       rect(m, 125, 0, 130, 143);
       rect(m, 0, 69, 255, 74);

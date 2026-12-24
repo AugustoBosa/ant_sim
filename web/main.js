@@ -3,6 +3,7 @@ import { isDark } from './site.js';
 import { readPreset, PARAMS } from './preset.js';
 import { mountHelp } from './ajuda.js';
 import { MAPS, startMap } from './mapas.js';
+import { PROFILES, startProfile } from './perfis.js';
 
 const $ = (id) => document.getElementById(id);
 const params = [...document.querySelectorAll('[data-param]')];
@@ -37,6 +38,7 @@ const setVal = (id, v) => {
 };
 // O número de colônias vem do mapa pronto, quando há um; o resto da URL vale por cima dele.
 if (preset.mapa) { useMap(preset.mapa); delete preset.colonias; }
+const pickParams = (o = {}) => Object.fromEntries(PARAMS.filter((k) => k in o).map((k) => [k, o[k]]));
 for (const k of ['seed', 'colonias', 'formigas', ...PARAMS]) setVal(k, preset[k]);
 setVal('velocidade', preset.vel);
 if (preset.crescimento !== undefined) $('crescimento').checked = preset.crescimento;
@@ -76,33 +78,78 @@ function start(App) {
   const ctx = canvas.getContext('2d');
   // Ninhos movidos pelo usuário (ou vindos da URL): sobrevivem a "Reiniciar" e à troca de colônias.
   const kept = [0, 1, 2, 3].map((c) => (preset[`n${c}x`] !== undefined && preset[`n${c}y`] !== undefined ? [preset[`n${c}x`], preset[`n${c}y`]] : null));
-  let app, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0;
+  let app, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0, first = []; // first: tick da 1ª entrega de cada colônia
 
   const draw = (x, y, r, brush) => app.paint(x, y, r, brush);
   const brush = () => Number(document.querySelector('[name=pincel]:checked').value);
-  const target = () => Number(document.querySelector('[name=ajustar]:checked').value);
   const view = () => Number(document.querySelector('[name=feromonio]:checked').value);
   const count = () => Number($('colonias').value);
   const two = () => count() > 1; // há competição (combate, nomes por cor)
   const NAMES = ['azul', 'laranja', 'verde-água', 'ocre'], SW = ['a', 'b', 'c', 'd'];
 
-  // Valor de cada parâmetro por colônia: os sliders mostram os da colônia escolhida em "Ajustar".
-  const readParams = () => [0, 1, 2, 3].map(() => Object.fromEntries(params.map((el) => [el.dataset.param, Number(el.value)])));
-  let vals = readParams();
-  function showParams() {
-    for (const el of params) {
-      const v = vals.slice(0, count()).map((x) => x[el.dataset.param]);
-      el.value = v[Math.max(target(), 0)];
-      if (target() < 0 && v.some((x) => x !== v[0])) showOut(el, 'varia'); else showOut(el);
-    }
+  // Uma colônia: os sliders ficam no painel. Duas ou mais: cada uma começa com o seu perfil e os
+  // sliders vão para o card da que foi aberta. `extra` (mapa ou URL) vale para todas, sobre o perfil.
+  const DEFAULTS = Object.fromEntries(params.map((el) => [el.id, Number(el.defaultValue)]));
+  const readSolo = () => Object.fromEntries(params.map((el) => [el.id, Number(el.value)]));
+  const profiles = (extra) => [0, 1, 2, 3].map((c) => ({ ...DEFAULTS, ...PROFILES[startProfile(c)].set, ...extra }));
+  let solo = readSolo(), vals = profiles({ ...pickParams(MAPS[preset.mapa]?.set), ...pickParams(preset) }), opened = -1;
+  const valsOf = (c) => (two() ? vals[c] : solo);
+  /** Perfil com estes valores, ou undefined se alguém mexeu. A agressividade não conta: é do mapa ou do usuário. */
+  const profileOf = (v) => Object.keys(PROFILES).find((id) => PARAMS.every((k) => k === 'aggression' || v[k] === (PROFILES[id].set[k] ?? DEFAULTS[k])));
+
+  $('perfil').append(...Object.entries(PROFILES).map(([id, p]) => new Option(p.name, id)), new Option('Personalizada', '', false, false));
+  $('perfil').lastChild.hidden = true;
+  const title = (c) => NAMES[c][0].toUpperCase() + NAMES[c].slice(1);
+  for (let c = 0; c < 4; c++) {
+    const b = document.createElement('button');
+    b.innerHTML = `<i class="sw ${SW[c]}"></i><b>${title(c)}</b><span></span>`;
+    $('lista').append(b);
+    for (const el of [b, $('cfg' + c)]) { el.dataset.card = c; el.onclick = () => openCard(opened === c ? -1 : c); }
   }
+  /** Abre o card da colônia `c`; -1 fecha. */
+  function openCard(c) {
+    const back = opened;
+    opened = c;
+    $('card').togglePopover(c >= 0);
+    showParams();
+    if (c >= 0) $('perfil').focus();
+    else if (back >= 0 && $('card').contains(document.activeElement)) $('lista').children[back].focus();
+  }
+  $('card-fechar').onclick = () => openCard(-1);
+  $('card').addEventListener('keydown', (e) => { if (e.key === 'Escape') openCard(-1); });
+
+  function showParams() {
+    // Só move quando muda de lugar: recolocar a cada ajuste soltaria o slider no meio do arraste.
+    if (two() !== $('card').contains($('ajustes'))) { if (two()) $('card').append($('ajustes')); else $('lista').after($('ajustes')); }
+    $('lista').hidden = !two();
+    [...$('lista').children].forEach((b, c) => {
+      b.hidden = c >= count();
+      b.lastChild.textContent = PROFILES[profileOf(vals[c])]?.name ?? 'Personalizada';
+    });
+    for (const b of document.querySelectorAll('[data-card]')) b.setAttribute('aria-expanded', Number(b.dataset.card) === opened);
+    const v = valsOf(Math.max(opened, 0));
+    for (const el of params) { el.value = v[el.id]; showOut(el); }
+    if (opened < 0) return;
+    const id = profileOf(v);
+    $('card-cor').className = `sw ${SW[opened]}`;
+    $('card-nome').textContent = title(opened);
+    $('perfil').value = id ?? '';
+    $('perfil-hint').textContent = PROFILES[id]?.hint ?? 'Valores escolhidos por você.';
+  }
+  const applyParams = (c) => { for (const k of PARAMS) app.set_colony_param(c, k, valsOf(c)[k]); };
+  $('perfil').onchange = (e) => {
+    vals[opened] = { ...DEFAULTS, ...PROFILES[e.target.value].set, aggression: vals[opened].aggression };
+    applyParams(opened);
+    showParams();
+  };
 
   function reset() {
     app?.free();
     const k = Number($('colonias').value), map = $('mapa').value, ants = Number($('formigas').value);
     seed = Number($('seed').value) >>> 0;
     app = map ? startMap(App, map, seed, ants, kept) : App.with_colonies(seed, ants, k);
-    vals.forEach((p, c) => { for (const name in p) app.set_colony_param(c, name, p[name]); });
+    for (let c = 0; c < k; c++) applyParams(c);
+    first = [];
     app.set_growth($('crescimento').checked);
     app.set_collision($('colisao').checked);
     app.set_dark(isDark());
@@ -113,20 +160,17 @@ function start(App) {
       else draw(canvas.width * 3 / 4, canvas.height / 4, 6, 2);
       kept.forEach((p, c) => { if (p && c < k) { app.move_nest(c, p[0], p[1]); } });
     }
-    $('ajustar').hidden = k < 2;
     for (let c = 1; c < 4; c++) $('team' + c).hidden = k <= c;
-    for (const c of [2, 3]) $('aj' + c).hidden = k <= c;
-    if (k < 2 || target() >= k) document.querySelector('[name=ajustar][value="-1"]').checked = true;
-    showParams();
+    for (let c = 0; c < 4; c++) $('cfg' + c).hidden = k < 2;
+    if (opened >= 0 && (k < 2 || opened >= k)) openCard(-1); else showParams();
     n = 0;
   }
 
   function setParam(el) {
-    const c = two() ? target() : -1;
-    for (const i of c < 0 ? [0, 1, 2, 3] : [c]) {
-      vals[i][el.dataset.param] = Number(el.value);
-      app.set_colony_param(i, el.dataset.param, Number(el.value));
-    }
+    const c = Math.max(opened, 0);
+    valsOf(c)[el.id] = Number(el.value);
+    app.set_colony_param(c, el.id, Number(el.value));
+    if (two()) showParams();
   }
 
   let lastX, lastY;
@@ -179,7 +223,8 @@ function start(App) {
   $('mapa').onchange = (e) => {
     useMap(e.target.value);
     showOut($('formigas'));
-    vals = readParams();
+    solo = readSolo();
+    vals = profiles(pickParams(MAPS[e.target.value]?.set));
     kept.fill(null);
     reset();
   };
@@ -192,7 +237,6 @@ function start(App) {
   $('colisao').onchange = (e) => app.set_collision(e.target.checked);
   $('formigas').addEventListener('input', (e) => app.set_ants(Number(e.target.value)));
   for (const el of params) el.addEventListener('input', () => setParam(el));
-  $('ajustar').onchange = showParams;
   addEventListener('theme', (e) => { app.set_dark(e.detail); n = 0; });
   addEventListener('camadas', () => { n = 0; });
 
@@ -205,7 +249,8 @@ function start(App) {
     // Com crescimento ou duelo (onde há combate), mostra quantas formigas cada colônia tem agora.
     const counts = $('crescimento').checked || two();
     const name = two() ? NAMES[c] : 'coletada';
-    $('s' + c).textContent = counts ? `${name} · ${ants ? `${fmt(ants)} formiga${ants > 1 ? 's' : ''}` : 'extinta'}` : name;
+    const race = two() && first[c] ? ` · 1ª entrega: tick ${fmt(first[c])}` : '';
+    $('s' + c).textContent = (counts ? `${name} · ${ants ? `${fmt(ants)} formiga${ants > 1 ? 's' : ''}` : 'extinta'}` : name) + race;
   };
 
   // Sobreimpressão, vias e números da legenda. Mudam devagar: 2x por segundo.
@@ -235,7 +280,11 @@ function start(App) {
     frame.t = now;
     const ticks = Math.floor(owed);
     owed -= ticks;
-    if (!paused) app.step(ticks); else owed = 0;
+    if (paused) owed = 0;
+    else for (let t = 0; t < ticks; t++) {
+      app.step(1);
+      for (let c = 0; c < count(); c++) if (!first[c] && app.collected_by(c)) first[c] = app.tick();
+    }
     ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }

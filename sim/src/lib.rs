@@ -40,6 +40,8 @@ const HOME_PULL: f32 = 0.3;
 const WALL_LOOK: i32 = 40;
 /// Ticks carregando comida depois dos quais a formiga se considera presa e usa o vetor do ninho mesmo com trilha.
 const STUCK_AGE: u32 = 100;
+/// Giro de cada tentativa de contornar a parede em que bateu (radianos).
+const WALL_TURN: f32 = 0.3;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Cell {
@@ -103,6 +105,8 @@ impl Rng {
 struct Params {
     /// Fração do feromônio que sobra a cada tick.
     evaporation: f32,
+    /// Queda da marca por tick de viagem: a formiga deposita exp(-deposit * idade).
+    deposit: f32,
     sensor_angle: f32,
     sensor_dist: f32,
     turn: f32,
@@ -118,6 +122,7 @@ struct Params {
 
 const DEFAULT_PARAMS: Params = Params {
     evaporation: 0.995,
+    deposit: 0.005,
     sensor_angle: 0.6,
     sensor_dist: 5.0,
     turn: 0.35,
@@ -428,6 +433,7 @@ impl Sim {
         let p = &mut self.colonies[colony].params;
         match name {
             "evaporation" => p.evaporation = value.clamp(0.9, 1.0),
+            "deposit" => p.deposit = value.clamp(0.0, 0.1),
             "sensor_angle" => p.sensor_angle = value.clamp(0.1, 1.5),
             "sensor_dist" => p.sensor_dist = value.clamp(2.0, 15.0),
             "turn" => p.turn = value.clamp(0.05, 1.0),
@@ -453,6 +459,10 @@ impl Sim {
                 let Some(i) = index(x + dx as f32, y + dy as f32) else {
                     continue;
                 };
+                // Vizinha na diagonal entre duas paredes: o cheiro também não passa pelo canto.
+                if self.corner((x, y), (x + dx as f32, y + dy as f32)) {
+                    continue;
+                }
                 let target = match self.cells[i] {
                     Cell::Nest(n) => carrying && n == colony,
                     Cell::Food(_) => !carrying,
@@ -480,24 +490,37 @@ impl Sim {
     /// duas paredes que se tocam pelo canto, entre as quais um passo na diagonal vazaria.
     fn step_to(&self, a: &Ant, nx: f32, ny: f32) -> Option<Option<usize>> {
         let i = index(nx, ny)?;
+        let free = self.cells[i] != Cell::Wall && !self.corner((a.x, a.y), (nx, ny));
+        Some(free.then_some(i))
+    }
+
+    /// Duas paredes que se tocam pelo canto, entre dois pontos do mapa em células vizinhas.
+    fn corner(&self, (x0, y0): (f32, f32), (x1, y1): (f32, f32)) -> bool {
         let wall = |x: f32, y: f32| self.cells[y as usize * W + x as usize] == Cell::Wall;
-        let corner = wall(a.x, ny) && wall(nx, a.y);
-        Some((!wall(nx, ny) && !corner).then_some(i))
+        wall(x0, y1) && wall(x1, y0)
+    }
+
+    /// Lê um sensor na direção `d`. O alcance para na primeira parede: o que está atrás dela não
+    /// conta, e a direção bloqueada vale -1. Ler encostado na parede faria a formiga ir até ela.
+    fn look(&self, a: &Ant, d: f32, dist: f32) -> f32 {
+        let (mut prev, mut r) = ((a.x, a.y), 0.0);
+        while r < dist {
+            r = (r + 1.0).min(dist);
+            let (x, y) = (a.x + libm::cosf(d) * r, a.y + libm::sinf(d) * r);
+            match index(x, y) {
+                Some(i) if self.cells[i] != Cell::Wall && !self.corner(prev, (x, y)) => {}
+                _ => return -1.0,
+            }
+            prev = (x, y);
+        }
+        self.sense(prev.0, prev.1, a.carrying, a.colony)
     }
 
     /// Fase 1 (só lê o mundo): decide direção e passo de uma formiga. Não muda comida, feromônio
     /// nem outras formigas; o resultado só vale depois da fase 2.
     fn plan(&self, mut a: Ant) -> Ant {
         let p = self.colonies[a.colony as usize].params;
-        let look = |offset: f32| {
-            let d = a.dir + offset;
-            self.sense(
-                a.x + libm::cosf(d) * p.sensor_dist,
-                a.y + libm::sinf(d) * p.sensor_dist,
-                a.carrying,
-                a.colony,
-            )
-        };
+        let look = |offset: f32| self.look(&a, a.dir + offset, p.sensor_dist);
         let (left, front, right) = (look(-p.sensor_angle), look(0.0), look(p.sensor_angle));
         let best = left.max(front).max(right);
         // O que ela procura na própria posição: compara com os sensores para saber o sentido
@@ -543,7 +566,19 @@ impl Sim {
                 a.dir = libm::atan2f(hy - a.y, hx - a.x) + (self.rnd(a.id, 1) - 0.5);
                 a.drift = 0.0;
             }
-            _ => a.dir = self.rnd(a.id, 1) * TAU,
+            // Bateu na parede: gira para o lado livre mais próximo e segue rente a ela, até dar a volta.
+            Some(None) => {
+                let free = |d: &f32| {
+                    let (x, y) = (a.x + libm::cosf(*d), a.y + libm::sinf(*d));
+                    self.step_to(&a, x, y).flatten().is_some()
+                };
+                a.dir = (1..=10)
+                    .flat_map(|k| [k as f32 * WALL_TURN, k as f32 * -WALL_TURN])
+                    .map(|turn| a.dir + turn)
+                    .find(free)
+                    .unwrap_or(self.rnd(a.id, 1) * TAU);
+            }
+            None => a.dir = self.rnd(a.id, 1) * TAU,
         }
         a
     }
@@ -617,7 +652,7 @@ impl Sim {
                 _ => {}
             }
 
-            let strength = libm::expf(-(a.age as f32) * 0.005);
+            let strength = libm::expf(-(a.age as f32) * p.deposit);
             let c = &mut self.colonies[a.colony as usize];
             let field = if a.carrying {
                 &mut c.food_dep

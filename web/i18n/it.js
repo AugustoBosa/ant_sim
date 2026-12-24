@@ -20,7 +20,7 @@ export default {
 
   'pincel.h': 'Pennello',
   'pincel.d1': 'Cibo', 'pincel.d1d': 'Dipinge mucchi di cibo. Ogni cella ha più porzioni; le formiche ne portano una alla volta.',
-  'pincel.d2': 'Muro', 'pincel.d2d': 'Le formiche non attraversano i muri e non vi lasciano odore. Con sensori lunghi, annusano l’altro lato di un muro sottile.',
+  'pincel.d2': 'Muro', 'pincel.d2d': 'Le formiche non attraversano i muri, non vi lasciano odore e non annusano ciò che sta dall’altra parte. Chi urta un muro lo segue finché non lo aggira.',
   'pincel.d3': 'Gomma', 'pincel.d3d': 'Cancella cibo e muri. Non cancella i nidi.',
   'pincel.cap': 'Dal vivo: ogni pochi secondi compare un nuovo mucchio di cibo, e le formiche lo trovano.',
 
@@ -33,7 +33,7 @@ export default {
   'col.cap': 'Dal vivo: 2 colonie si contendono il cibo al centro.',
 
   'comp.h': 'Comportamento',
-  'comp.p': 'Con 2 o più colonie, scegli prima <b>Tutte</b> o il colore di una colonia per regolare solo quella. Ogni cursore ha un pulsante <b>?</b> nel simulatore con un diagramma e due simulazioni reali affiancate, una con il valore basso e una con quello alto.',
+  'comp.p': 'Con 2 o più colonie, ognuna parte con un profilo diverso. Clicca sulla colonia per aprire la sua scheda, cambiare profilo o regolare solo i suoi valori. Ogni cursore ha un pulsante <b>?</b> nel simulatore con un diagramma e due simulazioni reali affiancate, una con il valore basso e una con quello alto.',
 
   'placar.h': 'Punteggio e legenda',
   'placar.p1': 'Il tabellone mostra quanto cibo ogni colonia ha portato al nido e, con crescita o duello, quante formiche ha adesso. La legenda accanto alla mappa controlla ciò che viene disegnato sopra:',
@@ -52,13 +52,13 @@ export default {
   't2.h': 'Labirinto',
   't2.1': 'Apri il simulatore e scegli il pennello <b>Muro</b>, dimensione 2.',
   't2.2': 'Disegna un muro tra il nido e il cibo, lasciando un passaggio stretto.',
-  't2.3': 'Guarda le formiche trovare il passaggio. Con una <b>Distanza dei sensori</b> alta ci mettono di più, perché annusano al di là del muro.',
+  't2.3': 'Guarda le formiche trovare il passaggio. Con una <b>Distanza dei sensori</b> alta ci mettono di più a fissare la pista.',
   't2.4': 'Apri un secondo passaggio più corto: in poco tempo la pista si sposta lì.',
   't2.cap': 'Dal vivo: un muro con un passaggio stretto tra il nido e il cibo.',
   't3.h': 'Duello e combattimento',
   't3.1': 'Apri il preset: 2 colonie, crescita attiva, aggressività 0,3.',
   't3.2': 'Segui il punteggio: chi porta più cibo guadagna nuove formiche.',
-  't3.3': 'Scegli <b>Arancione</b> in Comportamento e alza l’aggressività a 0,8. Combattere costa formiche: vedi se conviene.',
+  't3.3': 'Clicca su <b>Arancione</b> in Comportamento e, nella scheda, alza l’aggressività a 0,8. Combattere costa formiche: vedi se conviene.',
   't3.cap': 'Dal vivo: duello con crescita attiva e aggressività 0,3.',
 
   'faq.h': 'Domande frequenti',
@@ -84,10 +84,12 @@ export default {
   'help.formigas.text': 'Quante formiche ha ogni colonia. Più formiche esplorano più terreno e rinforzano le piste più in fretta; poche formiche ci mettono molto a trovare il cibo e le piste svaniscono prima di essere rinforzate.',
   'help.evaporation.title': 'Persistenza del feromone',
   'help.evaporation.text': 'Frazione del feromone che resta a ogni tick. Vicino a 1 le piste durano a lungo: le formiche trovano percorsi stabili, ma tardano ad abbandonare un cibo finito. Più basso, le piste svaniscono in fretta e restano solo i percorsi molto usati.',
+  'help.deposit.title': 'Calo del deposito',
+  'help.deposit.text': 'Quanto si indebolisce il segno lasciato dalla formica a ogni tick di viaggio, contato dal nido o dal cibo. È ciò che dà il verso alla pista: l’odore è più forte vicino al punto di partenza. A 0 tutti i segni sono uguali e le formiche perdono quel verso. A 0,005 il segno si dimezza in 139 tick; a 0,03, in 23, e i viaggi lunghi non lasciano quasi pista.',
   'help.sensor_angle.title': 'Angolo dei sensori',
   'help.sensor_angle.text': 'Ogni formica annusa tre punti davanti a sé: uno al centro e due aperti di questo angolo (in radianti). Un angolo piccolo fa seguire piste dritte e perdere le curve; un angolo grande coglie le curve strette, ma la formica si distrae con le piste vicine.',
   'help.sensor_dist.title': 'Distanza dei sensori',
-  'help.sensor_dist.text': 'A che distanza, in celle, la formica annusa davanti a sé. Vicino, reagisce solo a ciò che ha attaccato e segue ogni deviazione della pista; lontano, anticipa le curve e taglia la strada, ma può annusare attraverso muri sottili.',
+  'help.sensor_dist.text': 'A che distanza, in celle, la formica annusa davanti a sé. Vicino, reagisce solo a ciò che ha attaccato e segue ogni deviazione della pista; lontano, anticipa le curve e taglia la strada, ma perde dettagli e passaggi stretti. La portata si ferma al primo muro: non annusa l’altro lato.',
   'help.turn.title': 'Forza della svolta',
   'help.turn.text': 'Quanto gira la formica (in radianti per tick) quando un sensore laterale annusa più di quello centrale. Una svolta debole dà curve ampie e la formica tarda a entrare nella pista; una svolta forte la incolla alla pista, ma la fa anche zigzagare.',
   'help.aggression.title': 'Aggressività',

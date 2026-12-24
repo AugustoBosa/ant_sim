@@ -60,3 +60,47 @@ fn parede_diagonal_fina_nao_vaza() {
         assert!(s.ants().iter().all(|a| a.x - a.y < 151.0));
     }
 }
+
+/// Sala fechada em volta do ninho. O que está do outro lado da parede não pode mudar nada dentro dela.
+#[test]
+fn sensor_nao_cheira_atraves_da_parede() {
+    let run = |food: bool| {
+        let mut s = Sim::new(1, 300);
+        s.set_param("sensor_dist", 15.0);
+        for i in -24..=24 {
+            for (x, y) in [(i, -24), (i, 24), (-24, i), (24, i)] {
+                s.paint(128 + x, 72 + y, 1, Brush::Wall);
+            }
+        }
+        if food {
+            s.paint(128 + 31, 72, 4, Brush::Food);
+            s.paint(128, 72 - 31, 4, Brush::Food);
+        }
+        (0..300).for_each(|_| s.step());
+        let at: Vec<_> = s.ants().iter().map(|a| (a.x, a.y, a.dir)).collect();
+        at
+    };
+    assert!(run(true) == run(false));
+}
+
+/// Muro em U entre o ninho e a comida: quem bate segue rente à parede e dá a volta.
+#[test]
+fn contorna_o_muro_em_u() {
+    let total: u32 = [1, 2, 3]
+        .into_iter()
+        .map(|seed| {
+            let mut s = Sim::new(seed, 1000);
+            for i in 0..=80 {
+                s.paint(190, 32 + i, 2, Brush::Wall);
+            }
+            for i in 0..=45 {
+                s.paint(190 - i, 32, 2, Brush::Wall);
+                s.paint(190 - i, 112, 2, Brush::Wall);
+            }
+            s.paint(225, 72, 8, Brush::Food);
+            (0..1500).for_each(|_| s.step());
+            s.collected()
+        })
+        .sum();
+    assert!(total > 2900, "entregue: {total}");
+}
