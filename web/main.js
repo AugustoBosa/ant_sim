@@ -2,10 +2,30 @@ import { course, overprint, viaLength, viaImage, dist } from './percurso.js';
 import { isDark } from './site.js';
 import { readPreset, PARAMS } from './preset.js';
 import { mountHelp } from './ajuda.js';
+import { MAPS, startMap } from './mapas.js';
 
 const $ = (id) => document.getElementById(id);
 const params = [...document.querySelectorAll('[data-param]')];
 const fmt = (n, d = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+for (const [label, many] of [['Uma colônia', false], ['Várias colônias', true]]) {
+  const group = document.createElement('optgroup');
+  group.label = label;
+  for (const id in MAPS) if (MAPS[id].nests.length > 1 === many) group.append(new Option(MAPS[id].name, id));
+  $('mapa').append(group);
+}
+function pickMap(id) {
+  $('mapa').value = id;
+  $('mapa-hint').textContent = id && MAPS[id].hint;
+}
+/** Escolhe o mapa e volta os controles ao padrão, com os ajustes dele. Seed, velocidade e pincel ficam. */
+function useMap(id) {
+  pickMap(id);
+  const { nests = [0], set = {} } = MAPS[id] ?? {};
+  $('colonias').value = nests.length;
+  for (const k of ['formigas', ...PARAMS]) $(k).value = set[k] ?? $(k).defaultValue;
+  for (const k of ['crescimento', 'colisao']) $(k).checked = $(k).defaultChecked;
+}
 
 // Preset da URL (links do guia): aplica nos controles antes de criar a simulação.
 const preset = readPreset(location.search);
@@ -15,6 +35,8 @@ const setVal = (id, v) => {
   if (!el || v === undefined || (el.options && ![...el.options].some((o) => Number(o.value) === v))) return;
   el.value = v;
 };
+// O número de colônias vem do mapa pronto, quando há um; o resto da URL vale por cima dele.
+if (preset.mapa) { useMap(preset.mapa); delete preset.colonias; }
 for (const k of ['seed', 'colonias', 'formigas', ...PARAMS]) setVal(k, preset[k]);
 setVal('velocidade', preset.vel);
 if (preset.crescimento !== undefined) $('crescimento').checked = preset.crescimento;
@@ -65,7 +87,8 @@ function start(App) {
   const NAMES = ['azul', 'laranja', 'verde-água', 'ocre'], SW = ['a', 'b', 'c', 'd'];
 
   // Valor de cada parâmetro por colônia: os sliders mostram os da colônia escolhida em "Ajustar".
-  const vals = [0, 1, 2, 3].map(() => Object.fromEntries(params.map((el) => [el.dataset.param, Number(el.value)])));
+  const readParams = () => [0, 1, 2, 3].map(() => Object.fromEntries(params.map((el) => [el.dataset.param, Number(el.value)])));
+  let vals = readParams();
   function showParams() {
     for (const el of params) {
       const v = vals.slice(0, count()).map((x) => x[el.dataset.param]);
@@ -76,18 +99,20 @@ function start(App) {
 
   function reset() {
     app?.free();
-    const k = Number($('colonias').value);
+    const k = Number($('colonias').value), map = $('mapa').value, ants = Number($('formigas').value);
     seed = Number($('seed').value) >>> 0;
-    app = App.with_colonies(seed, Number($('formigas').value), k);
+    app = map ? startMap(App, map, seed, ants, kept) : App.with_colonies(seed, ants, k);
     vals.forEach((p, c) => { for (const name in p) app.set_colony_param(c, name, p[name]); });
     app.set_growth($('crescimento').checked);
     app.set_collision($('colisao').checked);
     app.set_dark(isDark());
     app.set_view(view());
-    // Comida inicial: no meio, à mesma distância dos dois ninhos; com 1 colônia, a meio caminho da borda.
-    if (k > 1) draw(canvas.width / 2, canvas.height / 2, 8, 2);
-    else draw(canvas.width * 3 / 4, canvas.height / 4, 6, 2);
-    kept.forEach((p, c) => { if (p && c < k) { app.move_nest(c, p[0], p[1]); } });
+    if (!map) {
+      // Comida inicial: no meio, à mesma distância dos dois ninhos; com 1 colônia, a meio caminho da borda.
+      if (k > 1) draw(canvas.width / 2, canvas.height / 2, 8, 2);
+      else draw(canvas.width * 3 / 4, canvas.height / 4, 6, 2);
+      kept.forEach((p, c) => { if (p && c < k) { app.move_nest(c, p[0], p[1]); } });
+    }
     $('ajustar').hidden = k < 2;
     for (let c = 1; c < 4; c++) $('team' + c).hidden = k <= c;
     for (const c of [2, 3]) $('aj' + c).hidden = k <= c;
@@ -151,7 +176,18 @@ function start(App) {
   };
   $('feromonio').onchange = () => app.set_view(view());
   $('reiniciar').onclick = reset;
-  $('colonias').onchange = reset;
+  $('mapa').onchange = (e) => {
+    useMap(e.target.value);
+    showOut($('formigas'));
+    vals = readParams();
+    kept.fill(null);
+    reset();
+  };
+  // Cada mapa pronto tem ninhos fixos: outro número de colônias volta ao mapa livre.
+  $('colonias').onchange = () => {
+    if ($('mapa').value) { pickMap(''); kept.fill(null); }
+    reset();
+  };
   $('crescimento').onchange = (e) => app.set_growth(e.target.checked);
   $('colisao').onchange = (e) => app.set_collision(e.target.checked);
   $('formigas').addEventListener('input', (e) => app.set_ants(Number(e.target.value)));

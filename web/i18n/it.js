@@ -6,6 +6,7 @@ export default {
   'toc.lead': 'Formiche che trovano il cibo senza mappa e senza memoria. Scegli un argomento.',
   'k.use': 'Come si usa', 'k.tuts': 'Tutorial', 'k.tut': 'Tutorial', 'k.faq': 'Domande',
   open: 'Apri nel simulatore',
+  'open.maze': 'Apri un labirinto pronto',
 
   'tela.h': 'Lo schermo',
   'tela.p': 'Il simulatore ha quattro aree. Sul telefono la mappa viene prima e i comandi stanno sotto.',

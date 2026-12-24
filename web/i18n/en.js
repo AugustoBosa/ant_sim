@@ -6,6 +6,7 @@ export default {
   'toc.lead': 'Ants that find food with no map and no memory. Pick a topic.',
   'k.use': 'How to use', 'k.tuts': 'Tutorials', 'k.tut': 'Tutorial', 'k.faq': 'Questions',
   open: 'Open in the simulator',
+  'open.maze': 'Open a ready-made maze',
 
   'tela.h': 'The screen',
   'tela.p': 'The simulator has four areas. On a phone, the map comes first and the controls go below it.',

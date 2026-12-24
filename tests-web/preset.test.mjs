@@ -22,6 +22,12 @@ test('presetUrl: ida e volta', () => {
   assert.deepEqual(readPreset(presetUrl(p).split('?')[1]), p);
 });
 
+test('readPreset: mapa pronto, só com id conhecido', () => {
+  assert.deepEqual(readPreset('?mapa=ponte'), { mapa: 'ponte' });
+  for (const q of ['?mapa=xyz', '?mapa=', '?mapa=toString']) assert.deepEqual(readPreset(q), {});
+  assert.deepEqual(readPreset(presetUrl({ mapa: 'ponte', seed: 2 }).split('?')[1]), { seed: 2, mapa: 'ponte' });
+});
+
 test('readPreset: posição dos ninhos', () => {
   assert.deepEqual(readPreset('?n0x=30&n0y=40&n1x=x'), { n0x: 30, n0y: 40 });
   const p = { n1x: 200, n1y: 20 };

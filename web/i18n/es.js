@@ -6,6 +6,7 @@ export default {
   'toc.lead': 'Hormigas que encuentran comida sin mapa y sin memoria. Elige un tema.',
   'k.use': 'Cómo usar', 'k.tuts': 'Tutoriales', 'k.tut': 'Tutorial', 'k.faq': 'Dudas',
   open: 'Abrir en el simulador',
+  'open.maze': 'Abrir un laberinto listo',
 
   'tela.h': 'La pantalla',
   'tela.p': 'El simulador tiene cuatro áreas. En el móvil, el mapa va primero y los controles quedan debajo.',

@@ -6,6 +6,7 @@ export default {
   'toc.lead': 'Des fourmis qui trouvent de la nourriture sans carte ni mémoire. Choisissez un sujet.',
   'k.use': 'Utilisation', 'k.tuts': 'Tutoriels', 'k.tut': 'Tutoriel', 'k.faq': 'Questions',
   open: 'Ouvrir dans le simulateur',
+  'open.maze': 'Ouvrir un labyrinthe prêt',
 
   'tela.h': 'L’écran',
   'tela.p': 'Le simulateur a quatre zones. Sur téléphone, la carte vient en premier et les commandes passent en dessous.',

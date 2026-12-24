@@ -6,6 +6,7 @@ export default {
   'toc.lead': 'Ameisen, die ohne Karte und ohne Gedächtnis Futter finden. Wähle ein Thema.',
   'k.use': 'Bedienung', 'k.tuts': 'Tutorials', 'k.tut': 'Tutorial', 'k.faq': 'Fragen',
   open: 'Im Simulator öffnen',
+  'open.maze': 'Fertiges Labyrinth öffnen',
 
   'tela.h': 'Der Bildschirm',
   'tela.p': 'Der Simulator hat vier Bereiche. Auf dem Handy kommt zuerst die Karte, die Bedienelemente stehen darunter.',

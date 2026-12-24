@@ -1,5 +1,8 @@
+import { MAPS } from './mapas.js';
+
 // Presets por URL (?seed=3&colonias=2&noise=0.4): links do guia abrem o
-// simulador já configurado. Só aceita chaves conhecidas com valor numérico; o resto é ignorado.
+// simulador já configurado. Só aceita chaves conhecidas com valor numérico e `mapa` com um id de MAPS;
+// o resto é ignorado.
 export const PARAMS = ['evaporation', 'sensor_angle', 'sensor_dist', 'turn', 'aggression', 'noise', 'drift'];
 // n0x, n0y ... n3y: posição do ninho de cada colônia (células).
 export const NEST_KEYS = [0, 1, 2, 3].flatMap((c) => [`n${c}x`, `n${c}y`]);
@@ -14,6 +17,7 @@ export function readPreset(search) {
   }
   if (q.has('crescimento')) out.crescimento = q.get('crescimento') !== '0';
   if (q.has('colisao')) out.colisao = q.get('colisao') !== '0';
+  if (Object.hasOwn(MAPS, q.get('mapa') ?? '')) out.mapa = q.get('mapa');
   return out;
 }
 
