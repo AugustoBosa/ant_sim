@@ -3,6 +3,7 @@
 import { ant } from './ajuda.js';
 
 const COURSE = ['stuck', 'explore', 'back', 'left', 'right', 'straight'], HOMING = ['unused', 'used', 'blocked'], STEP = ['walked', 'wall', 'border'];
+const GROUND = ['', 'na lama', 'na areia', 'no mato', 'nos espinhos', 'na correnteza'];
 
 /** Dá nome aos números de App.inspect. null se a formiga morreu. */
 export function read(v) {
@@ -11,7 +12,7 @@ export function read(v) {
   return {
     x, y, dir, carrying: carrying === 1, age, colony, drift,
     sensors: [-angle, 0, angle].map((off, i) => ({ dir: dir + off, value: v[8 + i], reach: v[11 + i] })),
-    here: v[14], course: COURSE[v[15]], homing: HOMING[v[16]], step: STEP[v[17]], next: [v[18], v[19]],
+    here: v[14], course: COURSE[v[15]], homing: HOMING[v[16]], step: STEP[v[17]], next: [v[18], v[19]], pushed: v[20] === 1, ground: GROUND[Math.min(v[21], 5)],
   };
 }
 

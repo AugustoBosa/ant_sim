@@ -25,7 +25,11 @@ export default {
   'pincel.d1': 'Food', 'pincel.d1d': 'Paints piles of food. Each cell holds several portions; ants carry one at a time.',
   'pincel.d2': 'Wall', 'pincel.d2d': 'Ants cannot cross walls, leave scent on them, or smell what is on the other side. An ant that hits a wall follows it until it gets around.',
   'pincel.d4': 'Mud', 'pincel.d4d': 'Makes ants three times slower. They do not notice the mud: the trail tends to settle on the fastest way, even if it is longer.',
-  'pincel.d3': 'Eraser', 'pincel.d3d': 'Erases food, walls and mud. It does not erase nests.',
+  'pincel.d5': 'Sand (<b>Areia</b>)', 'pincel.d5d': 'Scent fades faster there. The trail tends to settle on ordinary ground.',
+  'pincel.d6': 'Tall grass (<b>Mato</b>)', 'pincel.d6d': 'On a grass cell the sensor reaches half as far (at least 2 cells). Ants take longer to find trails and food.',
+  'pincel.d7': 'Thorns (<b>Espinho</b>)', 'pincel.d7d': 'On every tick spent there, an ant has a 0.2% chance of dying. The food it carried stays on the ground.',
+  'pincel.d8': 'Current (<b>Corrente</b>)', 'pincel.d8d': 'Water that pushes the ant one cell every 2 ticks, in the direction you drag. It does not push through walls.',
+  'pincel.d3': 'Eraser', 'pincel.d3d': 'Erases food, walls and any terrain. It does not erase nests.',
   'pincel.cap': 'Live: a new pile of food appears every few seconds, and the ants find it.',
 
   'col.h': 'Colonies',
@@ -86,7 +90,7 @@ export default {
   'foot.gh': 'Code on GitHub',
 
   'help.raio.title': 'Brush size',
-  'help.raio.text': 'Radius, in cells, of the circle the brush paints at each point of the drag. Radius 0 paints a single cell; 10 covers a patch 21 cells across. Works for food, wall and eraser.',
+  'help.raio.text': 'Radius, in cells, of the circle the brush paints at each point of the drag. Radius 0 paints a single cell; 10 covers a patch 21 cells across. Works for every brush.',
   'help.formigas.title': 'Ants per colony',
   'help.formigas.text': 'How many ants each colony has. More ants explore more ground and reinforce trails faster; few ants take a long time to find food and the trails fade before being reinforced.',
   'help.evaporation.title': 'Pheromone persistence',

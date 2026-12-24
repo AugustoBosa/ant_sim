@@ -122,12 +122,14 @@ function start(App) {
   const ctx = canvas.getContext('2d');
   // Ninhos movidos pelo usuário (ou vindos da URL): sobrevivem a "Reiniciar" e à troca de colônias.
   const kept = [0, 1, 2, 3].map((c) => (preset[`n${c}x`] !== undefined && preset[`n${c}y`] !== undefined ? [preset[`n${c}x`], preset[`n${c}y`]] : null));
-  let app, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0, first = []; // first: tick da 1ª entrega de cada colônia
+  let app, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0, first = [], born = 0; // first: tick da 1ª entrega de cada colônia; born: formigas no início
   let marks = []; // combates recentes: [célula, instante]
   const drawing = createDrawing(); // o que o usuário pintou: refeito a cada "Reiniciar"
 
   const draw = (x, y, r, brush) => app.paint(x, y, r, brush);
-  const brush = () => Number(document.querySelector('[name=pincel]:checked').value);
+  const CURRENT = 7; // pincel da correnteza: 7 a 10 são direita, baixo, esquerda e cima
+  let flow = 0; // sentido do último arraste
+  const brush = () => { const b = Number(document.querySelector('[name=pincel]:checked').value); return b === CURRENT ? CURRENT + flow : b; };
   const view = () => Number(document.querySelector('[name=feromonio]:checked').value);
   const count = () => Number($('colonias').value);
   const two = () => count() > 1; // há competição (combate, nomes por cor)
@@ -194,13 +196,13 @@ function start(App) {
     $('lupa-cor').className = `sw ${SW[a.colony]}`;
     drawLens($('lente').getContext('2d'), canvas, a, colors);
     $('lupa-faz').textContent = doing(a);
-    $('lupa-meta').textContent = `${a.carrying ? 'Pegou comida' : 'Saiu do ninho'} há ${fmt(a.age)} ticks · desvio ${fmt(Math.abs(a.drift), 2)}`;
+    $('lupa-meta').textContent = `${a.carrying ? 'Pegou comida' : 'Saiu do ninho'} há ${fmt(a.age)} ticks · desvio ${fmt(Math.abs(a.drift), 2)}${a.ground ? ` · ${a.ground}` : ''}`;
     const values = [...a.sensors.map((s) => s.value), a.here], stuck = a.course === 'stuck';
     [...$('leituras').querySelectorAll('dd')].forEach((dd, i) => {
       dd.textContent = stuck ? '—' : reading(values[i], a.carrying);
       dd.previousElementSibling.style.setProperty('--v', `${stuck ? 0 : 100 * Math.min(1, Math.max(0, values[i]))}%`);
     });
-    const on = new Set([a.course, ...(stuck ? [] : [a.homing, a.step]), yielded && 'yielded']);
+    const on = new Set([a.course, ...(stuck ? [] : [a.homing, a.step]), yielded && 'yielded', a.pushed && 'pushed']);
     for (const li of $('arvore').querySelectorAll('li')) li.classList.toggle('on', on.has(li.dataset.ramo));
   }
 
@@ -261,6 +263,7 @@ function start(App) {
     app = map ? startMap(App, map, seed, ants, kept) : App.with_colonies(seed, ants, k);
     for (let c = 0; c < k; c++) applyParams(c);
     first = [];
+    born = app.ants_of(0);
     marks = [];
     $('combates').hidden = k < 2;
     app.set_growth($('crescimento').checked);
@@ -294,10 +297,16 @@ function start(App) {
     const box = canvas.getBoundingClientRect();
     const x = Math.floor((e.clientX - box.left) * canvas.width / box.width);
     const y = Math.floor((e.clientY - box.top) * canvas.height / box.height);
-    const [x0, y0] = from ? [lastX, lastY] : [x, y];
+    const [x0, y0] = from ? [lastX, lastY] : [x, y], water = brush() >= CURRENT;
+    if (water && from) {
+      // O sentido é o do arraste. Espera 3 células, para um tremor da mão não o trocar.
+      const dx = x - x0, dy = y - y0;
+      if (Math.hypot(dx, dy) < 3) return;
+      flow = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3);
+    }
     // Preenche a linha desde o último ponto, para um arraste rápido não deixar buracos.
     const steps = Math.max(Math.abs(x - x0), Math.abs(y - y0), 1);
-    for (let i = 1; i <= steps; i++) {
+    for (let i = water ? 0 : 1; i <= steps; i++) { // a água repinta o começo, já no sentido certo
       const at = [Math.round(x0 + (x - x0) * i / steps), Math.round(y0 + (y - y0) * i / steps), Number($('raio').value), brush()];
       draw(...at);
       drawing.mark(...at);
@@ -394,8 +403,8 @@ function start(App) {
   const team = (c) => {
     const ants = app.ants_of(c);
     $('v' + c).textContent = fmt(app.collected_by(c));
-    // Com crescimento ou duelo (onde há combate), mostra quantas formigas cada colônia tem agora.
-    const counts = $('crescimento').checked || two();
+    // Com crescimento, duelo (onde há combate) ou mortes nos espinhos, mostra quantas formigas cada colônia tem agora.
+    const counts = $('crescimento').checked || two() || ants < born;
     const name = two() ? NAMES[c] : 'coletada';
     const race = two() && first[c] ? ` · 1ª entrega: tick ${fmt(first[c])}` : '';
     $('s' + c).textContent = (counts ? `${name} · ${ants ? `${fmt(ants)} formiga${ants > 1 ? 's' : ''}` : 'extinta'}` : name) + race;

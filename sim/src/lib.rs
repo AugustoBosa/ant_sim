@@ -44,6 +44,14 @@ const STUCK_AGE: u32 = 100;
 const WALL_TURN: f32 = 0.3;
 /// Na lama, a formiga anda um tick a cada tantos.
 const MUD_SLOW: u64 = 3;
+/// Na areia, sobra esta fração do feromônio a mais por tick.
+const SAND_KEEP: f32 = 0.97;
+/// No mato, o sensor alcança a metade, mas nunca menos que isto (células).
+const GRASS_MIN: f32 = 2.0;
+/// Nos espinhos, chance de morrer a cada tick.
+const THORN_DEATH: f32 = 0.002;
+/// A correnteza empurra uma célula a cada tantos ticks.
+const CURRENT_EVERY: u64 = 2;
 /// Com o renascimento ligado, cada célula de comida ganha uma porção a cada tantos ticks.
 const REGROW_TICKS: u64 = 600;
 /// Chuva: começa a cada RAIN_EVERY ticks, dura RAIN_TICKS e deixa RAIN_KEEP do feromônio por tick.
@@ -60,12 +68,22 @@ pub enum Cell {
     Nest(u8),
 }
 
+/// Tipos de chão, um por célula, por baixo da comida. 0 é chão comum. Dentro do ninho nenhum vale.
+pub const MUD: u8 = 1;
+pub const SAND: u8 = 2;
+pub const GRASS: u8 = 3;
+pub const THORNS: u8 = 4;
+/// Correnteza: 5 a 8, para a direita, baixo, esquerda e cima.
+pub const CURRENT: u8 = 5;
+const GROUND_MAX: u8 = CURRENT + 3;
+
 #[derive(Clone, Copy)]
 pub enum Brush {
     Erase,
     Wall,
     Food,
-    Mud,
+    /// Um tipo de chão, de `MUD` a `CURRENT + 3`.
+    Ground(u8),
 }
 
 #[derive(Clone, Copy)]
@@ -131,6 +149,8 @@ pub struct Decision {
     pub course: Course,
     pub homing: Homing,
     pub step: Step,
+    /// A correnteza a empurrou depois do passo.
+    pub pushed: bool,
 }
 
 /// Hash de 32 bits (lowbias32): só inteiros, igual em CPU, WASM e shader.
@@ -236,8 +256,8 @@ struct Colony {
 pub struct Sim {
     colonies: Vec<Colony>,
     cells: Vec<Cell>,
-    /// Lama: camada do chão, por baixo da comida. Atrasa quem pisa.
-    mud: Vec<bool>,
+    /// Tipo de chão de cada célula, por baixo da comida.
+    ground: Vec<u8>,
     /// Onde a comida foi posta: é ali que ela renasce.
     source: Vec<bool>,
     ants: Vec<Ant>,
@@ -289,7 +309,7 @@ impl Sim {
                 })
                 .collect(),
             cells,
-            mud: vec![false; W * H],
+            ground: vec![0; W * H],
             source: vec![false; W * H],
             ants: Vec::new(),
             rng: Rng(seed),
@@ -389,14 +409,23 @@ impl Sim {
         }
     }
 
-    pub fn is_mud(&self, x: usize, y: usize) -> bool {
-        self.mud[y * W + x]
+    pub fn ground(&self, x: usize, y: usize) -> u8 {
+        self.ground[y * W + x]
     }
 
-    /// Troca a lama do mapa: diferente de 0 é lama. Ignora tamanho errado.
-    pub fn set_mud(&mut self, mud: &[u8]) {
-        if mud.len() == W * H {
-            self.mud = mud.iter().map(|&v| v != 0).collect();
+    /// Troca o chão do mapa, um tipo por célula. Ignora tamanho errado; tipo inválido vira chão comum.
+    pub fn set_ground(&mut self, ground: &[u8]) {
+        if ground.len() == W * H {
+            let valid = |&g: &u8| if g <= GROUND_MAX { g } else { 0 };
+            self.ground = ground.iter().map(valid).collect();
+        }
+    }
+
+    /// Chão que age sobre quem está na célula: dentro do ninho, nenhum.
+    fn footing(&self, i: usize) -> u8 {
+        match self.cells[i] {
+            Cell::Nest(_) => 0,
+            _ => self.ground[i],
         }
     }
 
@@ -510,21 +539,21 @@ impl Sim {
                 if matches!(self.cells[i], Cell::Nest(_)) {
                     continue;
                 }
-                // Parede e borracha tiram a lama; comida fica por cima dela.
+                // Parede e borracha tiram o chão especial; comida fica por cima dele.
                 match brush {
-                    Brush::Mud => {
-                        self.mud[i] = true;
+                    Brush::Ground(g) => {
+                        self.ground[i] = g.min(GROUND_MAX);
                         if self.cells[i] == Cell::Wall {
                             self.cells[i] = Cell::Empty;
                         }
                         continue;
                     }
                     Brush::Food => self.source[i] = true,
-                    Brush::Erase => (self.mud[i], self.source[i]) = (false, false),
+                    Brush::Erase => (self.ground[i], self.source[i]) = (0, false),
                     Brush::Wall => {}
                 }
                 self.cells[i] = match brush {
-                    Brush::Erase | Brush::Mud => Cell::Empty,
+                    Brush::Erase | Brush::Ground(_) => Cell::Empty,
                     Brush::Food => Cell::Food(FOOD_PER_CELL),
                     Brush::Wall => {
                         let occupied = self
@@ -538,7 +567,7 @@ impl Sim {
                             c.home[i] = 0.0;
                             c.food[i] = 0.0;
                         }
-                        (self.mud[i], self.source[i]) = (false, false);
+                        (self.ground[i], self.source[i]) = (0, false);
                         Cell::Wall
                     }
                 };
@@ -651,15 +680,17 @@ impl Sim {
         let mut why = Decision::default();
         // Na lama ela só anda em parte dos ticks. A idade segue contando: a marca de quem veio pela
         // lama sai mais fraca, e a trilha seca ganha sem nenhuma regra sobre a lama.
-        let i = a.y as usize * W + a.x as usize;
-        if self.mud[i]
-            && !matches!(self.cells[i], Cell::Nest(_))
-            && !(self.tick + a.id as u64).is_multiple_of(MUD_SLOW)
-        {
+        let ground = self.footing(a.y as usize * W + a.x as usize);
+        if ground == MUD && !(self.tick + a.id as u64).is_multiple_of(MUD_SLOW) {
             return (a, why);
         }
         let p = self.colonies[a.colony as usize].params;
-        let look = |offset: f32| self.look(&a, a.dir + offset, p.sensor_dist);
+        let dist = if ground == GRASS {
+            (p.sensor_dist * 0.5).max(GRASS_MIN)
+        } else {
+            p.sensor_dist
+        };
+        let look = |offset: f32| self.look(&a, a.dir + offset, dist);
         let read = [look(-p.sensor_angle), look(0.0), look(p.sensor_angle)];
         let [left, front, right] = read.map(|r| r.0);
         let best = left.max(front).max(right);
@@ -735,6 +766,15 @@ impl Sim {
                     .unwrap_or(self.rnd(a.id, 1) * TAU);
             }
             None => a.dir = self.rnd(a.id, 1) * TAU,
+        }
+        // Correnteza de onde ela ficou: empurra uma célula, sem girá-la e sem atravessar parede.
+        let flow = self.footing(a.y as usize * W + a.x as usize);
+        if flow >= CURRENT && (self.tick + a.id as u64).is_multiple_of(CURRENT_EVERY) {
+            let (dx, dy) =
+                [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)][(flow - CURRENT) as usize];
+            if self.step_to(&a, a.x + dx, a.y + dy).flatten().is_some() {
+                (a.x, a.y, why.pushed) = (a.x + dx, a.y + dy, true);
+            }
         }
         (a, why)
     }
@@ -876,6 +916,9 @@ impl Sim {
             a.drift += (self.rnd(a.id, 2) * 2.0 - 1.0) * p.drift;
             self.ants[n] = a;
         }
+        if self.ground.contains(&THORNS) {
+            self.prick();
+        }
         self.fights.clear();
         if self.colonies.iter().any(|c| c.params.aggression > 0.0) {
             self.fight();
@@ -911,7 +954,27 @@ impl Sim {
                 *d = 0.0;
             }
         }
+        for (i, _) in self.ground.iter().enumerate().filter(|g| *g.1 == SAND) {
+            for c in &mut self.colonies {
+                c.home[i] *= SAND_KEEP;
+                c.food[i] *= SAND_KEEP;
+            }
+        }
         self.tick += 1;
+    }
+
+    /// Espinhos: cada formiga em cima deles pode morrer neste tick, e larga a comida.
+    fn prick(&mut self) {
+        let mut ants = std::mem::take(&mut self.ants);
+        ants.retain(|a| {
+            let i = a.y as usize * W + a.x as usize;
+            let dies = self.footing(i) == THORNS && self.rnd(a.id, 7) < THORN_DEATH;
+            if dies && a.carrying {
+                self.drop_food(i);
+            }
+            !dies
+        });
+        self.ants = ants;
     }
 
     /// Formigas inimigas em células vizinhas (3x3): a que age depois ataca com a chance da
@@ -985,7 +1048,7 @@ impl Sim {
             .collect()
     }
 
-    /// Troca o mapa, menos o ninho, e tira a lama. Ignora tamanho errado; valores inválidos viram vazio.
+    /// Troca o mapa, menos o ninho, e volta ao chão comum. Ignora tamanho errado; valores inválidos viram vazio.
     pub fn set_map(&mut self, map: &[u8]) {
         if map.len() != W * H {
             return;
@@ -993,7 +1056,7 @@ impl Sim {
         for c in &mut self.colonies {
             c.under.clear(); // era do mapa antigo
         }
-        self.mud.fill(false);
+        self.ground.fill(0);
         self.source.fill(false);
         for (i, &v) in map.iter().enumerate() {
             if matches!(self.cells[i], Cell::Nest(_)) {
@@ -1123,7 +1186,8 @@ impl Sim {
                 Cell::Nest(c) => 1000 + c as u64,
                 Cell::Food(n) => 3 + n as u64,
             });
-            mix(self.mud[i] as u64 | (self.source[i] as u64) << 1);
+            let g = self.ground[i] as u64;
+            mix((g & 1) | (self.source[i] as u64) << 1 | (g >> 1) << 2);
         }
         h
     }

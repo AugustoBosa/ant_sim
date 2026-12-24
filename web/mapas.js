@@ -1,5 +1,6 @@
 // Mapas prontos do simulador (?mapa=ponte). Desenho puro: o mesmo id dá sempre o mesmo mapa.
 export const W = 256, H = 144;
+const MUD = 1, SAND = 2, GRASS = 3, THORNS = 4, DOWN = 6; // tipos de chão (5 a 8 é correnteza: direita, baixo, esquerda e cima), no formato de App.set_ground
 const EMPTY = 0, WALL = 1, FOOD = 23; // formato de App.set_map: 3 + unidades por célula (20, como o pincel)
 
 /** Retângulo com as duas pontas incluídas. */
@@ -103,7 +104,14 @@ const mirror4 = (m) => {
 // Trilha que dura e formiga que quase não vagueia: sem isto, a trilha dos caminhos longos evapora antes de firmar.
 const LONG = { formigas: 1500, evaporation: 0.999, deposit: 0.002, turn: 0.5, noise: 0.05 };
 
-// nests: um por colônia. set: controles que fogem do padrão. mud: desenho da lama, numa camada à parte.
+/** Dois corredores iguais, em cima e embaixo de um bloco, levam à comida. */
+const twoWays = (m) => {
+  rect(m, 60, 0, 195, 143);
+  for (const [x0, y0, x1, y1] of [[60, 30, 195, 47], [60, 96, 195, 113], [60, 30, 77, 113], [178, 30, 195, 113]]) rect(m, x0, y0, x1, y1, EMPTY);
+  disc(m, 222, 72, 11);
+};
+
+// nests: um por colônia. set: controles que fogem do padrão. ground: desenho do chão (lama, areia...), numa camada à parte.
 export const MAPS = {
   ponte: {
     name: 'Ponte dupla', nests: [[28, 72]], set: { formigas: 1500 },
@@ -213,7 +221,31 @@ export const MAPS = {
       rect(m, 70, 107, 185, 124, EMPTY);
       disc(m, 212, 72, 8);
     },
-    mud(m) { rect(m, 88, 50, 167, 67); },
+    ground(m) { rect(m, 88, 50, 167, 67, MUD); },
+  },
+  areia: {
+    name: 'Corredor de areia', nests: [[34, 72]], set: { formigas: 1500 },
+    hint: 'Dois caminhos iguais, o de cima com areia, onde o cheiro some mais depressa. Veja a trilha se firmar embaixo.',
+    draw: twoWays,
+    ground(m) { rect(m, 78, 30, 177, 47, SAND); },
+  },
+  mato: {
+    name: 'Comida no mato', nests: [[128, 72]],
+    hint: 'Dois montes iguais, à mesma distância. No mato o sensor alcança a metade; veja o monte do campo aberto acabar primeiro.',
+    draw(m) { disc(m, 33, 72, 8); disc(m, 223, 72, 8); },
+    ground(m) { rect(m, 0, 0, 115, 143, GRASS); },
+  },
+  espinhos: {
+    name: 'Corredor de espinhos', nests: [[34, 72]], set: { formigas: 1500 },
+    hint: 'Dois caminhos iguais, o de cima com espinhos. A colônia perde formigas ali e passa a trazer a comida por baixo.',
+    draw: twoWays,
+    ground(m) { rect(m, 78, 30, 177, 47, THORNS); },
+  },
+  correnteza: {
+    name: 'Rio com correnteza', nests: [[40, 72]],
+    hint: 'A água empurra quem atravessa para baixo. Veja a trilha descer com o rio em vez de seguir a linha reta.',
+    draw(m) { disc(m, 216, 72, 11); },
+    ground(m) { rect(m, 104, 0, 151, 143, DOWN); },
   },
   corrida: {
     name: 'Corrida', nests: [[24, 36], [24, 107]],
@@ -265,7 +297,7 @@ export const MAPS = {
     name: 'Travessia do brejo', nests: [[9, 72]], set: LONG,
     hint: 'Labirinto de 12 × 7 com lama no meio. Veja a trilha passar quase toda pelas bordas secas, mesmo dando mais volta.',
     draw(m) { maze(m, 12, 7, 3, 14); disc(m, 245, 72, 7); },
-    mud(m) { rect(m, 85, 36, 170, 107); },
+    ground(m) { rect(m, 85, 36, 170, 107, MUD); },
   },
   rio: {
     name: 'Rio com ponte', nests: [[36, 72], [220, 72]], set: { aggression: 0.3 },
@@ -298,7 +330,7 @@ export const MAPS = {
     draw(m) {
       disc(m, 128, 72, 14);
     },
-    mud(m) { disc(m, 128, 72, 34, 1); },
+    ground(m) { disc(m, 128, 72, 34, MUD); },
   },
   quadrantes: {
     name: 'Quatro cantos', nests: [[30, 24], [225, 24], [30, 119], [225, 119]], set: { formigas: 800 },
@@ -318,10 +350,10 @@ export function buildMap(id) {
   return m;
 }
 
-/** Lama do mapa (0 ou 1 por célula), no formato de App.set_mud. */
-export function buildMud(id) {
+/** Chão do mapa (0 é o comum), no formato de App.set_ground. */
+export function buildGround(id) {
   const m = new Uint8Array(W * H);
-  MAPS[id].mud?.(m);
+  MAPS[id].ground?.(m);
   return m;
 }
 
@@ -332,7 +364,7 @@ export function startMap(App, id, seed, ants, nests = []) {
   const app = App.with_colonies(seed, 0, own.length);
   own.forEach((p, c) => app.move_nest(c, ...p));
   app.set_map(buildMap(id));
-  app.set_mud(buildMud(id));
+  app.set_ground(buildGround(id));
   nests.forEach((p, c) => { if (p && c < own.length) app.move_nest(c, ...p); });
   own.forEach((_, c) => app.set_colony_ants(c, ants));
   return app;

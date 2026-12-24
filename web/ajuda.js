@@ -28,7 +28,7 @@ const sweep = (t, low, high) => low + (high - low) * (0.5 - 0.5 * Math.cos(t * 0
 export const HELP = {
   raio: {
     title: 'Tamanho do pincel',
-    text: 'Raio, em células, do círculo que o pincel pinta a cada ponto do arraste. Raio 0 pinta uma célula só; 10 cobre uma mancha de 21 células de diâmetro. Serve para comida, parede e borracha.',
+    text: 'Raio, em células, do círculo que o pincel pinta a cada ponto do arraste. Raio 0 pinta uma célula só; 10 cobre uma mancha de 21 células de diâmetro. Serve para todos os pincéis.',
     low: 0, high: 10, unit: 'células', compare: null,
     diagram(c, w, h, t, ink) {
       const r = Math.round(sweep(t, 0, 10)), s = 6, cx = w / 2, cy = h / 2;

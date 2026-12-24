@@ -32,8 +32,12 @@
         <label><input type="radio" name="pincel" value="1"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="8" width="16" height="6" fill="currentColor"/></svg>Parede</label>
         <label><input type="radio" name="pincel" value="3"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h16M6 11h10M3 16h16"/></svg>Lama</label>
         <label><input type="radio" name="pincel" value="0"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5.5 16.5 11-11m-11 0 11 11"/></svg>Borracha</label>
+        <label title="A trilha some mais depressa"><input type="radio" name="pincel" value="4"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h.01M11 6h.01M18 6h.01M7.5 11h.01M14.5 11h.01M4 16h.01M11 16h.01M18 16h.01" stroke-width="3" stroke-linecap="round"/></svg>Areia</label>
+        <label title="O sensor alcança a metade"><input type="radio" name="pincel" value="5"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 18V9M11 18V4M17 18V9M8 18v-5M14 18v-5"/></svg>Mato</label>
+        <label title="A formiga pode morrer ali"><input type="radio" name="pincel" value="6"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 4 5 5m0-5L3 9m11-5 5 5m0-5-5 5M8.5 13l5 5m0-5-5 5"/></svg>Espinho</label>
+        <label title="Correnteza: arraste no sentido em que a água empurra"><input type="radio" name="pincel" value="7"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 5 5 6-5 6m8-12 5 6-5 6"/></svg>Corrente</label>
       </div>
-      <div class="field" data-help="raio"><label for="raio">Tamanho do pincel</label><output for="raio" class="num">3</output><input id="raio" type="range" min="0" max="10" value="3"></div>
+      <div class="field linha" data-help="raio"><label for="raio">Tamanho</label><input id="raio" type="range" min="0" max="10" value="3"><output for="raio" class="num">3</output></div>
     </section>
     <section>
       <h2>Colônias</h2>
@@ -136,7 +140,7 @@
     <h3>Rumo do ninho</h3>
     <ul><li data-ramo="unused">não usa</li><li data-ramo="used">puxa para lá</li><li data-ramo="blocked">parede: ignora</li></ul>
     <h3>Passo</h3>
-    <ul><li data-ramo="walked">anda</li><li data-ramo="wall">contorna parede</li><li data-ramo="border">borda: volta</li><li data-ramo="stuck">lama: espera</li><li data-ramo="yielded">deu passagem</li></ul>
+    <ul><li data-ramo="walked">anda</li><li data-ramo="wall">contorna parede</li><li data-ramo="border">borda: volta</li><li data-ramo="stuck">lama: espera</li><li data-ramo="yielded">deu passagem</li><li data-ramo="pushed">água empurra</li></ul>
   </div>
 </aside>
 

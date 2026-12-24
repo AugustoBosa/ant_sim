@@ -15,13 +15,13 @@ before(async () => {
 const COMIDA = 2, PAREDE = 1, LAMA = 3, BORRACHA = 0;
 
 test('refaz o desenho: comida sobre lama, lama sobre parede, borracha e bordas', () => {
-  const strokes = [[40, 40, 8, LAMA], [40, 40, 4, COMIDA], [80, 40, 6, PAREDE], [80, 40, 3, LAMA], [44, 40, 3, BORRACHA], [2, 2, 5, PAREDE], [255, 143, 4, COMIDA], [192, 36, 3, BORRACHA]];
+  const strokes = [[40, 40, 8, LAMA], [40, 40, 4, COMIDA], [80, 40, 6, PAREDE], [80, 40, 3, LAMA], [44, 40, 3, BORRACHA], [2, 2, 5, PAREDE], [255, 143, 4, COMIDA], [192, 36, 3, BORRACHA], [120, 90, 9, 5], [124, 92, 4, 6], [120, 90, 2, COMIDA], [60, 100, 5, 9], [62, 100, 3, 4], [150, 20, 4, 6], [150, 20, 2, PAREDE]];
   const start = () => { const a = new App(1, 0); a.paint(192, 36, 6, COMIDA); return a; };
   const a = start(), b = start(), d = createDrawing();
   for (const s of strokes) { a.paint(...s); d.mark(...s); }
   d.replay((...s) => b.paint(...s));
   assert.deepEqual(b.map(), a.map());
-  assert.deepEqual(b.render(), a.render()); // a lama só aparece no desenho
+  assert.deepEqual(b.render(), a.render()); // o chão só aparece no desenho
 });
 
 test('limpar: nada é refeito', () => {

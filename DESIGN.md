@@ -100,7 +100,7 @@ Controles com raio de 6px. Sobreimpressão: só a linha tracejada do percurso, t
 
 ## Components
 - **Botão**: borda preta 1.5px sobre papel; primário em `overprint`. Desabilitado = 55% de opacidade.
-- **Pincel**: quatro botões-rádio com ícone desenhado; o ativo vira `overprint`.
+- **Pincel**: oito botões-rádio em duas linhas, com ícone desenhado; o ativo vira `overprint`.
 - **Segmentado** (Todos/Comida/Casa/Nenhum): o ativo fica preto.
 - **Card da colônia**: popover sobre a coluna da direita (284px; no celular, preso embaixo), com perfil e sliders de uma colônia. Abre pela lista em Comportamento ou pelo botão no placar.
 - **Comparar colônias**: `<dialog>` com caixas para escolher as colônias e uma tabela: uma coluna por colônia, barra na cor dela em cada ajuste. Linha igual em todas fica em `ink-2`.
@@ -113,6 +113,7 @@ Controles com raio de 6px. Sobreimpressão: só a linha tracejada do percurso, t
 - **Lupa**: card no lugar do card da colônia; formiga e sensores em `overprint`, X em `--fight` onde o sensor bate na parede. Todos os ramos da decisão ficam visíveis, e o escolhido fica preto.
 - **Combate**: anel e ponto em `--fight` (vermelho) que somem em 0,7 s num canvas sobre o mapa; liga e desliga pelo botão Combates.
 - **Lama**: linhas horizontais, como o brejo dos mapas de orientação.
+- **Outros terrenos**: cada um com fundo claro e traço próprio, para não depender só da cor: pontos na areia, tufos verticais no mato, X nos espinhos, setas que andam no sentido da correnteza.
 - **Legenda**: Feromônios é um segmentado (Todos/Comida/Casa/Nenhum). Percursos é um botão `aria-pressed` com borda roxa; embaixo dele, a reta, a via e a força de cada percurso. Desligado fica riscado.
 - **Percurso**: reta ninho→comida tracejada; vias (células com `min(casa, comida)` alto, de `App.routes()`) em roxo translúcido num canvas sobre o mapa. Ambos são sobreimpressão.
 - **Placar**: barra de cor do time + número grande em Barlow Condensed + linha pequena com nome e formigas.

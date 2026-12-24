@@ -25,7 +25,11 @@ export default {
   'pincel.d1': 'Futter', 'pincel.d1d': 'Malt Futterhaufen. Jede Zelle hat mehrere Portionen; die Ameisen tragen jeweils eine.',
   'pincel.d2': 'Wand', 'pincel.d2d': 'Ameisen gehen nicht durch Wände, hinterlassen dort keinen Geruch und riechen nicht, was dahinter liegt. Wer an eine Wand stößt, folgt ihr, bis er sie umgangen hat.',
   'pincel.d4': 'Schlamm', 'pincel.d4d': 'Macht Ameisen dreimal langsamer. Sie bemerken den Schlamm nicht: Die Spur setzt sich meist auf dem schnellsten Weg fest, auch wenn er länger ist.',
-  'pincel.d3': 'Radierer', 'pincel.d3d': 'Löscht Futter, Wände und Schlamm. Nester löscht er nicht.',
+  'pincel.d5': 'Sand (<b>Areia</b>)', 'pincel.d5d': 'Der Geruch verfliegt dort schneller. Die Spur setzt sich eher auf normalem Boden fest.',
+  'pincel.d6': 'Hohes Gras (<b>Mato</b>)', 'pincel.d6d': 'Auf einer Graszelle reicht der Sensor nur halb so weit (mindestens 2 Zellen). Die Ameise braucht länger, um Spur und Futter zu finden.',
+  'pincel.d7': 'Dornen (<b>Espinho</b>)', 'pincel.d7d': 'In jedem Tick darauf stirbt die Ameise mit 0,2 % Wahrscheinlichkeit. Ihr Futter bleibt am Boden liegen.',
+  'pincel.d8': 'Strömung (<b>Corrente</b>)', 'pincel.d8d': 'Wasser, das die Ameise alle 2 Ticks um eine Zelle schiebt, in Richtung deines Ziehens. Durch Wände schiebt es nicht.',
+  'pincel.d3': 'Radierer', 'pincel.d3d': 'Löscht Futter, Wände und jedes Gelände. Nester löscht er nicht.',
   'pincel.cap': 'Live: alle paar Sekunden erscheint ein neuer Futterhaufen, und die Ameisen finden ihn.',
 
   'col.h': 'Kolonien',
@@ -86,7 +90,7 @@ export default {
   'foot.gh': 'Code auf GitHub',
 
   'help.raio.title': 'Pinselgröße',
-  'help.raio.text': 'Radius in Zellen des Kreises, den der Pinsel an jedem Punkt des Ziehens malt. Radius 0 malt eine einzige Zelle; 10 deckt einen Fleck von 21 Zellen Durchmesser. Gilt für Futter, Wand und Radierer.',
+  'help.raio.text': 'Radius in Zellen des Kreises, den der Pinsel an jedem Punkt des Ziehens malt. Radius 0 malt eine einzige Zelle; 10 deckt einen Fleck von 21 Zellen Durchmesser. Gilt für alle Pinsel.',
   'help.formigas.title': 'Ameisen pro Kolonie',
   'help.formigas.text': 'Wie viele Ameisen jede Kolonie hat. Mehr Ameisen erkunden mehr Gelände und verstärken Spuren schneller; wenige Ameisen brauchen lange, um Futter zu finden, und die Spuren verschwinden, bevor sie verstärkt werden.',
   'help.evaporation.title': 'Pheromon-Beständigkeit',

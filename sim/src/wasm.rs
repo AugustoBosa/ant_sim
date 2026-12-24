@@ -1,12 +1,12 @@
-use crate::{Brush, Cell, Sim, H, MAX_COLONIES, W};
+use crate::{Brush, Cell, Sim, CURRENT, GRASS, H, MAX_COLONIES, MUD, SAND, THORNS, W};
 use wasm_bindgen::prelude::*;
 
 /// Paleta de mapa de orientação (ver DESIGN.md): papel, paredes, comida, colônia azul (água)
 /// e laranja (curva de nível). Rastro = mistura do papel com a cor do rastro.
 struct Palette {
     paper: [f32; 3],
-    /// Lama: fundo e risco, em linhas alternadas como o brejo dos mapas de orientação.
-    mud: [[f32; 3]; 2],
+    /// Chão: fundo e traço da lama, da areia, do mato, dos espinhos e da correnteza.
+    ground: [[[f32; 3]; 2]; 5],
     wall: [u8; 3],
     food: [u8; 3],
     carry: [u8; 3],
@@ -21,7 +21,13 @@ struct Palette {
 
 const LIGHT: Palette = Palette {
     paper: [255.0, 255.0, 255.0],
-    mud: [[236.0, 230.0, 212.0], [190.0, 178.0, 142.0]],
+    ground: [
+        [[236.0, 230.0, 212.0], [190.0, 178.0, 142.0]],
+        [[251.0, 240.0, 205.0], [218.0, 184.0, 104.0]],
+        [[232.0, 236.0, 205.0], [150.0, 160.0, 88.0]],
+        [[248.0, 228.0, 226.0], [190.0, 92.0, 92.0]],
+        [[222.0, 234.0, 240.0], [112.0, 152.0, 174.0]],
+    ],
     wall: [26, 26, 26],
     food: [73, 164, 71],
     carry: [46, 122, 44],
@@ -44,7 +50,13 @@ const LIGHT: Palette = Palette {
 /// Mapa noturno: papel escuro, paredes cor de giz, cores das colônias mais claras.
 const DARK: Palette = Palette {
     paper: [27.0, 29.0, 26.0],
-    mud: [[44.0, 41.0, 32.0], [84.0, 76.0, 54.0]],
+    ground: [
+        [[44.0, 41.0, 32.0], [84.0, 76.0, 54.0]],
+        [[56.0, 48.0, 28.0], [122.0, 100.0, 48.0]],
+        [[40.0, 46.0, 26.0], [92.0, 104.0, 50.0]],
+        [[54.0, 34.0, 34.0], [148.0, 76.0, 76.0]],
+        [[30.0, 42.0, 50.0], [78.0, 112.0, 132.0]],
+    ],
     wall: [214, 207, 188],
     food: [108, 195, 106],
     carry: [150, 220, 140],
@@ -72,6 +84,33 @@ const DARK: Palette = Palette {
 fn mix(base: [f32; 3], to: [f32; 3], a: f32) -> [f32; 3] {
     let a = a.clamp(0.0, 1.0);
     [0, 1, 2].map(|k| base[k] + (to[k] - base[k]) * a)
+}
+
+/// Célula de traço (true) ou de fundo no desenho do chão `g` (de `MUD` em diante). As setas da
+/// correnteza andam com o tick, no sentido dela.
+fn hatch(g: u8, x: usize, y: usize, tick: u64) -> bool {
+    match g {
+        MUD => y.is_multiple_of(3),
+        SAND => y.is_multiple_of(3) && (x + y).is_multiple_of(4),
+        GRASS => x.is_multiple_of(3) && (y + x / 3 * 2) % 5 < 3,
+        THORNS => {
+            let (u, v) = (x % 5, y % 5);
+            u < 3 && v < 3 && (u == v || u + v == 2)
+        }
+        _ => {
+            const P: usize = 8;
+            let shift = (tick / 8) as usize % P;
+            // `along` cresce no sentido da correnteza; `across` é a distância ao meio da seta.
+            let (along, across) = match g - CURRENT {
+                0 => (x, y),
+                1 => (y, x),
+                2 => (W - x, y),
+                _ => (H - y, x),
+            };
+            let across = (across % P).abs_diff(3);
+            across < 3 && (along + across + P - shift).is_multiple_of(P)
+        }
+    }
 }
 
 #[wasm_bindgen]
@@ -118,11 +157,13 @@ impl App {
         }
     }
 
+    /// Pincel: 0 borracha, 1 parede, 2 comida, 3 lama, 4 areia, 5 mato, 6 espinhos, 7 a 10 correnteza
+    /// para a direita, baixo, esquerda e cima.
     pub fn paint(&mut self, x: i32, y: i32, r: i32, brush: u8) {
         let brush = match brush {
             1 => Brush::Wall,
             2 => Brush::Food,
-            3 => Brush::Mud,
+            3..=10 => Brush::Ground(brush - 2),
             _ => Brush::Erase,
         };
         self.sim.paint(x, y, r, brush);
@@ -198,9 +239,9 @@ impl App {
         self.sim.set_map(map);
     }
 
-    /// Lama, no mesmo formato W x H: diferente de 0 é lama.
-    pub fn set_mud(&mut self, mud: &[u8]) {
-        self.sim.set_mud(mud);
+    /// Chão, no mesmo formato W x H: os tipos do pincel menos 2 (1 é lama).
+    pub fn set_ground(&mut self, ground: &[u8]) {
+        self.sim.set_ground(ground);
     }
 
     pub fn set_regrow(&mut self, on: bool) {
@@ -232,7 +273,8 @@ impl App {
 
     /// Lupa: a formiga `id` e o que ela vai fazer no próximo tick. Vazio se ela morreu. Na ordem:
     /// x, y, rumo, carrega, idade, colônia, erro do rumo, ângulo dos sensores, leituras (3), alcances (3),
-    /// cheiro onde está, rumo escolhido (`Course`), vetor do ninho (`Homing`), passo (`Step`), próximo x e y.
+    /// cheiro onde está, rumo escolhido (`Course`), vetor do ninho (`Homing`), passo (`Step`), próximo x e y,
+    /// se a correnteza empurra, tipo de chão.
     pub fn inspect(&self, id: u32) -> Vec<f32> {
         let Some((a, next, why)) = self.sim.inspect(id) else {
             return Vec::new();
@@ -244,6 +286,10 @@ impl App {
         out.extend(why.reach);
         out.extend([why.here, why.course as u8 as f32, why.homing as u8 as f32]);
         out.extend([why.step as u8 as f32, next.x, next.y]);
+        out.extend([why.pushed as u8 as f32, {
+            let i = a.y as usize * W + a.x as usize;
+            self.sim.footing(i) as f32
+        }]);
         out
     }
 
@@ -271,10 +317,12 @@ impl App {
         } * show_home;
         let mut px = Vec::with_capacity(W * H * 4);
         for i in 0..W * H {
-            let ground = if self.sim.mud[i] {
-                p.mud[(i / W).is_multiple_of(3) as usize]
-            } else {
-                p.paper
+            let ground = match self.sim.ground[i] {
+                0 => p.paper,
+                g => {
+                    let line = hatch(g, i % W, i / W, self.sim.tick);
+                    p.ground[(g.min(CURRENT) - 1) as usize][line as usize]
+                }
             };
             let rgb = match self.sim.cells[i] {
                 Cell::Wall => p.wall,

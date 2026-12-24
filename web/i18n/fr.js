@@ -25,7 +25,11 @@ export default {
   'pincel.d1': 'Nourriture', 'pincel.d1d': 'Peint des tas de nourriture. Chaque case contient plusieurs portions ; les fourmis en emportent une à la fois.',
   'pincel.d2': 'Mur', 'pincel.d2d': 'Les fourmis ne traversent pas les murs, n’y laissent pas d’odeur et ne sentent pas ce qu’il y a de l’autre côté. Celle qui heurte un mur le longe jusqu’à le contourner.',
   'pincel.d4': 'Boue', 'pincel.d4d': 'Rend la fourmi trois fois plus lente. Elle ne remarque pas la boue : la piste tend à se fixer sur le chemin le plus rapide, même s’il est plus long.',
-  'pincel.d3': 'Gomme', 'pincel.d3d': 'Efface la nourriture, les murs et la boue. N’efface pas les nids.',
+  'pincel.d5': 'Sable (<b>Areia</b>)', 'pincel.d5d': 'L’odeur y disparaît plus vite. La piste tend à se fixer sur le sol ordinaire.',
+  'pincel.d6': 'Hautes herbes (<b>Mato</b>)', 'pincel.d6d': 'Sur une case d’herbe, le capteur porte moitié moins loin (2 cases au minimum). La fourmi met plus de temps à trouver piste et nourriture.',
+  'pincel.d7': 'Épines (<b>Espinho</b>)', 'pincel.d7d': 'À chaque tick passé dessus, la fourmi a 0,2 % de risque de mourir. La nourriture qu’elle portait reste au sol.',
+  'pincel.d8': 'Courant (<b>Corrente</b>)', 'pincel.d8d': 'Eau qui pousse la fourmi d’une case tous les 2 ticks, dans le sens de votre glissement. Elle ne pousse pas à travers les murs.',
+  'pincel.d3': 'Gomme', 'pincel.d3d': 'Efface la nourriture, les murs et tout terrain. N’efface pas les nids.',
   'pincel.cap': 'En direct : un nouveau tas de nourriture apparaît toutes les quelques secondes, et les fourmis le trouvent.',
 
   'col.h': 'Colonies',
@@ -86,7 +90,7 @@ export default {
   'foot.gh': 'Code sur GitHub',
 
   'help.raio.title': 'Taille du pinceau',
-  'help.raio.text': 'Rayon, en cases, du cercle que le pinceau peint à chaque point du glissement. Le rayon 0 peint une seule case ; 10 couvre une tache de 21 cases de diamètre. Vaut pour la nourriture, le mur et la gomme.',
+  'help.raio.text': 'Rayon, en cases, du cercle que le pinceau peint à chaque point du glissement. Le rayon 0 peint une seule case ; 10 couvre une tache de 21 cases de diamètre. Vaut pour tous les pinceaux.',
   'help.formigas.title': 'Fourmis par colonie',
   'help.formigas.text': 'Combien de fourmis a chaque colonie. Plus de fourmis explorent plus de terrain et renforcent les pistes plus vite ; peu de fourmis mettent du temps à trouver la nourriture et les pistes disparaissent avant d’être renforcées.',
   'help.evaporation.title': 'Persistance de la phéromone',

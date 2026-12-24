@@ -28,3 +28,32 @@ for (const [id, m] of Object.entries(MAPS)) {
     }
   });
 }
+
+// O que a frase de cada mapa de terreno promete, em 2 seeds.
+/** Comida que passa por cima (y < 72) e por baixo na faixa do meio do mapa, somada de 1500 a 3500 ticks. */
+function flow(app, ants) {
+  const n = [0, 0];
+  app.step(1500);
+  for (let t = 0; t < 2000; t += 50) {
+    app.step(50);
+    for (let id = 0; id < ants; id += 2) { const [x, y, , carrying] = app.inspect(id); if (carrying && x > 90 && x < 165) n[y < 72 ? 0 : 1]++; }
+  }
+  return n;
+}
+for (const [id, ants] of [['areia', 1500], ['espinhos', 1500], ['correnteza', 1000]]) {
+  test(`mapa ${id}: a comida vai por baixo`, () => {
+    for (const seed of [1, 2]) {
+      const app = startMap(App, id, seed, ants), [up, down] = flow(app, ants);
+      assert.ok(down > 2 * up, `seed ${seed}: ${up} em cima, ${down} embaixo`);
+      if (id === 'espinhos') assert.ok(app.ants_of(0) < ants);
+    }
+  });
+}
+test('mapa mato: o monte do campo aberto acaba primeiro', () => {
+  for (const seed of [1, 2]) {
+    const app = startMap(App, 'mato', seed, 1000), left = [0, 0];
+    app.step(1500);
+    app.map().forEach((v, i) => { if (v > 2) left[i % 256 < 128 ? 0 : 1] += v - 3; });
+    assert.ok(left[0] > 10 * left[1], `seed ${seed}: mato ${left[0]}, campo ${left[1]}`);
+  }
+});

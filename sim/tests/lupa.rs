@@ -8,7 +8,7 @@ fn world() -> Sim {
     s.paint(128, 72, 6, Brush::Food);
     s.paint(100, 60, 5, Brush::Wall);
     s.paint(100, 75, 4, Brush::Wall);
-    s.paint(150, 72, 8, Brush::Mud);
+    s.paint(150, 72, 8, Brush::Ground(MUD));
     s
 }
 

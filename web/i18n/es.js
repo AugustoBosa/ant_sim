@@ -25,7 +25,11 @@ export default {
   'pincel.d1': 'Comida', 'pincel.d1d': 'Pinta montones de comida. Cada celda tiene varias porciones; las hormigas llevan una cada vez.',
   'pincel.d2': 'Pared', 'pincel.d2d': 'Las hormigas no atraviesan las paredes, no dejan olor en ellas y no huelen lo que hay al otro lado. La que choca con una pared la sigue hasta rodearla.',
   'pincel.d4': 'Barro', 'pincel.d4d': 'Hace a la hormiga tres veces más lenta. Ella no nota el barro: el rastro tiende a fijarse en el camino más rápido, aunque sea más largo.',
-  'pincel.d3': 'Goma', 'pincel.d3d': 'Borra comida, paredes y barro. No borra los nidos.',
+  'pincel.d5': 'Arena (<b>Areia</b>)', 'pincel.d5d': 'El olor desaparece más rápido allí. El rastro tiende a fijarse en el suelo común.',
+  'pincel.d6': 'Hierba alta (<b>Mato</b>)', 'pincel.d6d': 'En una celda con hierba, el sensor alcanza la mitad (2 celdas como mínimo). La hormiga tarda más en hallar rastro y comida.',
+  'pincel.d7': 'Espinas (<b>Espinho</b>)', 'pincel.d7d': 'En cada tick sobre ellas, la hormiga tiene un 0,2% de probabilidad de morir. La comida que llevaba queda en el suelo.',
+  'pincel.d8': 'Corriente (<b>Corrente</b>)', 'pincel.d8d': 'Agua que empuja a la hormiga una celda cada 2 ticks, en el sentido de tu arrastre. No empuja a través de paredes.',
+  'pincel.d3': 'Goma', 'pincel.d3d': 'Borra comida, paredes y cualquier terreno. No borra los nidos.',
   'pincel.cap': 'En vivo: cada pocos segundos aparece un montón de comida nuevo, y las hormigas lo encuentran.',
 
   'col.h': 'Colonias',
@@ -86,7 +90,7 @@ export default {
   'foot.gh': 'Código en GitHub',
 
   'help.raio.title': 'Tamaño del pincel',
-  'help.raio.text': 'Radio, en celdas, del círculo que pinta el pincel en cada punto del arrastre. El radio 0 pinta una sola celda; 10 cubre una mancha de 21 celdas de diámetro. Sirve para comida, pared y goma.',
+  'help.raio.text': 'Radio, en celdas, del círculo que pinta el pincel en cada punto del arrastre. El radio 0 pinta una sola celda; 10 cubre una mancha de 21 celdas de diámetro. Sirve para todos los pinceles.',
   'help.formigas.title': 'Hormigas por colonia',
   'help.formigas.text': 'Cuántas hormigas tiene cada colonia. Más hormigas exploran más terreno y refuerzan los rastros más rápido; pocas hormigas tardan en encontrar la comida y los rastros desaparecen antes de reforzarse.',
   'help.evaporation.title': 'Persistencia de la feromona',

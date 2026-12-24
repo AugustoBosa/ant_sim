@@ -25,7 +25,11 @@ export default {
   'pincel.d1': 'Cibo', 'pincel.d1d': 'Dipinge mucchi di cibo. Ogni cella ha più porzioni; le formiche ne portano una alla volta.',
   'pincel.d2': 'Muro', 'pincel.d2d': 'Le formiche non attraversano i muri, non vi lasciano odore e non annusano ciò che sta dall’altra parte. Chi urta un muro lo segue finché non lo aggira.',
   'pincel.d4': 'Fango', 'pincel.d4d': 'Rende la formica tre volte più lenta. Lei non nota il fango: la pista tende a fissarsi sulla via più rapida, anche se è più lunga.',
-  'pincel.d3': 'Gomma', 'pincel.d3d': 'Cancella cibo, muri e fango. Non cancella i nidi.',
+  'pincel.d5': 'Sabbia (<b>Areia</b>)', 'pincel.d5d': 'Lì l’odore svanisce più in fretta. La pista tende a fissarsi sul terreno normale.',
+  'pincel.d6': 'Erba alta (<b>Mato</b>)', 'pincel.d6d': 'Su una cella d’erba il sensore arriva a metà distanza (almeno 2 celle). La formica impiega di più a trovare pista e cibo.',
+  'pincel.d7': 'Spine (<b>Espinho</b>)', 'pincel.d7d': 'A ogni tick lì sopra, la formica ha lo 0,2% di probabilità di morire. Il cibo che portava resta a terra.',
+  'pincel.d8': 'Corrente (<b>Corrente</b>)', 'pincel.d8d': 'Acqua che spinge la formica di una cella ogni 2 tick, nel verso del trascinamento. Non spinge attraverso i muri.',
+  'pincel.d3': 'Gomma', 'pincel.d3d': 'Cancella cibo, muri e qualsiasi terreno. Non cancella i nidi.',
   'pincel.cap': 'Dal vivo: ogni pochi secondi compare un nuovo mucchio di cibo, e le formiche lo trovano.',
 
   'col.h': 'Colonie',
@@ -86,7 +90,7 @@ export default {
   'foot.gh': 'Codice su GitHub',
 
   'help.raio.title': 'Dimensione del pennello',
-  'help.raio.text': 'Raggio, in celle, del cerchio che il pennello dipinge a ogni punto del trascinamento. Il raggio 0 dipinge una sola cella; 10 copre una macchia di 21 celle di diametro. Vale per cibo, muro e gomma.',
+  'help.raio.text': 'Raggio, in celle, del cerchio che il pennello dipinge a ogni punto del trascinamento. Il raggio 0 dipinge una sola cella; 10 copre una macchia di 21 celle di diametro. Vale per tutti i pennelli.',
   'help.formigas.title': 'Formiche per colonia',
   'help.formigas.text': 'Quante formiche ha ogni colonia. Più formiche esplorano più terreno e rinforzano le piste più in fretta; poche formiche ci mettono molto a trovare il cibo e le piste svaniscono prima di essere rinforzate.',
   'help.evaporation.title': 'Persistenza del feromone',
