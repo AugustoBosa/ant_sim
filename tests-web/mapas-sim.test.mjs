@@ -40,7 +40,7 @@ function flow(app, ants) {
   }
   return n;
 }
-for (const [id, ants] of [['areia', 1500], ['espinhos', 1500], ['correnteza', 1000]]) {
+for (const [id, ants] of [['areia', 1500], ['espinhos', 1500]]) {
   test(`mapa ${id}: a comida vai por baixo`, () => {
     for (const seed of [1, 2]) {
       const app = startMap(App, id, seed, ants), [up, down] = flow(app, ants);

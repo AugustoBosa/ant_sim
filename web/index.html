@@ -15,6 +15,18 @@
 <header class="top">
   <a class="logo" href="./">ant_sim</a>
   <nav class="nav" aria-label="Páginas"><a href="./" aria-current="page">Início</a><a href="sim.html">Simulação</a><a href="guia.html">Guia</a></nav>
+  <details class="menu lang">
+    <summary></summary>
+    <ul></ul>
+  </details>
+  <details class="menu acesso">
+    <summary title="Acessibilidade" aria-label="Acessibilidade"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="3.4" r="1.7"/><path d="M3.5 7.2 10 8.4l6.5-1.2M10 8.4v4M6.8 18l3.2-5.6 3.2 5.6"/></svg></summary>
+    <div role="group" aria-label="Acessibilidade">
+      <label class="check"><input type="checkbox" data-acesso="cores"><span>Modo daltônico<small>Cores mais fáceis de diferenciar.</small></span></label>
+      <label class="check"><input type="checkbox" data-acesso="contraste"><span>Mais contraste<small>Textos e linhas mais fortes.</small></span></label>
+      <label class="check"><input type="checkbox" data-acesso="movimento"><span>Menos movimento<small>Demonstrações paradas; o simulador abre em pausa.</small></span></label>
+    </div>
+  </details>
   <button class="theme" data-theme-toggle aria-label="Mapa noturno"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 12.5A7 7 0 0 1 7.5 4a7 7 0 1 0 8.5 8.5z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4"/></svg></button>
 </header>
 
@@ -32,7 +44,7 @@
       <table class="cd" aria-label="Para onde ir">
         <tr><td><a href="sim.html"><strong>Abrir a simulação</strong><span>Pinte comida e paredes, mude o comportamento, veja as rotas surgirem.</span></a></td></tr>
         <tr><td><a href="sim.html?colonias=2&amp;aggression=0.3"><strong>Duas colônias brigando</strong><span>Azul e laranja disputam a mesma comida; com agressividade, lutam.</span></a></td></tr>
-        <tr><td><a href="sim.html?mapa=ponte"><strong>Mapas prontos</strong><span>Labirintos, caverna, formigueiro, fortaleza: 28 mapas para 1 a 4 colônias.</span></a></td></tr>
+        <tr><td><a href="sim.html?mapa=ponte"><strong>Mapas prontos</strong><span>Labirintos, caverna, formigueiro, fortaleza: 27 mapas para 1 a 4 colônias.</span></a></td></tr>
         <tr><td><a href="guia.html"><strong>Ler o guia</strong><span>Como usar, tutoriais passo a passo e perguntas frequentes.</span></a></td></tr>
         <tr><td><a href="#como"><strong>Como funciona</strong><span>Três regras simples, explicadas abaixo.</span></a></td></tr>
       </table>

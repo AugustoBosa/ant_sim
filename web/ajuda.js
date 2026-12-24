@@ -1,5 +1,7 @@
 // Ajuda (?) de cada slider: texto, diagrama animado do mecanismo e, quando faz sentido,
 // duas mini-simulações reais lado a lado (valor baixo × alto). O guia reusa HELP e os diagramas.
+import { locale, t, tr } from './idioma.js';
+import { prefs, still } from './acesso.js';
 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const TAU = Math.PI * 2;
@@ -37,7 +39,7 @@ export const HELP = {
       for (let y = cy % s; y < h; y += s) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
       c.fillStyle = ink.green;
       for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r) c.fillRect(cx + dx * s - s / 2, cy + dy * s - s / 2, s, s);
-      label(c, `raio ${r}`, 10, 20, ink.ink);
+      label(c, tr('raio {n}', { n: r }), 10, 20, ink.ink);
     },
   },
   formigas: {
@@ -50,7 +52,7 @@ export const HELP = {
         const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1, y = (Math.sin(i * 78.233) * 12543.21 % 1 + 1) % 1;
         ant(c, 14 + x * (w - 28), 14 + y * (h - 28), i + t * 0.3, ink.blue);
       }
-      label(c, `${n * 10} formigas`, 10, 20, ink.ink);
+      label(c, tr('{n} formigas', { n: n * 10 }), 10, 20, ink.ink);
     },
   },
   evaporation: {
@@ -64,7 +66,7 @@ export const HELP = {
         c.globalAlpha = Math.pow(keep, age); c.fillStyle = ink.blue; c.fillRect(x, h / 2 - 5, 3, 10);
       }
       c.globalAlpha = 1; ant(c, x0 + 8, h / 2, 0, ink.ink);
-      label(c, `sobra ${(keep * 100).toFixed(1).replace('.', ',')}% por tick`, 10, 20, ink.ink);
+      label(c, tr('sobra {n}% por tick', { n: fmt(keep * 100, 1) }), 10, 20, ink.ink);
     },
   },
   deposit: {
@@ -78,7 +80,7 @@ export const HELP = {
       c.globalAlpha = 1; c.fillStyle = ink.blue;
       c.beginPath(); c.arc(x0, y, 9, 0, TAU); c.fill();
       ant(c, x1 + 8, y, 0, ink.ink);
-      label(c, `queda ${k.toFixed(3).replace('.', ',')} por tick`, 10, 20, ink.ink);
+      label(c, tr('queda {n} por tick', { n: fmt(k, 3) }), 10, 20, ink.ink);
     },
   },
   sensor_angle: {
@@ -94,7 +96,7 @@ export const HELP = {
       for (const s of [-1, 0, 1]) { c.beginPath(); c.arc(x + Math.cos(s * a) * d, y + Math.sin(s * a) * d, 4, 0, TAU); c.fill(); }
       c.beginPath(); c.strokeStyle = ink.ink2; c.arc(x, y, 26, -a, a); c.stroke();
       ant(c, x, y, 0, ink.ink);
-      label(c, `${a.toFixed(2).replace('.', ',')} rad`, x + 30, y - 4, ink.ink);
+      label(c, tr('{n} rad', { n: fmt(a, 2) }), x + 30, y - 4, ink.ink);
     },
   },
   sensor_dist: {
@@ -109,7 +111,7 @@ export const HELP = {
       c.setLineDash([]); c.fillStyle = ink.purple;
       for (const k of [-1, 0, 1]) { c.beginPath(); c.arc(x + Math.cos(k * 0.6) * d * s, y + Math.sin(k * 0.6) * d * s, 4, 0, TAU); c.fill(); }
       ant(c, x, y, 0, ink.ink);
-      label(c, `${Math.round(d)} células`, w - 10, 20, ink.ink, 'right');
+      label(c, tr('{n} células', { n: Math.round(d) }), w - 10, 20, ink.ink, 'right');
     },
   },
   turn: {
@@ -127,12 +129,12 @@ export const HELP = {
         x += Math.cos(a) * 3; y += Math.sin(a) * 3; c.lineTo(x, y);
       }
       c.stroke(); ant(c, x, y, a, ink.ink);
-      label(c, `giro ${k.toFixed(2).replace('.', ',')}`, w - 10, h - 10, ink.ink, 'right');
+      label(c, tr('giro {n}', { n: fmt(k, 2) }), w - 10, h - 10, ink.ink, 'right');
     },
   },
   aggression: {
     title: 'Agressividade',
-    text: 'Chance, a cada encontro com uma formiga inimiga vizinha, de atacar. Só vale com duas ou mais colônias. A que perde morre e larga a comida que carregava, que fica no mapa. Com crescimento ligado, cada formiga custa mais, então brigar demais esvazia a colônia.',
+    text: 'Chance, a cada encontro com uma formiga inimiga vizinha, de atacar. Só vale com duas ou mais colônias. A que perde morre e vira uma porção de comida no chão, junto com a que carregava. Com crescimento ligado, cada formiga custa mais, então brigar demais esvazia a colônia.',
     low: 0, high: 0.8, unit: '', digits: 2, compare: { param: 'aggression', duel: true },
     diagram(c, w, h, t, ink) {
       const p = sweep(t, 0, 0.8), phase = (t * 0.9) % 2, y = h / 2;
@@ -144,7 +146,7 @@ export const HELP = {
         c.strokeStyle = ink.purple; c.lineWidth = 2;
         for (let i = 0; i < 8; i++) { const a = i * TAU / 8; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * 6, y + Math.sin(a) * 6); c.lineTo(w / 2 + Math.cos(a) * 14, y + Math.sin(a) * 14); c.stroke(); }
       }
-      label(c, `chance de atacar: ${Math.round(p * 100)}%`, 10, 20, ink.ink);
+      label(c, tr('chance de atacar: {n}%', { n: Math.round(p * 100) }), 10, 20, ink.ink);
     },
   },
   noise: {
@@ -157,7 +159,7 @@ export const HELP = {
       let y = y0, last = [0, y0];
       for (let x = 0; x <= w - 20; x += 3) { y = y0 + wobble(x * 0.08 + t, 1) * r * 50; c.lineTo(x, y); last = [x, y]; }
       c.stroke(); ant(c, last[0], last[1], 0, ink.ink);
-      label(c, `ruído ${r.toFixed(2).replace('.', ',')}`, 10, 20, ink.ink);
+      label(c, tr('ruído {n}', { n: fmt(r, 2) }), 10, 20, ink.ink);
     },
   },
   drift: {
@@ -176,7 +178,7 @@ export const HELP = {
         x += Math.cos(a) * 2.2; y += Math.sin(a) * 2.2; c.lineTo(x, y);
       }
       c.stroke(); ant(c, x, y, a, ink.ink);
-      label(c, `erro ${d.toFixed(2).replace('.', ',')} rad/passo`, 10, 20, ink.ink);
+      label(c, tr('erro {n} rad/passo', { n: fmt(d, 2) }), 10, 20, ink.ink);
     },
   },
 };
@@ -188,18 +190,18 @@ export const inkColors = () => ({
 
 // Anima um diagrama num canvas enquanto `alive()` for verdadeiro.
 export function animate(canvas, draw, alive) {
-  const c = canvas.getContext('2d'), t0 = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const c = canvas.getContext('2d'), t0 = performance.now();
   (function frame(now) {
     if (!alive()) return;
     const dpr = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
     if (canvas.width !== w * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-    draw(c, w, h, still ? 2 : (now - t0) / 1000, inkColors());
+    draw(c, w, h, still() ? 2 : (now - t0) / 1000, inkColors());
     requestAnimationFrame(frame);
   })(t0);
 }
 
-const fmt = (v, d = 0) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt = (v, d = 0) => Number(v).toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // Uma mini-sim real com o parâmetro no valor dado.
 function mini(App, cfg, value) {
@@ -207,6 +209,7 @@ function mini(App, cfg, value) {
   if (cfg.duel) a.paint(128, 72, 8, 2); else a.paint(192, 36, 6, 2);
   if (cfg.param !== 'ants') a.set_param(cfg.param, value);
   a.set_dark(document.documentElement.dataset.theme === 'dark');
+  a.set_cvd(prefs.cores);
   a.step(250);
   return a;
 }
@@ -220,22 +223,27 @@ export function mountHelp(App) {
     const btn = document.createElement('button');
     Object.assign(btn, { className: 'help', textContent: '?', type: 'button' });
     btn.setAttribute('popovertarget', id);
-    btn.setAttribute('aria-label', `Ajuda: ${h.title}`);
-    field.querySelector('output').after(btn);
+        field.querySelector('output').after(btn);
 
     const pop = document.createElement('div');
     Object.assign(pop, { id, className: 'pop' });
     pop.setAttribute('popover', '');
     pop.setAttribute('role', 'dialog');
-    pop.setAttribute('aria-label', h.title);
-    const range = `${fmt(h.low, h.digits)} × ${fmt(h.high, h.digits)}${h.unit ? ` ${h.unit}` : ''}`;
-    pop.innerHTML = `<header><h3>${h.title}</h3><button class="close" popovertarget="${id}" popovertargetaction="hide" aria-label="Fechar"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 3 10 10M13 3 3 13"/></svg></button></header>
-      <p>${h.text}</p>
-      <h4>Como funciona</h4><canvas class="diagram" aria-label="Diagrama animado: ${h.title}"></canvas>
-      ${h.compare ? `<h4>Na simulação real: ${range}</h4><div class="pair">
-        <figure><canvas width="256" height="144" aria-label="Simulação com valor baixo"></canvas><figcaption><b>${fmt(h.low, h.digits)}</b> ${h.unit}</figcaption></figure>
-        <figure><canvas width="256" height="144" aria-label="Simulação com valor alto"></canvas><figcaption><b>${fmt(h.high, h.digits)}</b> ${h.unit}</figcaption></figure></div>`
-        : '<h4>Na simulação real</h4><p>Este controle não muda o comportamento das formigas, só o pincel; por isso não há comparação.</p>'}`;
+    const fill = () => {
+    const title = t(`help.${key}.title`, h.title), unit = h.unit && tr(h.unit);
+    btn.setAttribute('aria-label', `${tr('Ajuda')}: ${title}`);
+    pop.setAttribute('aria-label', title);
+    const range = `${fmt(h.low, h.digits)} × ${fmt(h.high, h.digits)}${unit ? ` ${unit}` : ''}`;
+    pop.innerHTML = `<header><h3>${title}</h3><button class="close" popovertarget="${id}" popovertargetaction="hide" aria-label="${tr('Fechar')}"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 3 10 10M13 3 3 13"/></svg></button></header>
+      <p>${t(`help.${key}.text`, h.text)}</p>
+      <h4>${tr('Como funciona')}</h4><canvas class="diagram" aria-label="${tr('Diagrama animado')}: ${title}"></canvas>
+      ${h.compare ? `<h4>${tr('Na simulação real')}: ${range}</h4><div class="pair">
+        <figure><canvas width="256" height="144" aria-label="${tr('Simulação com valor baixo')}"></canvas><figcaption><b>${fmt(h.low, h.digits)}</b> ${unit}</figcaption></figure>
+        <figure><canvas width="256" height="144" aria-label="${tr('Simulação com valor alto')}"></canvas><figcaption><b>${fmt(h.high, h.digits)}</b> ${unit}</figcaption></figure></div>`
+        : `<h4>${tr('Na simulação real')}</h4><p>${tr('Este controle não muda o comportamento das formigas, só o pincel; por isso não há comparação.')}</p>`}`;
+    };
+    fill();
+    addEventListener('idioma', fill);
     document.body.append(pop);
 
     let open = false, apps = [];
@@ -249,7 +257,7 @@ export function mountHelp(App) {
       const frame = () => {
         if (!open || !apps.length) return;
         apps.forEach((a, i) => {
-          a.step(2);
+          if (!still()) a.step(2);
           a.set_dark(document.documentElement.dataset.theme === 'dark');
           ctxs[i].putImageData(new ImageData(new Uint8ClampedArray(a.render()), 256, 144), 0, 0);
         });

@@ -38,6 +38,7 @@ fn sem_comida_a_colonia_morre() {
     s.set_param("upkeep", 0.01);
     rodar(&mut s, 2000);
     assert_eq!(s.ants().len(), 0);
+    assert!(s.food_left() > 0, "os corpos ficam no chão como comida");
 }
 
 #[test]

@@ -2,6 +2,7 @@
 import { isDark } from './site.js';
 import { course, overprint } from './percurso.js';
 import { HELP, animate } from './ajuda.js';
+import { prefs, still } from './acesso.js';
 
 for (const cv of document.querySelectorAll('[data-diagram]')) {
   const h = HELP[cv.dataset.diagram];
@@ -22,12 +23,16 @@ try {
   food();
   app.set_dark(isDark());
   app.step(400); // já abre com rotas formadas
-  addEventListener('theme', (e) => app.set_dark(e.detail));
+  app.set_cvd(prefs.cores);
+  let dirty = true; // parada, só redesenha quando algo muda
+  addEventListener('theme', (e) => { app.set_dark(e.detail); dirty = true; });
+  addEventListener('acesso', () => { app.set_cvd(prefs.cores); dirty = true; });
   let n = 0, visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
   (function frame() {
-    if (visible) {
-      app.step(2);
+    if (visible && (dirty || !still())) {
+      if (!still()) app.step(2);
+      dirty = false;
       ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), 256, 144), 0, 0);
       if (n-- <= 0) {
         // Um monte acabou: repõe a comida, senão o mapa ao vivo fica vazio em segundos.

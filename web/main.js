@@ -9,10 +9,12 @@ import { createDrawing } from './desenho.js';
 import { createModel, controls, camera } from './maquete.js';
 import { createHistory, chart, pointAt } from './grafico.js';
 import { read, doing, reading, drawLens, drawFocus } from './lupa.js';
+import { locale, tr, translate } from './idioma.js';
+import { prefs, still } from './acesso.js';
 
 const $ = (id) => document.getElementById(id);
 const params = [...document.querySelectorAll('[data-param]')];
-const fmt = (n, d = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt = (n, d = 0) => n.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 
 for (const [label, many] of [['Uma colônia', false], ['Várias colônias', true]]) {
   const group = document.createElement('optgroup');
@@ -22,7 +24,7 @@ for (const [label, many] of [['Uma colônia', false], ['Várias colônias', true
 }
 function pickMap(id) {
   $('mapa').value = id;
-  $('mapa-hint').textContent = id && MAPS[id].hint;
+  $('mapa-hint').textContent = id && tr(MAPS[id].hint);
 }
 /** Escolhe o mapa e volta os controles ao padrão, com os ajustes dele. Seed, velocidade e pincel ficam. */
 function useMap(id) {
@@ -54,6 +56,8 @@ for (const el of document.querySelectorAll('input[type=range]')) {
   el.addEventListener('input', () => showOut(el));
   showOut(el);
 }
+// Lido pelo leitor de tela. O espaço no fim alterna para a mesma frase ser lida de novo.
+const announce = (text) => { $('anuncio').textContent = text + ($('anuncio').textContent === text ? ' ' : ''); };
 
 // Legenda do rodapé liga/desliga cada camada da sobreimpressão; a escolha fica salva.
 const layers = { legs: true, fights: true, ...JSON.parse(localStorage.getItem('camadas') || '{}') };
@@ -68,13 +72,13 @@ for (const b of document.querySelectorAll('[data-layer]')) {
 }
 
 // Colunas recolhidas: a escolha fica salva. Em tela cheia as duas somem, mas os botões ainda as abrem.
-const bars = { esq: 'da esquerda', dir: 'da direita' };
+const bars = { esq: ['Recolher a coluna da esquerda', 'Mostrar a coluna da esquerda'], dir: ['Recolher a coluna da direita', 'Mostrar a coluna da direita'] };
 const saved = JSON.parse(localStorage.getItem('barras') || '{}');
 function showBar(k, on) {
   document.body.classList.toggle(`sem-${k}`, !on);
   const b = $(`ver-${k}`);
   b.setAttribute('aria-expanded', on);
-  b.title = `${on ? 'Recolher' : 'Mostrar'} a coluna ${bars[k]}`;
+  b.title = tr(bars[k][on ? 0 : 1]);
   b.setAttribute('aria-label', b.title);
 }
 const isFull = () => document.body.classList.contains('cheia');
@@ -91,7 +95,7 @@ for (const k in bars) {
 function setFull(on) {
   document.body.classList.toggle('cheia', on);
   $('cheia').setAttribute('aria-pressed', on);
-  $('cheia').title = on ? 'Sair da tela cheia (F)' : 'Tela cheia (F)';
+  $('cheia').title = on ? tr('Sair da tela cheia (F)') : tr('Tela cheia (F)');
   for (const k in bars) showBar(k, !on && (saved[k] ?? true));
 }
 // O iPhone não tem tela cheia para páginas: lá, só recolhe os painéis.
@@ -101,6 +105,17 @@ $('cheia').onclick = async () => {
   try { await (on ? document.documentElement.requestFullscreen?.() : document.fullscreenElement && document.exitFullscreen()); } catch { /* recusada pelo navegador: ficam os painéis recolhidos */ }
 };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFull(false); });
+// Textos escritos pelo JS, refeitos quando o idioma muda.
+function relabel() {
+  for (const k in bars) showBar(k, !document.body.classList.contains(`sem-${k}`));
+  $('cheia').title = isFull() ? tr('Sair da tela cheia (F)') : tr('Tela cheia (F)');
+  for (const o of $('velocidade').options) o.textContent = `${Number(o.value).toLocaleString(locale())}×`;
+  for (const el of document.querySelectorAll('input[type=range]')) showOut(el);
+  pickMap($('mapa').value);
+}
+addEventListener('idioma', relabel);
+relabel();
+
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('comparar').open || e.target.matches('select, input[type=number]')) return;
   if (e.key.toLowerCase() === 'f') $('cheia').click();
@@ -115,9 +130,10 @@ try {
   await init();
   start(App);
   mountHelp(App);
+  translate(); // o que foi criado em português
 } catch (e) {
   $('info').textContent = '';
-  $('erro').textContent = `Não foi possível carregar a simulação: ${e.message}. Recarregue a página; se continuar, o navegador pode não ter suporte a WebAssembly.`;
+  $('erro').textContent = tr('Não foi possível carregar a simulação: {erro}. Recarregue a página; se continuar, o navegador pode não ter suporte a WebAssembly.', { erro: e.message });
 }
 
 function start(App) {
@@ -126,14 +142,13 @@ function start(App) {
   // Ninhos movidos pelo usuário (ou vindos da URL): sobrevivem a "Reiniciar" e à troca de colônias.
   const kept = [0, 1, 2, 3].map((c) => (preset[`n${c}x`] !== undefined && preset[`n${c}y`] !== undefined ? [preset[`n${c}x`], preset[`n${c}y`]] : null));
   let history; // comida entregue por colônia ao longo do tempo
-  let app, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0, first = [], born = 0; // first: tick da 1ª entrega de cada colônia; born: formigas no início
+  let app, seed = 0, paused = still(), frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0, first = [], born = 0; // first: tick da 1ª entrega de cada colônia; born: formigas no início
   let marks = []; // combates recentes: [célula, instante]
   const drawing = createDrawing(); // o que o usuário pintou: refeito a cada "Reiniciar"
 
   const draw = (x, y, r, brush) => app.paint(x, y, r, brush);
-  const HILL = 11, CURRENT = 7; // pincel da correnteza: 7 a 10 são direita, baixo, esquerda e cima
-  let flow = 0; // sentido do último arraste
-  const brush = () => { const b = Number(document.querySelector('[name=pincel]:checked').value); return b === CURRENT ? CURRENT + flow : b; };
+  const HILL = 7;
+  const brush = () => Number(document.querySelector('[name=pincel]:checked').value);
   const view = () => Number(document.querySelector('[name=feromonio]:checked').value);
   const count = () => Number($('colonias').value);
   const two = () => count() > 1; // há competição (combate, nomes por cor)
@@ -151,10 +166,11 @@ function start(App) {
 
   $('perfil').append(...Object.entries(PROFILES).map(([id, p]) => new Option(p.name, id)), new Option('Personalizada', '', false, false));
   $('perfil').lastChild.hidden = true;
-  const title = (c) => NAMES[c][0].toUpperCase() + NAMES[c].slice(1);
+  const TITLES = ['Azul', 'Laranja', 'Verde-água', 'Ocre'], title = (c) => tr(TITLES[c]);
+  const profileName = (v) => tr(PROFILES[profileOf(v)]?.name ?? 'Personalizada');
   for (let c = 0; c < 4; c++) {
     const b = document.createElement('button');
-    b.innerHTML = `<i class="sw ${SW[c]}"></i><b>${title(c)}</b><span></span>`;
+    b.innerHTML = `<i class="sw ${SW[c]}"></i><b>${TITLES[c]}</b><span></span>`;
     $('lista').append(b);
     for (const el of [b, $('cfg' + c)]) { el.dataset.card = c; el.onclick = () => openCard(opened === c ? -1 : c); }
   }
@@ -194,24 +210,24 @@ function start(App) {
     const a = watched === null ? null : read(app.inspect(watched)), css = getComputedStyle(document.documentElement), color = (k) => css.getPropertyValue(k).trim();
     const colors = { focus: color('--purple'), wall: color('--fight'), paper: color('--row'), body: color('--ink') };
     drawFocus($('foco').getContext('2d'), a, colors);
-    $('lupa-nome').textContent = watched === null ? 'Lupa' : `Formiga ${watched + 1}`;
+    $('lupa-nome').textContent = watched === null ? tr('Lupa') : tr('Formiga {n}', { n: watched + 1 });
     for (const id of ['lupa-meta', 'leituras', 'arvore', 'um-tick']) $(id).hidden = !a;
-    if (!a) { $('lupa-faz').textContent = `${watched === null ? 'Nenhuma formiga aqui.' : 'Esta formiga morreu.'} Clique em outra no mapa.`; return; }
+    if (!a) { $('lupa-faz').textContent = watched === null ? tr('Nenhuma formiga aqui. Clique em outra no mapa.') : tr('Esta formiga morreu. Clique em outra no mapa.'); return; }
     $('lupa-cor').className = `sw ${SW[a.colony]}`;
     drawLens($('lente').getContext('2d'), canvas, a, colors);
     $('lupa-faz').textContent = doing(a);
-    $('lupa-meta').textContent = `${a.carrying ? 'Pegou comida' : 'Saiu do ninho'} há ${fmt(a.age)} ticks · desvio ${fmt(Math.abs(a.drift), 2)}${a.ground ? ` · ${a.ground}` : ''}`;
+    $('lupa-meta').textContent = `${tr(a.carrying ? 'Pegou comida há {n} ticks' : 'Saiu do ninho há {n} ticks', { n: fmt(a.age) })} · ${tr('desvio {n}', { n: fmt(Math.abs(a.drift), 2) })}${a.ground ? ` · ${tr(a.ground)}` : ''}`;
     const values = [...a.sensors.map((s) => s.value), a.here], stuck = a.course === 'stuck';
     [...$('leituras').querySelectorAll('dd')].forEach((dd, i) => {
       dd.textContent = stuck ? '—' : reading(values[i], a.carrying);
       dd.previousElementSibling.style.setProperty('--v', `${stuck ? 0 : 100 * Math.min(1, Math.max(0, values[i]))}%`);
     });
-    const on = new Set([a.course, ...(stuck ? [] : [a.homing, a.step]), yielded && 'yielded', a.pushed && 'pushed', a.ran && 'ran']);
+    const on = new Set([a.course, ...(stuck ? [] : [a.homing, a.step]), yielded && 'yielded', a.ran && 'ran']);
     for (const li of $('arvore').querySelectorAll('li')) li.classList.toggle('on', on.has(li.dataset.ramo));
   }
 
   // Comparar: escolhe as colônias e mostra perfil, ajustes e resultados delas lado a lado.
-  $('escolha').innerHTML = NAMES.map((_, c) => `<label class="check"><input type="checkbox" value="${c}" checked><i class="sw ${SW[c]}"></i>${title(c)}</label>`).join('');
+  $('escolha').innerHTML = NAMES.map((_, c) => `<label class="check"><input type="checkbox" value="${c}" checked><i class="sw ${SW[c]}"></i>${TITLES[c]}</label>`).join('');
   const picks = [...$('escolha').querySelectorAll('input')];
   for (const b of document.querySelectorAll('[data-comparar]')) b.onclick = () => { $('comparar').showModal(); compare(); };
   $('escolha').onchange = compare;
@@ -228,21 +244,21 @@ function start(App) {
   function compare() {
     const on = picks.filter((p) => p.checked && Number(p.value) < count()).map((p) => Number(p.value));
     $('grafico').hidden = on.length < 2;
-    if (on.length < 2) { $('comparacao').innerHTML = '<p>Escolha pelo menos duas colônias.</p>'; return; }
+    if (on.length < 2) { $('comparacao').innerHTML = `<p>${tr('Escolha pelo menos duas colônias.')}</p>`; return; }
     // Linha igual em todas fica apagada: o destaque é o que difere.
     const line = (label, cells, extra = () => '') => `<tr${new Set(cells).size > 1 ? '' : ' class="igual"'}><th scope="row">${label}</th>${cells.map((v, i) => `<td>${v}${extra(on[i])}</td>`).join('')}</tr>`;
     const group = (name, rows) => `<tbody><tr><th colspan="${on.length + 1}" scope="rowgroup">${name}</th></tr>${rows.join('')}</tbody>`;
     $('comparacao').innerHTML = `<table style="--n:${on.length}"><thead><tr><td></td>${on.map((c) => `<th scope="col"><i class="sw ${SW[c]}"></i> ${title(c)}</th>`).join('')}</tr></thead>`
-      + group('Comportamento', [
-        line('Perfil', on.map((c) => PROFILES[profileOf(vals[c])]?.name ?? 'Personalizada')),
+      + group(tr('Comportamento'), [
+        line(tr('Perfil'), on.map((c) => profileName(vals[c]))),
         ...params.map((el) => line(document.querySelector(`label[for="${el.id}"]`).textContent, on.map((c) => fmt(vals[c][el.id], Number(el.dataset.digits || 0))),
           (c) => `<i class="barra"><i class="sw ${SW[c]}" style="width:${100 * (vals[c][el.id] - el.min) / (el.max - el.min)}%"></i></i>`)),
       ])
-      + group('Resultado até agora', [
-        line('Comida entregue', on.map((c) => fmt(app.collected_by(c)))),
-        line('Formigas', on.map((c) => fmt(app.ants_of(c)))),
-        ...($('soldados').checked ? [line('Soldados', on.map((c) => fmt(app.soldiers_of(c))))] : []),
-        line('1ª entrega (tick)', on.map((c) => (first[c] ? fmt(first[c]) : '—'))),
+      + group(tr('Resultado até agora'), [
+        line(tr('Comida entregue'), on.map((c) => fmt(app.collected_by(c)))),
+        line(tr('Formigas'), on.map((c) => fmt(app.ants_of(c)))),
+        ...($('soldados').checked ? [line(tr('Soldados'), on.map((c) => fmt(app.soldiers_of(c))))] : []),
+        line(tr('1ª entrega (tick)'), on.map((c) => (first[c] ? fmt(first[c]) : '—'))),
       ]) + '</table>';
     plot(on);
   }
@@ -254,7 +270,7 @@ function start(App) {
     picks.forEach((p, c) => { p.parentElement.hidden = c >= count(); });
     [...$('lista').children].forEach((b, c) => {
       b.hidden = c >= count();
-      b.lastChild.textContent = PROFILES[profileOf(vals[c])]?.name ?? 'Personalizada';
+      b.lastChild.textContent = profileName(vals[c]);
     });
     for (const b of document.querySelectorAll('[data-card]')) b.setAttribute('aria-expanded', Number(b.dataset.card) === opened);
     const v = valsOf(Math.max(opened, 0));
@@ -264,7 +280,7 @@ function start(App) {
     $('card-cor').className = `sw ${SW[opened]}`;
     $('card-nome').textContent = title(opened);
     $('perfil').value = id ?? '';
-    $('perfil-hint').textContent = PROFILES[id]?.hint ?? 'Valores escolhidos por você.';
+    $('perfil-hint').textContent = tr(PROFILES[id]?.hint ?? 'Valores escolhidos por você.');
   }
   const applyParams = (c) => { for (const k of PARAMS) app.set_colony_param(c, k, valsOf(c)[k]); };
   $('perfil').onchange = (e) => {
@@ -290,6 +306,7 @@ function start(App) {
     app.set_rain($('chuva').checked);
     app.set_soldiers($('soldados').checked);
     app.set_dark(isDark());
+    app.set_cvd(prefs.cores);
     app.set_view(view());
     if (!map) {
       // Comida inicial: no meio, à mesma distância dos dois ninhos; com 1 colônia, a meio caminho da borda.
@@ -318,16 +335,10 @@ function start(App) {
     const box = canvas.getBoundingClientRect();
     const x = Math.floor((e.clientX - box.left) * canvas.width / box.width);
     const y = Math.floor((e.clientY - box.top) * canvas.height / box.height);
-    const [x0, y0] = from ? [lastX, lastY] : [x, y], water = brush() >= CURRENT && brush() < HILL, land = [0, HILL].includes(brush()) && app.heights();
-    if (water && from) {
-      // O sentido é o do arraste. Espera 3 células, para um tremor da mão não o trocar.
-      const dx = x - x0, dy = y - y0;
-      if (Math.hypot(dx, dy) < 3) return;
-      flow = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3);
-    }
+    const [x0, y0] = from ? [lastX, lastY] : [x, y], land = [0, HILL].includes(brush()) && app.heights();
     // Preenche a linha desde o último ponto, para um arraste rápido não deixar buracos.
     const steps = Math.max(Math.abs(x - x0), Math.abs(y - y0), 1);
-    for (let i = water ? 0 : 1; i <= steps; i++) { // a água repinta o começo, já no sentido certo
+    for (let i = 1; i <= steps; i++) {
       const at = [Math.round(x0 + (x - x0) * i / steps), Math.round(y0 + (y - y0) * i / steps), Number($('raio').value), brush()];
       draw(...at);
       if (brush() !== HILL) drawing.mark(...at);
@@ -365,15 +376,41 @@ function start(App) {
     else canvas.style.cursor = nestAt(e) >= 0 ? 'grab' : '';
   });
   canvas.addEventListener('pointerup', () => { grab = -1; canvas.style.cursor = ''; });
+  // Teclado: com o mapa em foco, as setas movem uma mira e o Enter faz o que o clique faria ali.
+  const aim = [W / 2, H / 2];
+  const atAim = () => { const b = canvas.getBoundingClientRect(); return { clientX: b.left + (aim[0] + 0.5) * b.width / W, clientY: b.top + (aim[1] + 0.5) * b.height / H }; };
+  const showAim = () => { $('mira').style.left = `${100 * (aim[0] + 0.5) / W}%`; $('mira').style.top = `${100 * (aim[1] + 0.5) / H}%`; };
+  const summary = () => [...Array(count()).keys()].map((c) => tr('{nome}: {entregue} de comida entregue, {vivas} formigas.', { nome: two() ? title(c) : tr('Colônia'), entregue: fmt(app.collected_by(c)), vivas: fmt(app.ants_of(c)) })).join(' ');
+  showAim();
+  canvas.addEventListener('focus', () => { if (canvas.matches(':focus-visible')) announce(`${paused ? tr('Em pausa.') : tr('Rodando.')} ${summary()}`); });
+  canvas.addEventListener('blur', () => { grab = -1; });
+  canvas.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const [dx, dy] = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key] ?? [0, 0];
+    if (dx || dy) {
+      e.preventDefault();
+      if (e.shiftKey && grab < 0 && !lensOn()) paint(atAim(), false); // começo da linha
+      aim[0] = Math.min(W - 1, Math.max(0, aim[0] + dx)); aim[1] = Math.min(H - 1, Math.max(0, aim[1] + dy));
+      showAim();
+      if (grab >= 0) moveNest(atAim()); else if (e.shiftKey && !lensOn()) paint(atAim(), true);
+    } else if (e.key === 'Enter' && !e.repeat) {
+      if (lensOn()) { watched = app.ant_near(...aim, 300) ?? watched; yielded = false; const a = read(app.inspect(watched ?? 0)); if (a) announce(doing(a)); return; }
+      if (grab >= 0) { grab = -1; announce(tr('Ninho solto.')); return; }
+      grab = nestAt(atAim());
+      if (grab >= 0) { announce(tr('Ninho na mão: mova com as setas e solte com Enter.')); return; }
+      paint(atAim(), false);
+      announce(`${tr('Pintou')}: ${document.querySelector('[name=pincel]:checked').parentElement.textContent.trim()}`);
+    }
+  });
   function showPause() {
-    const label = paused ? 'Continuar' : 'Pausar', mini = $('pausa-mini');
+    const label = paused ? tr('Continuar') : tr('Pausar'), mini = $('pausa-mini');
     $('pausa').querySelector('span').textContent = label;
     $('pausa').querySelector('svg').innerHTML = paused ? '<path d="M4 2.5v11l9-5.5z"/>' : '<rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/>';
     mini.replaceChildren($('pausa').querySelector('svg').cloneNode(true));
     mini.setAttribute('aria-label', label);
-    $('pausa').title = mini.title = `${label} (espaço)`;
+    $('pausa').title = mini.title = `${label} (${tr('espaço')})`;
   }
-  $('pausa').onclick = $('pausa-mini').onclick = () => { paused = !paused; showPause(); };
+  $('pausa').onclick = $('pausa-mini').onclick = () => { paused = !paused; showPause(); announce(paused ? tr('Em pausa.') : tr('Rodando.')); };
   showPause();
   const clearDrawing = () => { drawing.clear(); $('limpar').disabled = true; };
   $('limpar').onclick = () => { clearDrawing(); reset(); };
@@ -389,13 +426,13 @@ function start(App) {
     return new URL(presetUrl(diff(now, base)), location.href).href;
   }
   $('copiar').onclick = async () => {
-    try { await navigator.clipboard.writeText(link()); } catch { prompt('Copie o link:', link()); return; }
-    $('copiar').textContent = 'Link copiado';
+    try { await navigator.clipboard.writeText(link()); } catch { prompt(tr('Copie o link:'), link()); return; }
+    $('copiar').textContent = tr('Link copiado');
     clearTimeout(link.t);
-    link.t = setTimeout(() => { $('copiar').textContent = 'Copiar link'; }, 2000);
+    link.t = setTimeout(() => { $('copiar').textContent = tr('Copiar link'); }, 2000);
   };
   $('feromonio').onchange = () => app.set_view(view());
-  $('reiniciar').onclick = reset;
+  $('reiniciar').onclick = () => { reset(); announce(tr('Simulação reiniciada.')); };
   $('mapa').onchange = (e) => {
     useMap(e.target.value);
     showOut($('formigas'));
@@ -419,6 +456,8 @@ function start(App) {
   for (const el of params) el.addEventListener('input', () => setParam(el));
   addEventListener('theme', (e) => { app.set_dark(e.detail); n = 0; });
   addEventListener('camadas', () => { n = 0; });
+  addEventListener('acesso', () => { app.set_cvd(prefs.cores); n = 0; });
+  addEventListener('idioma', () => { showParams(); showPause(); n = 0; });
 
   // Barra de escala: 50 células na largura atual do mapa.
   new ResizeObserver(() => { document.querySelector('.scale i').style.width = `${50 * canvas.clientWidth / canvas.width}px`; }).observe(canvas);
@@ -428,10 +467,10 @@ function start(App) {
     $('v' + c).textContent = fmt(app.collected_by(c));
     // Com crescimento, duelo (onde há combate) ou mortes nos espinhos, mostra quantas formigas cada colônia tem agora.
     const counts = $('crescimento').checked || two() || ants < born;
-    const name = two() ? NAMES[c] : 'coletada';
-    const guards = $('soldados').checked && two() ? ` · ${fmt(app.soldiers_of(c))} soldado${app.soldiers_of(c) === 1 ? '' : 's'}` : '';
-    const race = !guards && two() && first[c] ? ` · 1ª entrega: tick ${fmt(first[c])}` : '';
-    $('s' + c).textContent = (counts ? `${name} · ${ants ? `${fmt(ants)} formiga${ants > 1 ? 's' : ''}` : 'extinta'}` : name) + guards + race;
+    const name = two() ? tr(NAMES[c]) : tr('coletada');
+    const guards = $('soldados').checked && two() ? ` · ${tr(app.soldiers_of(c) === 1 ? '{n} soldado' : '{n} soldados', { n: fmt(app.soldiers_of(c)) })}` : '';
+    const race = !guards && two() && first[c] ? ` · ${tr('1ª entrega: tick {n}', { n: fmt(first[c]) })}` : '';
+    $('s' + c).textContent = (counts ? `${name} · ${ants ? tr(ants > 1 ? '{n} formigas' : '{n} formiga', { n: fmt(ants) }) : tr('extinta')}` : name) + guards + race;
   };
 
   // Sobreimpressão, vias e números da legenda. Mudam devagar: 2x por segundo.
@@ -450,13 +489,13 @@ function start(App) {
     if (routes) vias.putImageData(new ImageData(viaImage(routes, rgb(getComputedStyle(document.documentElement).getPropertyValue('--purple').trim())), 256, 144), 0, 0);
     $('st-legs').innerHTML = c.legs.length ? c.legs.map(([nest, f], i) => {
       const v = viaLength(routes ?? app.routes(), nest, f);
-      return row(`${swatch(id[i])}reta <b>${fmt(dist(nest, f))}</b>`,
-        v ? `via ${fmt(v.len)} · força ${fmt(v.strength, 2)}` : 'sem via ainda');
-    }).join('') : '<p><span>Sem percurso: pinte comida.</span></p>';
+      return row(`${swatch(id[i])}${tr('reta')} <b>${fmt(dist(nest, f))}</b>`,
+        v ? tr('via {n} · força {f}', { n: fmt(v.len), f: fmt(v.strength, 2) }) : tr('sem via ainda'));
+    }).join('') : `<p><span>${tr('Sem percurso: pinte comida.')}</span></p>`;
   }
 
   // Combates: um anel se abre em volta de cada morte e some em FIGHT_MS.
-  const FIGHT_MS = 700, lutas = $('lutas').getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  const FIGHT_MS = 700, lutas = $('lutas').getContext('2d');
   let clean = true;
   function drawFights(now) {
     marks = layers.fights ? marks.filter(([, t]) => now - t < FIGHT_MS) : [];
@@ -469,7 +508,7 @@ function start(App) {
       const age = (now - t) / FIGHT_MS, x = (i % 256 + 0.5) * 4, y = (Math.floor(i / 256) + 0.5) * 4;
       lutas.globalAlpha = 1 - age;
       lutas.beginPath(); lutas.arc(x, y, 3.5, 0, 7); lutas.fill();
-      lutas.beginPath(); lutas.arc(x, y, still.matches ? 10 : 6 + 10 * age, 0, 7); lutas.stroke();
+      lutas.beginPath(); lutas.arc(x, y, still() ? 10 : 6 + 10 * age, 0, 7); lutas.stroke();
     }
     lutas.globalAlpha = 1;
   }
@@ -480,12 +519,12 @@ function start(App) {
   function rain(dt) {
     const on = $('chuva').checked, wet = app.raining(), old = wetness;
     wetness = Math.min(1, Math.max(0, wetness + (wet ? dt : -dt) / 400));
-    if (!paused && !still.matches) clock += dt / 1000;
+    if (!paused && !still()) clock += dt / 1000;
     if (wetness || old) drawRain(gotas, clock, wetness, isDark() ? { ink: '#a9d8f5', shade: 'rgb(91 150 200 / 0.12)' } : { ink: '#1f6fa8', shade: 'rgb(40 80 120 / 0.2)' });
     $('aviso-chuva').hidden = !on;
     if (!on) return;
     $('aviso-chuva').classList.toggle('agora', wet);
-    $('aviso-chuva').textContent = wet ? `Chovendo: para em ${fmt(app.rain_change())} ticks` : `Chuva em ${fmt(app.rain_change())} ticks`;
+    $('aviso-chuva').textContent = tr(wet ? 'Chovendo: para em {n} ticks' : 'Chuva em {n} ticks', { n: fmt(app.rain_change()) });
   }
 
   // Maquete 3D: a pintura do chão é a mesma do mapa, com as vias, os combates e a lupa por cima.
@@ -503,7 +542,7 @@ function start(App) {
   }
   function show3d(on) {
     if (on && !model) {
-      try { model = createModel($('maquete')); } catch (e) { $('erro').textContent = `Não foi possível abrir a maquete: ${e.message}.`; return; }
+      try { model = createModel($('maquete')); } catch (e) { $('erro').textContent = tr('Não foi possível abrir a maquete: {erro}.', { erro: e.message }); return; }
       cam = camera();
       controls($('maquete'), cam);
     }

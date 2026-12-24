@@ -113,7 +113,10 @@ Controles com raio de 6px. Sobreimpressão: só a linha tracejada do percurso, t
 - **Lupa**: card no lugar do card da colônia; formiga e sensores em `overprint`, X em `--fight` onde o sensor bate na parede. Todos os ramos da decisão ficam visíveis, e o escolhido fica preto.
 - **Combate**: anel e ponto em `--fight` (vermelho) que somem em 0,7 s num canvas sobre o mapa; liga e desliga pelo botão Combates.
 - **Lama**: linhas horizontais, como o brejo dos mapas de orientação.
-- **Outros terrenos**: cada um com fundo claro e traço próprio, para não depender só da cor: pontos na areia, tufos verticais no mato, X nos espinhos, setas que andam no sentido da correnteza.
+- **Outros terrenos**: cada um com fundo claro e traço próprio, para não depender só da cor: pontos na areia, tufos verticais no mato, X nos espinhos.
+- **Idioma e Acessibilidade**: dois `<details class="menu">` lado a lado, com bandeira e sigla e com o ícone de pessoa. Na barra do topo no início e no guia; no canto do mapa no simulador, onde continuam visíveis com as colunas recolhidas e em tela cheia.
+- **Modo daltônico** (`data-cores`): colônias `#0825ac #662d03 #36a1a1 #959519` e comida `#307c58` no claro; `#446da2 #9a5740 #36a0a6 #a39001` e `#4ee517` no escuro. As mesmas cores ficam em `sim/src/wasm.rs`, e `tests-web/acesso.test.mjs` confere a igualdade e a distância entre elas nas quatro visões. `data-contraste` e `data-movimento` seguem o sistema até a pessoa escolher.
+- **Perguntas frequentes**: seções em uma coluna, separadas por uma linha fina, sem cards.
 - **Relevo**: curva de nível marrom a cada 3 células de altura e sombra nas encostas viradas para longe da luz (alto, à esquerda).
 - **Maquete 3D**: a pintura do chão é a do mapa plano; fundo em `--row`, base em `--dash`, formigas na cor da colônia, soldado 1,5 vez maior. Os controles ficam escritos embaixo do mapa.
 - **Legenda**: Feromônios é um segmentado (Todos/Comida/Casa/Nenhum). Percursos é um botão `aria-pressed` com borda roxa; embaixo dele, a reta, a via e a força de cada percurso. Desligado fica riscado.

@@ -50,8 +50,6 @@ const SAND_KEEP: f32 = 0.97;
 const GRASS_MIN: f32 = 2.0;
 /// Nos espinhos, chance de morrer a cada tick.
 const THORN_DEATH: f32 = 0.002;
-/// A correnteza empurra uma célula a cada tantos ticks.
-const CURRENT_EVERY: u64 = 2;
 /// Altura do relevo: `STEPS` unidades por célula, no máximo `HEIGHT_MAX`.
 pub const STEPS: f32 = 8.0;
 const HEIGHT_MAX: f32 = 200.0;
@@ -90,16 +88,14 @@ pub const MUD: u8 = 1;
 pub const SAND: u8 = 2;
 pub const GRASS: u8 = 3;
 pub const THORNS: u8 = 4;
-/// Correnteza: 5 a 8, para a direita, baixo, esquerda e cima.
-pub const CURRENT: u8 = 5;
-const GROUND_MAX: u8 = CURRENT + 3;
+const GROUND_MAX: u8 = THORNS;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Brush {
     Erase,
     Wall,
     Food,
-    /// Um tipo de chão, de `MUD` a `CURRENT + 3`.
+    /// Um tipo de chão, de `MUD` a `THORNS`.
     Ground(u8),
     /// Morro arredondado, mais largo que o pincel. Só levanta: repetir no mesmo lugar não o aumenta.
     Hill,
@@ -170,8 +166,6 @@ pub struct Decision {
     pub course: Course,
     pub homing: Homing,
     pub step: Step,
-    /// A correnteza a empurrou depois do passo.
-    pub pushed: bool,
     /// Deu um passo a mais na descida.
     pub ran: bool,
 }
@@ -561,7 +555,10 @@ impl Sim {
                 self.spawn(c);
             } else if col.store < 0.0 && n > 0 {
                 col.store += 1.0;
-                self.remove_ant(c); // a comida que ela carregava se perde
+                if let Some(k) = self.ants.iter().rposition(|a| a.colony as usize == c) {
+                    let a = self.ants.remove(k);
+                    self.bury(&a);
+                }
             }
         }
     }
@@ -884,15 +881,6 @@ impl Sim {
                 (a.x, a.y, why.ran) = (nx, ny, true);
             }
         }
-        // Correnteza de onde ela ficou: empurra uma célula, sem girá-la e sem atravessar parede.
-        let flow = self.footing(a.y as usize * W + a.x as usize);
-        if flow >= CURRENT && (self.tick + a.id as u64).is_multiple_of(CURRENT_EVERY) {
-            let (dx, dy) =
-                [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)][(flow - CURRENT) as usize];
-            if self.step_to(&a, a.x + dx, a.y + dy).flatten().is_some() {
-                (a.x, a.y, why.pushed) = (a.x + dx, a.y + dy, true);
-            }
-        }
         (a, why)
     }
 
@@ -1092,8 +1080,8 @@ impl Sim {
         ants.retain(|a| {
             let i = a.y as usize * W + a.x as usize;
             let dies = self.footing(i) == THORNS && self.rnd(a.id, 7) < THORN_DEATH;
-            if dies && a.carrying {
-                self.drop_food(i);
+            if dies {
+                self.bury(a);
             }
             !dies
         });
@@ -1138,15 +1126,25 @@ impl Sim {
             if occupant[li] == loser as u32 {
                 occupant[li] = FREE;
             }
-            if l.carrying {
-                self.drop_food(li);
-            }
+            self.bury(&l);
         }
         let mut k = 0;
         self.ants.retain(|_| {
             k += 1;
             !dead[k - 1]
         });
+    }
+
+    /// Formiga morta vira uma porção de comida onde caiu, além da que ela levava. Dentro de um ninho o
+    /// corpo some: não conta como entrega.
+    fn bury(&mut self, a: &Ant) {
+        let i = a.y as usize * W + a.x as usize;
+        if !matches!(self.cells[i], Cell::Nest(_)) {
+            self.drop_food(i);
+        }
+        if a.carrying {
+            self.drop_food(i);
+        }
     }
 
     /// Comida de uma formiga morta: no chão vira monte; num ninho conta para o dono do ninho.

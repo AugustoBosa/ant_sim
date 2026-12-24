@@ -1,4 +1,6 @@
 // Gráfico da coleta: comida entregue ao longo do tempo, uma linha por colônia.
+import { tr } from './idioma.js';
+
 const EVERY = 50, MAX = 400; // um ponto a cada 50 ticks; cheio, joga fora um sim e um não e dobra o intervalo
 
 /** Histórico de tamanho limitado: por mais que a simulação rode, são no máximo 400 pontos. */
@@ -54,7 +56,7 @@ export function chart({ lines, every }, on, { width, names, color, fmt, at }) {
     g += `<line class="mira" x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${HEIGHT - B}"/>`;
     for (const c of on) g += `<circle cx="${x(at)}" cy="${y(lines[c][at])}" r="4" style="fill:${color(c)}"/>`;
   }
-  return `<svg viewBox="0 0 ${width} ${HEIGHT}" width="${width}" height="${HEIGHT}" role="img" aria-label="Comida entregue ao longo dos ticks: ${on.map((c) => `${names[c]} ${fmt(lines[c].at(-1))}`).join(', ')}">${g}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${HEIGHT}" width="${width}" height="${HEIGHT}" role="img" aria-label="${tr('Comida entregue ao longo dos ticks')}: ${on.map((c) => `${names[c]} ${fmt(lines[c].at(-1))}`).join(', ')}">${g}</svg>`;
 }
 
 /** Índice do ponto mais perto da posição `px` do mouse. */

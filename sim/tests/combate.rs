@@ -1,4 +1,4 @@
-use ant_sim::{Brush, Sim, H, W};
+use ant_sim::{Brush, Cell, Sim, H, W};
 
 fn duelo(seed: u64, ants: usize) -> Sim {
     let mut s = Sim::with_colonies(seed, ants, 2);
@@ -43,13 +43,25 @@ fn colonia_agressiva_mata_a_pacifica() {
 }
 
 #[test]
-fn comida_de_quem_morre_cai_no_chao() {
+fn quem_morre_vira_comida_e_larga_a_que_levava() {
     let mut s = duelo(4, 150);
     s.set_param("aggression", 1.0);
     let inicial = s.food_left();
-    rodar(&mut s, 3000);
-    // Nada se perde: no chão vira monte, num ninho conta como entregue.
-    assert_eq!(s.food_left() + s.collected() + carregando(&s), inicial);
+    let mut corpos = 0;
+    for _ in 0..3000 {
+        s.step();
+        // Um corpo dentro de um ninho some: não conta como entrega.
+        corpos += s
+            .fights()
+            .iter()
+            .filter(|&&i| !matches!(s.cell(i as usize % W, i as usize / W), Cell::Nest(_)))
+            .count() as u32;
+    }
+    assert!(corpos > 0);
+    assert_eq!(
+        s.food_left() + s.collected() + carregando(&s),
+        inicial + corpos
+    );
 }
 
 #[test]

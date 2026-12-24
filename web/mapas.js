@@ -1,6 +1,6 @@
 // Mapas prontos do simulador (?mapa=ponte). Desenho puro: o mesmo id dá sempre o mesmo mapa.
 export const W = 256, H = 144;
-const MUD = 1, SAND = 2, GRASS = 3, THORNS = 4, DOWN = 6; // tipos de chão (5 a 8 é correnteza: direita, baixo, esquerda e cima), no formato de App.set_ground
+const MUD = 1, SAND = 2, GRASS = 3, THORNS = 4; // tipos de chão, no formato de App.set_ground
 const EMPTY = 0, WALL = 1, FOOD = 23; // formato de App.set_map: 3 + unidades por célula (20, como o pincel)
 
 /** Retângulo com as duas pontas incluídas. */
@@ -247,12 +247,6 @@ export const MAPS = {
     hint: 'Dois caminhos iguais, o de cima com espinhos. A colônia perde formigas ali e passa a trazer a comida por baixo.',
     draw: twoWays,
     ground(m) { rect(m, 78, 30, 177, 47, THORNS); },
-  },
-  correnteza: {
-    name: 'Rio com correnteza', nests: [[40, 72]],
-    hint: 'A água empurra quem atravessa para baixo. Veja a trilha descer com o rio em vez de seguir a linha reta.',
-    draw(m) { disc(m, 216, 72, 11); },
-    ground(m) { rect(m, 104, 0, 151, 143, DOWN); },
   },
   serra: {
     name: 'Serra com passagem', nests: [[34, 72]], set: { formigas: 1500 },

@@ -2,10 +2,10 @@
 import { isDark } from './site.js';
 import { HELP, animate } from './ajuda.js';
 import { course, overprint } from './percurso.js';
-import { mountLang } from './guia-i18n.js';
+import { translate } from './idioma.js';
+import { prefs, still } from './acesso.js';
 
 const WALL = 1, FOOD = 2;
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Cards dos controles: diagrama animado (o mesmo do pop-up ? do simulador), título e texto.
 for (const box of document.querySelectorAll('[data-help-list]')) {
@@ -72,7 +72,7 @@ function play(pane) {
   let apps = [], f = 0, raf = 0;
   const start = () => { apps.forEach((a) => a.free()); apps = scene.make(App); apps.forEach((a) => a.step(scene.warm)); f = 0; };
   const draw = () => {
-    apps.forEach((a, i) => { a.set_dark(isDark()); ctxs[i].putImageData(frameOf(a), 0, 0); });
+    apps.forEach((a, i) => { a.set_dark(isDark()); a.set_cvd(prefs.cores); ctxs[i].putImageData(frameOf(a), 0, 0); });
     if (over && f % 30 === 0) over.innerHTML = overprint(course(apps[0].map()));
   };
   const frame = () => {
@@ -83,7 +83,7 @@ function play(pane) {
     raf = requestAnimationFrame(frame);
   };
   start();
-  if (still) { scene.every?.(apps, 0); apps.forEach((a) => a.step(300)); draw(); } else frame();
+  if (still()) { scene.every?.(apps, 0); apps.forEach((a) => a.step(300)); draw(); } else frame();
   stop = () => { cancelAnimationFrame(raf); apps.forEach((a) => a.free()); apps = []; };
 }
 
@@ -99,7 +99,8 @@ function show() {
   play(cur);
 }
 addEventListener('hashchange', show);
-mountLang(); // depois dos cards, para traduzir também os textos deles
+for (const k of ['acesso', 'theme']) addEventListener(k, () => { if (App) play(panes.find((p) => !p.hidden)); });
+translate(); // os cards foram criados em português
 show();
 
 try {

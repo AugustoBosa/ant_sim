@@ -15,9 +15,17 @@
 <header class="top">
   <a class="logo" href="./">ant_sim</a>
   <nav class="nav" aria-label="Páginas"><a href="./" data-t="nav.home">Início</a><a href="sim.html" data-t="nav.sim">Simulação</a><a href="guia.html" aria-current="page" data-t="nav.guide">Guia</a></nav>
-  <details class="lang">
+  <details class="menu lang">
     <summary></summary>
     <ul></ul>
+  </details>
+  <details class="menu acesso">
+    <summary title="Acessibilidade" aria-label="Acessibilidade"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="3.4" r="1.7"/><path d="M3.5 7.2 10 8.4l6.5-1.2M10 8.4v4M6.8 18l3.2-5.6 3.2 5.6"/></svg></summary>
+    <div role="group" aria-label="Acessibilidade">
+      <label class="check"><input type="checkbox" data-acesso="cores"><span>Modo daltônico<small>Cores mais fáceis de diferenciar.</small></span></label>
+      <label class="check"><input type="checkbox" data-acesso="contraste"><span>Mais contraste<small>Textos e linhas mais fortes.</small></span></label>
+      <label class="check"><input type="checkbox" data-acesso="movimento"><span>Menos movimento<small>Demonstrações paradas; o simulador abre em pausa.</small></span></label>
+    </div>
   </details>
   <button class="theme" data-theme-toggle aria-label="Mapa noturno"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 12.5A7 7 0 0 1 7.5 4a7 7 0 1 0 8.5 8.5z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4"/></svg></button>
 </header>
@@ -51,6 +59,8 @@
             <div><dt data-t="tela.d8">Copiar link</dt><dd data-t="tela.d8d">Ao lado do título Mapa. O link abre o mesmo mapa com os mesmos ajustes gerais. Não leva o desenho feito à mão nem os ajustes de cada colônia.</dd></div>
             <div><dt data-t="tela.d9">Lupa</dt><dd data-t="tela.d9d">O botão da lupa, no canto do mapa, ou a tecla <b>L</b>. Clique numa formiga para acompanhá-la: a cena ampliada, até onde cada sensor chega, o que ele lê e a decisão do próximo tick. <b>+1 tick</b> pausa e avança passo a passo.</dd></div>
             <div><dt data-t="tela.d10">Maquete 3D</dt><dd data-t="tela.d10d">O botão <b>3D</b>, no canto do mapa, ou a tecla <b>3</b>. Arraste para girar, use a roda ou a pinça para aproximar e Shift ou dois dedos para deslocar. Para pintar ou escolher uma formiga com a lupa, volte ao 2D.</dd></div>
+            <div><dt data-t="tela.d11">Idioma</dt><dd data-t="tela.d11d">A bandeira, sempre à vista no topo de cada página e no canto do mapa, troca o idioma do site inteiro na hora.</dd></div>
+            <div><dt data-t="tela.d12">Acessibilidade</dt><dd data-t="tela.d12d">O botão ao lado do idioma liga o modo daltônico, mais contraste e menos movimento. Sem mouse: <b>Tab</b> até o mapa, setas para mover a mira, <b>Enter</b> para pintar ou pegar um ninho e <b>Shift</b> com as setas para pintar uma linha. O leitor de tela lê o resultado de cada ação.</dd></div>
           </dl>
         </div>
         <figure class="live" data-scene="tela"><canvas width="256" height="144"></canvas><figcaption data-t="tela.cap">Ao vivo: 1 colônia e um monte de comida no canto.</figcaption></figure>
@@ -68,8 +78,7 @@
             <div><dt data-t="pincel.d4">Lama</dt><dd data-t="pincel.d4d">Atrasa a formiga três vezes. Ela não percebe a lama: a trilha tende a se firmar no caminho mais rápido, mesmo que seja mais longo.</dd></div>
             <div><dt data-t="pincel.d5">Areia</dt><dd data-t="pincel.d5d">O cheiro some mais depressa ali. A trilha tende a se firmar no chão comum.</dd></div>
             <div><dt data-t="pincel.d6">Mato</dt><dd data-t="pincel.d6d">Na célula com mato, o sensor alcança a metade (no mínimo 2 células). A formiga demora mais para achar trilha e comida.</dd></div>
-            <div><dt data-t="pincel.d7">Espinho</dt><dd data-t="pincel.d7d">A cada tick em cima dele, a formiga tem 0,2% de chance de morrer. A comida que ela levava fica no chão.</dd></div>
-            <div><dt data-t="pincel.d8">Corrente</dt><dd data-t="pincel.d8d">Água que empurra a formiga uma célula a cada 2 ticks. O sentido é o do seu arraste. Não empurra através de paredes.</dd></div>
+            <div><dt data-t="pincel.d7">Espinho</dt><dd data-t="pincel.d7d">A cada tick em cima dele, a formiga tem 0,2% de chance de morrer. A que morre vira comida, junto com a que levava.</dd></div>
             <div><dt data-t="pincel.d9">Morro</dt><dd data-t="pincel.d9d">Levanta o terreno. Subir é lento (metade ou um terço da velocidade, conforme a inclinação) e descer é rápido. Repetir no mesmo lugar não aumenta o morro; a borracha aplaina. No mapa plano, as curvas de nível mostram a altura.</dd></div>
             <div><dt data-t="pincel.d3">Borracha</dt><dd data-t="pincel.d3d">Apaga comida, paredes e qualquer terreno. Não apaga os ninhos.</dd></div>
           </dl>
@@ -88,7 +97,7 @@
             <div><dt data-t="col.d1">Seed</dt><dd data-t="col.d1d">O número que alimenta o sorteio. Mesma seed com os mesmos ajustes e o mesmo desenho dá sempre o mesmo resultado.</dd></div>
             <div><dt data-t="col.d2">Colônias</dt><dd data-t="col.d2d">De 1 a 4. Com 1, o ninho fica no centro; com mais, as colônias (azul, laranja, verde-água e ocre) disputam a mesma comida.</dd></div>
             <div><dt data-t="col.d5">Colisão entre formigas</dt><dd data-t="col.d5d">Com a opção ligada, só cabe uma formiga por célula. Quem leva comida tem prioridade: a vazia da mesma colônia abre caminho para o lado ou, sem espaço, troca de lugar com ela. As demais desviam sem mudar de rumo ou esperam. Perto do ninho (raio de 10 células) elas podem se sobrepor, para a entrada não virar uma muralha.</dd></div>
-            <div><dt data-t="col.d3">Crescimento</dt><dd data-t="col.d3d">Comida entregue vira formigas novas. Sem comida, a reserva acaba e as formigas morrem; a colônia pode ser extinta.</dd></div>
+            <div><dt data-t="col.d3">Crescimento</dt><dd data-t="col.d3d">Comida entregue vira formigas novas. Sem comida, a reserva acaba e as formigas morrem; a colônia pode ser extinta. Cada formiga morta vira uma porção de comida no chão, que qualquer colônia pode recolher.</dd></div>
             <div><dt data-t="col.d6">Comida renasce</dt><dd data-t="col.d6d">A comida volta aos poucos onde foi posta, até o tamanho original.</dd></div>
             <div><dt data-t="col.d7">Chuva</dt><dd data-t="col.d7d">A cada 1.500 ticks chove por 300 ticks. A chuva lava os feromônios, e as formigas precisam refazer as trilhas. O aviso acima do mapa conta quantos ticks faltam.</dd></div>
             <div><dt data-t="col.d8">Soldados</dt><dd data-t="col.d8d">Cada morte em combate aumenta o alarme da colônia. Com o alarme alto, até 30% das formigas viram soldados ao passar pelo ninho: não pegam comida, patrulham a até 40 células dele e atacam com o dobro da agressividade. Sem combate, o alarme cai e elas voltam a buscar comida. Só faz efeito com duas ou mais colônias e Agressividade acima de 0.</dd></div>
@@ -179,12 +188,12 @@
       <p class="kicker" data-t="k.faq">Dúvidas</p>
       <h2 data-t="faq.h">Perguntas frequentes</h2>
       <div class="faq">
-        <details open><summary data-t="faq.q1">Como as formigas acham comida sem mapa?</summary><p data-t="faq.a1">Cada formiga só cheira o feromônio à frente, vira para onde cheira mais e deixa o seu rastro. Quem acha comida volta deixando feromônio de comida; quem segue esse cheiro chega lá e reforça a trilha. Rotas curtas são reforçadas mais vezes antes de evaporar, por isso vencem.</p></details>
-        <details open><summary data-t="faq.q2">O que é a seed e por que o resultado se repete?</summary><p data-t="faq.a2">Toda a aleatoriedade da simulação vem de um sorteio que começa na seed. Com a mesma seed, os mesmos ajustes e o mesmo desenho, o resultado é idêntico. Assim dá para repetir e comparar.</p></details>
-        <details open><summary data-t="faq.q3">Por que minha colônia foi extinta?</summary><p data-t="faq.a3">Com crescimento ligado, cada formiga consome a reserva da colônia. Se a comida entregue não cobre esse consumo, as formigas morrem. Brigar muito (agressividade alta) acelera isso.</p></details>
-        <details open><summary data-t="faq.q5">O que são a linha e as faixas roxas?</summary><p data-t="faq.a5">A linha tracejada é a reta de cada ninho até a comida mais próxima: serve de referência. As faixas são as vias que as formigas criaram. Para esconder as duas, clique em <b>Percursos</b> na legenda.</p></details>
-        <details open><summary data-t="faq.q6">Por que algumas formigas andam em círculos?</summary><p data-t="faq.a6">Sem comida, a formiga só segue o cheiro do feromônio de comida. Se a trilha piora à frente, ela dá meia-volta; se não há trilha nenhuma, ela explora com mais giro aleatório até achar uma. Por isso quem procura comida vagueia bastante. Com comida, ela segue o feromônio de casa: o feromônio sempre tem prioridade. Só quando não cheira nenhum (ou quando a viagem passa de 100 ticks, sinal de que está presa em círculos) ela usa o vetor do ninho, como formigas reais (integração de caminho), até achar trilha de novo. Esse rumo acumula erro quanto mais ela anda; atrás de uma parede ele é ignorado e ela contorna explorando. Para ver o efeito, mude o slider <b>Erro do rumo ao ninho</b>: ele só pesa onde a trilha de casa some.</p></details>
-        <details open><summary data-t="faq.q7">Funciona no celular?</summary><p data-t="faq.a7">Sim. O mapa aceita toque para pintar, e os controles ficam abaixo dele.</p></details>
+        <section><h3 data-t="faq.q1">Como as formigas acham comida sem mapa?</h3><p data-t="faq.a1">Cada formiga só cheira o feromônio à frente, vira para onde cheira mais e deixa o seu rastro. Quem acha comida volta deixando feromônio de comida; quem segue esse cheiro chega lá e reforça a trilha. Rotas curtas são reforçadas mais vezes antes de evaporar, por isso vencem.</p></section>
+        <section><h3 data-t="faq.q2">O que é a seed e por que o resultado se repete?</h3><p data-t="faq.a2">Toda a aleatoriedade da simulação vem de um sorteio que começa na seed. Com a mesma seed, os mesmos ajustes e o mesmo desenho, o resultado é idêntico. Assim dá para repetir e comparar.</p></section>
+        <section><h3 data-t="faq.q3">Por que minha colônia foi extinta?</h3><p data-t="faq.a3">Com crescimento ligado, cada formiga consome a reserva da colônia. Se a comida entregue não cobre esse consumo, as formigas morrem. Brigar muito (agressividade alta) acelera isso.</p></section>
+        <section><h3 data-t="faq.q5">O que são a linha e as faixas roxas?</h3><p data-t="faq.a5">A linha tracejada é a reta de cada ninho até a comida mais próxima: serve de referência. As faixas são as vias que as formigas criaram. Para esconder as duas, clique em <b>Percursos</b> na legenda.</p></section>
+        <section><h3 data-t="faq.q6">Por que algumas formigas andam em círculos?</h3><p data-t="faq.a6">Sem comida, a formiga só segue o cheiro do feromônio de comida. Se a trilha piora à frente, ela dá meia-volta; se não há trilha nenhuma, ela explora com mais giro aleatório até achar uma. Por isso quem procura comida vagueia bastante. Com comida, ela segue o feromônio de casa: o feromônio sempre tem prioridade. Só quando não cheira nenhum (ou quando a viagem passa de 100 ticks, sinal de que está presa em círculos) ela usa o vetor do ninho, como formigas reais (integração de caminho), até achar trilha de novo. Esse rumo acumula erro quanto mais ela anda; atrás de uma parede ele é ignorado e ela contorna explorando. Para ver o efeito, mude o slider <b>Erro do rumo ao ninho</b>: ele só pesa onde a trilha de casa some.</p></section>
+        <section><h3 data-t="faq.q7">Funciona no celular?</h3><p data-t="faq.a7">Sim. O mapa aceita toque para pintar, e os controles ficam abaixo dele.</p></section>
       </div>
     </section>
   </main>

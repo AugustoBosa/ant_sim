@@ -1,12 +1,12 @@
-use crate::{Brush, Cell, Sim, CURRENT, GRASS, H, MAX_COLONIES, MUD, SAND, STEPS, THORNS, W};
+use crate::{Brush, Cell, Sim, GRASS, H, MAX_COLONIES, MUD, SAND, STEPS, THORNS, W};
 use wasm_bindgen::prelude::*;
 
 /// Paleta de mapa de orientação (ver DESIGN.md): papel, paredes, comida, colônia azul (água)
 /// e laranja (curva de nível). Rastro = mistura do papel com a cor do rastro.
 struct Palette {
     paper: [f32; 3],
-    /// Chão: fundo e traço da lama, da areia, do mato, dos espinhos e da correnteza.
-    ground: [[[f32; 3]; 2]; 5],
+    /// Chão: fundo e traço da lama, da areia, do mato e dos espinhos.
+    ground: [[[f32; 3]; 2]; 4],
     /// Curva de nível e sombra das encostas.
     relief: [[f32; 3]; 2],
     wall: [u8; 3],
@@ -28,7 +28,6 @@ const LIGHT: Palette = Palette {
         [[251.0, 240.0, 205.0], [218.0, 184.0, 104.0]],
         [[232.0, 236.0, 205.0], [150.0, 160.0, 88.0]],
         [[248.0, 228.0, 226.0], [190.0, 92.0, 92.0]],
-        [[222.0, 234.0, 240.0], [112.0, 152.0, 174.0]],
     ],
     relief: [[198.0, 140.0, 92.0], [92.0, 78.0, 58.0]],
     wall: [26, 26, 26],
@@ -58,7 +57,6 @@ const DARK: Palette = Palette {
         [[56.0, 48.0, 28.0], [122.0, 100.0, 48.0]],
         [[40.0, 46.0, 26.0], [92.0, 104.0, 50.0]],
         [[54.0, 34.0, 34.0], [148.0, 76.0, 76.0]],
-        [[30.0, 42.0, 50.0], [78.0, 112.0, 132.0]],
     ],
     relief: [[122.0, 86.0, 54.0], [0.0, 0.0, 0.0]],
     wall: [214, 207, 188],
@@ -85,14 +83,45 @@ const DARK: Palette = Palette {
     solo: [[56.0, 98.0, 52.0], [46.0, 96.0, 132.0]],
 };
 
+/// Modo daltônico: as cores das colônias, da comida e da parede se distinguem na visão comum e nas três
+/// formas de daltonismo (tests-web/acesso.test.mjs mede). Os rastros de uma colônia são amarelo e azul.
+const LIGHT_CVD: Palette = Palette {
+    food: [48, 124, 88],
+    carry: [26, 82, 56],
+    nest: [[8, 37, 172], [102, 45, 3], [54, 161, 161], [149, 149, 25]],
+    trail: [
+        [151.0, 163.0, 220.0],
+        [191.0, 167.0, 149.0],
+        [171.0, 216.0, 216.0],
+        [210.0, 210.0, 158.0],
+    ],
+    ant: [[8, 37, 172], [102, 45, 3], [54, 161, 161], [149, 149, 25]],
+    solo: [[242.0, 200.0, 92.0], [168.0, 200.0, 240.0]],
+    ..LIGHT
+};
+
+const DARK_CVD: Palette = Palette {
+    food: [78, 229, 23],
+    carry: [168, 255, 128],
+    nest: [[68, 109, 162], [154, 87, 64], [54, 160, 166], [163, 144, 1]],
+    trail: [
+        [48.0, 69.0, 94.0],
+        [90.0, 58.0, 45.0],
+        [40.0, 94.0, 96.0],
+        [95.0, 86.0, 14.0],
+    ],
+    ant: [[68, 109, 162], [154, 87, 64], [54, 160, 166], [163, 144, 1]],
+    solo: [[150.0, 112.0, 20.0], [44.0, 84.0, 140.0]],
+    ..DARK
+};
+
 fn mix(base: [f32; 3], to: [f32; 3], a: f32) -> [f32; 3] {
     let a = a.clamp(0.0, 1.0);
     [0, 1, 2].map(|k| base[k] + (to[k] - base[k]) * a)
 }
 
-/// Célula de traço (true) ou de fundo no desenho do chão `g` (de `MUD` em diante). As setas da
-/// correnteza andam com o tick, no sentido dela.
-fn hatch(g: u8, x: usize, y: usize, tick: u64) -> bool {
+/// Célula de traço (true) ou de fundo no desenho do chão `g` (de `MUD` em diante).
+fn hatch(g: u8, x: usize, y: usize) -> bool {
     match g {
         MUD => y.is_multiple_of(3),
         SAND => y.is_multiple_of(3) && (x + y).is_multiple_of(4),
@@ -101,19 +130,7 @@ fn hatch(g: u8, x: usize, y: usize, tick: u64) -> bool {
             let (u, v) = (x % 5, y % 5);
             u < 3 && v < 3 && (u == v || u + v == 2)
         }
-        _ => {
-            const P: usize = 8;
-            let shift = (tick / 8) as usize % P;
-            // `along` cresce no sentido da correnteza; `across` é a distância ao meio da seta.
-            let (along, across) = match g - CURRENT {
-                0 => (x, y),
-                1 => (y, x),
-                2 => (W - x, y),
-                _ => (H - y, x),
-            };
-            let across = (across % P).abs_diff(3);
-            across < 3 && (along + across + P - shift).is_multiple_of(P)
-        }
+        _ => false,
     }
 }
 
@@ -121,6 +138,8 @@ fn hatch(g: u8, x: usize, y: usize, tick: u64) -> bool {
 pub struct App {
     sim: Sim,
     dark: bool,
+    /// Paleta do modo daltônico.
+    cvd: bool,
     /// Feromônios desenhados: 0 todos, 1 só comida, 2 só casa, 3 nenhum. Só afeta o desenho.
     view: u8,
 }
@@ -132,6 +151,7 @@ impl App {
         App {
             sim: Sim::new(seed as u64, ants as usize),
             dark: false,
+            cvd: false,
             view: 0,
         }
     }
@@ -139,6 +159,11 @@ impl App {
     /// Troca a paleta do render entre o mapa claro e o noturno; não afeta a simulação.
     pub fn set_dark(&mut self, on: bool) {
         self.dark = on;
+    }
+
+    /// Liga a paleta do modo daltônico; não afeta a simulação.
+    pub fn set_cvd(&mut self, on: bool) {
+        self.cvd = on;
     }
 
     /// O que mostrar dos feromônios: 0 todos, 1 só comida, 2 só casa, 3 nenhum.
@@ -151,6 +176,7 @@ impl App {
         App {
             sim: Sim::with_colonies(seed as u64, ants as usize, colonies as usize),
             dark: false,
+            cvd: false,
             view: 0,
         }
     }
@@ -161,14 +187,13 @@ impl App {
         }
     }
 
-    /// Pincel: 0 borracha, 1 parede, 2 comida, 3 lama, 4 areia, 5 mato, 6 espinhos, 7 a 10 correnteza
-    /// para a direita, baixo, esquerda e cima, 11 morro.
+    /// Pincel: 0 borracha, 1 parede, 2 comida, 3 lama, 4 areia, 5 mato, 6 espinhos, 7 morro.
     pub fn paint(&mut self, x: i32, y: i32, r: i32, brush: u8) {
         let brush = match brush {
             1 => Brush::Wall,
             2 => Brush::Food,
-            3..=10 => Brush::Ground(brush - 2),
-            11 => Brush::Hill,
+            3..=6 => Brush::Ground(brush - 2),
+            7 => Brush::Hill,
             _ => Brush::Erase,
         };
         self.sim.paint(x, y, r, brush);
@@ -287,7 +312,7 @@ impl App {
     /// Lupa: a formiga `id` e o que ela vai fazer no próximo tick. Vazio se ela morreu. Na ordem:
     /// x, y, rumo, carrega, idade, colônia, erro do rumo, ângulo dos sensores, leituras (3), alcances (3),
     /// cheiro onde está, rumo escolhido (`Course`), vetor do ninho (`Homing`), passo (`Step`), próximo x e y,
-    /// se a correnteza empurra, tipo de chão, se é soldado, se deu um passo a mais na descida.
+    /// tipo de chão, se é soldado, se deu um passo a mais na descida.
     pub fn inspect(&self, id: u32) -> Vec<f32> {
         let Some((a, next, why)) = self.sim.inspect(id) else {
             return Vec::new();
@@ -299,10 +324,8 @@ impl App {
         out.extend(why.reach);
         out.extend([why.here, why.course as u8 as f32, why.homing as u8 as f32]);
         out.extend([why.step as u8 as f32, next.x, next.y]);
-        out.extend([why.pushed as u8 as f32, {
-            let i = a.y as usize * W + a.x as usize;
-            self.sim.footing(i) as f32
-        }]);
+        let i = a.y as usize * W + a.x as usize;
+        out.push(self.sim.footing(i) as f32);
         out.extend([a.soldier as u8 as f32, why.ran as u8 as f32]);
         out
     }
@@ -366,7 +389,12 @@ impl App {
             2 => (0.0, 1.0),
             _ => (0.0, 0.0),
         };
-        let p = if self.dark { &DARK } else { &LIGHT };
+        let p = match (self.dark, self.cvd) {
+            (false, false) => &LIGHT,
+            (true, false) => &DARK,
+            (false, true) => &LIGHT_CVD,
+            (true, true) => &DARK_CVD,
+        };
         // O rastro de casa cobre quase todo o mapa. Junto com o de comida fica mais fraco, para não
         // escondê-lo; sozinho usa a força toda. No papel escuro o mesmo peso aparece menos.
         let home_w = match (self.view, self.dark) {
@@ -379,8 +407,8 @@ impl App {
             let ground = match self.sim.ground[i] {
                 0 => p.paper,
                 g => {
-                    let line = hatch(g, i % W, i / W, self.sim.tick);
-                    p.ground[(g.min(CURRENT) - 1) as usize][line as usize]
+                    let line = hatch(g, i % W, i / W);
+                    p.ground[(g - 1) as usize][line as usize]
                 }
             };
             let ground = self.relief(ground, i, p);
