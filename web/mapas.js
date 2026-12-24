@@ -38,7 +38,7 @@ function maze(m, cols, rows, seed, loops, w = W, h = H) {
   }
 }
 
-// nests: um por colônia. set: controles que fogem do padrão.
+// nests: um por colônia. set: controles que fogem do padrão. mud: desenho da lama, numa camada à parte.
 export const MAPS = {
   ponte: {
     name: 'Ponte dupla', nests: [[28, 72]], set: { formigas: 1500 },
@@ -110,6 +110,19 @@ export const MAPS = {
     hint: 'Um monte pequeno perto e um grande longe. O de perto acaba logo; veja a colônia passar para o outro.',
     draw(m) { disc(m, 170, 72, 5); disc(m, 20, 72, 10); },
   },
+  atalho: {
+    name: 'Atalho de lama', nests: [[28, 72]], set: { formigas: 1500 },
+    hint: 'O caminho curto tem lama, que atrasa a formiga três vezes; o longo é seco. Veja por qual a trilha se firma.',
+    draw(m) {
+      rect(m, 70, 0, 185, 143);
+      rect(m, 70, 50, 185, 67, EMPTY);
+      rect(m, 70, 50, 87, 124, EMPTY);
+      rect(m, 168, 50, 185, 124, EMPTY);
+      rect(m, 70, 107, 185, 124, EMPTY);
+      disc(m, 212, 72, 8);
+    },
+    mud(m) { rect(m, 88, 50, 167, 67); },
+  },
   corrida: {
     name: 'Corrida', nests: [[24, 36], [24, 107]],
     hint: 'Duas pistas iguais e separadas: só o jeito de cada colônia decide. Clique numa delas, mude o perfil, reinicie e compare.',
@@ -162,6 +175,14 @@ export const MAPS = {
       disc(m, 232, 24, 6);
     },
   },
+  pantano: {
+    name: 'Pântano na chuva', nests: [[30, 24], [225, 24], [30, 119], [225, 119]], set: { formigas: 300, renasce: true, chuva: true },
+    hint: 'Comida no meio do brejo. A cada 1.500 ticks a chuva apaga as trilhas e a entrega cai; veja quem se refaz antes.',
+    draw(m) {
+      disc(m, 128, 72, 14);
+    },
+    mud(m) { disc(m, 128, 72, 34, 1); },
+  },
   quadrantes: {
     name: 'Quatro cantos', nests: [[30, 24], [225, 24], [30, 119], [225, 119]], set: { formigas: 800 },
     hint: 'Uma colônia em cada canto e a comida no centro, à mesma distância. Sem briga: suba a Agressividade de uma delas e compare.',
@@ -180,6 +201,13 @@ export function buildMap(id) {
   return m;
 }
 
+/** Lama do mapa (0 ou 1 por célula), no formato de App.set_mud. */
+export function buildMud(id) {
+  const m = new Uint8Array(W * H);
+  MAPS[id].mud?.(m);
+  return m;
+}
+
 /** Simulação nova no mapa pronto. As formigas nascem por último, já nos ninhos do mapa: antes disso,
  *  uma parede sobre o ninho antigo as prenderia. `nests` troca a posição de alguns ninhos. */
 export function startMap(App, id, seed, ants, nests = []) {
@@ -187,6 +215,7 @@ export function startMap(App, id, seed, ants, nests = []) {
   const app = App.with_colonies(seed, 0, own.length);
   own.forEach((p, c) => app.move_nest(c, ...p));
   app.set_map(buildMap(id));
+  app.set_mud(buildMud(id));
   nests.forEach((p, c) => { if (p && c < own.length) app.move_nest(c, ...p); });
   own.forEach((_, c) => app.set_colony_ants(c, ants));
   return app;

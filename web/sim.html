@@ -30,33 +30,28 @@
       <div class="brushes" role="radiogroup" aria-label="Pincel">
         <label><input type="radio" name="pincel" value="2" checked><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/></svg>Comida</label>
         <label><input type="radio" name="pincel" value="1"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="8" width="16" height="6" fill="currentColor"/></svg>Parede</label>
+        <label><input type="radio" name="pincel" value="3"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h16M6 11h10M3 16h16"/></svg>Lama</label>
         <label><input type="radio" name="pincel" value="0"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5.5 16.5 11-11m-11 0 11 11"/></svg>Borracha</label>
       </div>
       <div class="field" data-help="raio"><label for="raio">Tamanho do pincel</label><output for="raio" class="num">3</output><input id="raio" type="range" min="0" max="10" value="3"></div>
     </section>
     <section>
       <h2>Colônias</h2>
+      <div class="duo">
       <div class="field"><label for="seed">Seed</label><input id="seed" type="number" value="1" min="0"></div>
-      <div class="field"><label for="colonias">Colônias</label><select id="colonias"><option value="1">1</option><option value="2">2 (competindo)</option><option value="3">3 (competindo)</option><option value="4">4 (competindo)</option></select></div>
+      <div class="field"><label for="colonias">Colônias</label><select id="colonias"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+      </div>
       <div class="field" data-help="formigas"><label for="formigas">Formigas por colônia</label><output for="formigas" class="num">1000</output><input id="formigas" type="range" min="0" max="5000" step="100" value="1000"></div>
-      <label class="check"><input id="crescimento" type="checkbox"> Crescimento</label>
-      <p class="hint">Comida entregue vira formigas novas; sem comida, a reserva acaba e as formigas morrem.</p>
-      <label class="check"><input id="colisao" type="checkbox"> Colisão entre formigas</label>
-      <button id="reiniciar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/><path d="M2 2v3.5h3.5"/></svg>Reiniciar com estes valores</button>
     </section>
     <section>
-      <h2>Comportamento</h2>
-      <div class="colonies" id="lista" hidden></div>
-      <div class="ajustes" id="ajustes">
-      <div class="field" data-help="evaporation"><label for="evaporation">Persistência do feromônio</label><output for="evaporation" class="num">0,995</output><input id="evaporation" data-param="evaporation" data-digits="3" type="range" min="0.97" max="1" step="0.001" value="0.995"></div>
-      <div class="field" data-help="deposit"><label for="deposit">Queda do depósito</label><output for="deposit" class="num">0,005</output><input id="deposit" data-param="deposit" data-digits="3" type="range" min="0" max="0.03" step="0.001" value="0.005"></div>
-      <div class="field" data-help="sensor_angle"><label for="sensor_angle">Ângulo dos sensores</label><output for="sensor_angle" class="num">0,60</output><input id="sensor_angle" data-param="sensor_angle" data-digits="2" type="range" min="0.1" max="1.5" step="0.05" value="0.6"></div>
-      <div class="field" data-help="sensor_dist"><label for="sensor_dist">Distância dos sensores</label><output for="sensor_dist" class="num">5</output><input id="sensor_dist" data-param="sensor_dist" type="range" min="2" max="15" step="1" value="5"></div>
-      <div class="field" data-help="turn"><label for="turn">Força do giro</label><output for="turn" class="num">0,35</output><input id="turn" data-param="turn" data-digits="2" type="range" min="0.05" max="1" step="0.05" value="0.35"></div>
-      <div class="field" data-help="aggression"><label for="aggression">Agressividade</label><output for="aggression" class="num">0,00</output><input id="aggression" data-param="aggression" data-digits="2" type="range" min="0" max="1" step="0.05" value="0"></div>
-      <div class="field" data-help="noise"><label for="noise">Ruído</label><output for="noise" class="num">0,15</output><input id="noise" data-param="noise" data-digits="2" type="range" min="0" max="1" step="0.05" value="0.15"></div>
-      <div class="field" data-help="drift"><label for="drift">Erro do rumo ao ninho</label><output for="drift" class="num">0,06</output><input id="drift" data-param="drift" data-digits="2" type="range" min="0" max="0.2" step="0.01" value="0.06"></div>
+      <h2>Regras</h2>
+      <div class="checks">
+      <label class="check" title="Comida entregue vira formigas novas; sem comida, a reserva acaba e as formigas morrem."><input id="crescimento" type="checkbox"> Crescimento</label>
+      <label class="check" title="Uma formiga por célula. A vazia abre caminho para a que leva comida."><input id="colisao" type="checkbox"> Colisão</label>
+      <label class="check" title="A comida volta aos poucos onde foi posta."><input id="renasce" type="checkbox"> Comida renasce</label>
+      <label class="check" title="Cai a cada 1.500 ticks e lava as trilhas."><input id="chuva" type="checkbox"> Chuva</label>
       </div>
+      <button id="reiniciar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/><path d="M2 2v3.5h3.5"/></svg>Reiniciar com estes valores</button>
     </section>
   </div>
 </aside>
@@ -64,33 +59,50 @@
 <main class="map" id="sim">
   <div class="frame">
     <canvas id="tela" width="256" height="144" aria-label="Mapa da simulação: arraste para pintar com o pincel escolhido; arraste um ninho para mudá-lo de lugar"></canvas>
+    <canvas id="lutas" class="vias" width="1024" height="576" aria-hidden="true"></canvas>
     <canvas id="vias" class="vias" width="256" height="144" aria-hidden="true"></canvas>
     <svg id="over" class="over" viewBox="0 0 256 144" aria-hidden="true"></svg>
   </div>
-  <aside class="legenda num" aria-label="Legenda do mapa">
-    <div class="tools">
-      <button class="primary" id="pausa"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><span>Pausar</span></button>
-      <label class="vel"><span>Velocidade</span><select id="velocidade"><option value="0.25">0,25×</option><option value="0.5" selected>0,5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>
-    </div>
-    <h2>Legenda</h2>
-    <section class="layer" aria-label="Feromônios">
-      <h3>Feromônios</h3>
-      <div class="seg" role="radiogroup" aria-label="Feromônios no mapa" id="feromonio">
-        <label><input type="radio" name="feromonio" value="0" checked>Todos</label>
-        <label><input type="radio" name="feromonio" value="1">Comida</label>
-        <label><input type="radio" name="feromonio" value="2">Casa</label>
-        <label><input type="radio" name="feromonio" value="3">Nenhum</label>
-      </div>
-      <p class="hint">Comida: trilha de quem carrega comida. Casa: trilha de quem sai do ninho.</p>
-    </section>
-    <section class="layer">
-      <button aria-pressed="true" data-layer="legs"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h3M6 7h3M11 7h2"/></svg>Percursos</button>
-      <div class="stats" id="st-legs" aria-live="off"></div>
-    </section>
-    <div class="scale" aria-label="Escala: 50 células"><i></i>50 células</div>
-  </aside>
   <p id="erro" role="alert"></p>
 </main>
+
+<aside class="legenda num" aria-label="Execução, comportamento e legenda">
+  <div class="tools">
+    <button class="primary" id="pausa"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><span>Pausar</span></button>
+    <label class="vel"><span>Velocidade</span><select id="velocidade"><option value="0.25">0,25×</option><option value="0.5" selected>0,5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+  </div>
+  <section class="layer" aria-label="Feromônios">
+    <h3>Feromônios</h3>
+    <div class="seg" role="radiogroup" aria-label="Feromônios no mapa" id="feromonio">
+      <label><input type="radio" name="feromonio" value="0" checked>Todos</label>
+      <label><input type="radio" name="feromonio" value="1"><span title="Trilha de quem carrega comida">Comida</span></label>
+      <label><input type="radio" name="feromonio" value="2"><span title="Trilha de quem sai do ninho">Casa</span></label>
+      <label><input type="radio" name="feromonio" value="3">Nenhum</label>
+    </div>
+  </section>
+  <section class="layer">
+    <h3>Comportamento</h3>
+    <div class="colonies" id="lista" hidden></div>
+    <div class="ajustes" id="ajustes">
+    <div class="field" data-help="evaporation"><label for="evaporation">Persistência do feromônio</label><output for="evaporation" class="num">0,995</output><input id="evaporation" data-param="evaporation" data-digits="3" type="range" min="0.97" max="1" step="0.001" value="0.995"></div>
+    <div class="field" data-help="deposit"><label for="deposit">Queda do depósito</label><output for="deposit" class="num">0,005</output><input id="deposit" data-param="deposit" data-digits="3" type="range" min="0" max="0.03" step="0.001" value="0.005"></div>
+    <div class="field" data-help="sensor_angle"><label for="sensor_angle">Ângulo dos sensores</label><output for="sensor_angle" class="num">0,60</output><input id="sensor_angle" data-param="sensor_angle" data-digits="2" type="range" min="0.1" max="1.5" step="0.05" value="0.6"></div>
+    <div class="field" data-help="sensor_dist"><label for="sensor_dist">Distância dos sensores</label><output for="sensor_dist" class="num">5</output><input id="sensor_dist" data-param="sensor_dist" type="range" min="2" max="15" step="1" value="5"></div>
+    <div class="field" data-help="turn"><label for="turn">Força do giro</label><output for="turn" class="num">0,35</output><input id="turn" data-param="turn" data-digits="2" type="range" min="0.05" max="1" step="0.05" value="0.35"></div>
+    <div class="field" data-help="aggression"><label for="aggression">Agressividade</label><output for="aggression" class="num">0,00</output><input id="aggression" data-param="aggression" data-digits="2" type="range" min="0" max="1" step="0.05" value="0"></div>
+    <div class="field" data-help="noise"><label for="noise">Ruído</label><output for="noise" class="num">0,15</output><input id="noise" data-param="noise" data-digits="2" type="range" min="0" max="1" step="0.05" value="0.15"></div>
+    <div class="field" data-help="drift"><label for="drift">Erro do rumo ao ninho</label><output for="drift" class="num">0,06</output><input id="drift" data-param="drift" data-digits="2" type="range" min="0" max="0.2" step="0.01" value="0.06"></div>
+    </div>
+  </section>
+  <section class="layer">
+    <div class="toggles">
+    <button aria-pressed="true" data-layer="legs"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h3M6 7h3M11 7h2"/></svg>Percursos</button>
+    <button aria-pressed="true" data-layer="fights" id="combates" class="fights" title="Marca no mapa cada morte em combate" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><circle cx="7" cy="7" r="1.2"/></svg>Combates</button>
+    </div>
+    <div class="stats" id="st-legs" aria-live="off"></div>
+  </section>
+  <div class="scale" aria-label="Escala: 50 células"><i></i>50 células</div>
+</aside>
 
 <aside class="card" id="card" popover="manual" aria-labelledby="card-nome">
   <header><i class="sw" id="card-cor"></i><h2 id="card-nome"></h2><button class="close" id="card-fechar" aria-label="Fechar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button></header>

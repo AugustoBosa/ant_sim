@@ -100,12 +100,15 @@ Controles com raio de 6px. Sobreimpressão: só a linha tracejada do percurso, t
 
 ## Components
 - **Botão**: borda preta 1.5px sobre papel; primário em `overprint`. Desabilitado = 55% de opacidade.
-- **Pincel**: três botões-rádio com ícone desenhado; o ativo vira `overprint`.
+- **Pincel**: quatro botões-rádio com ícone desenhado; o ativo vira `overprint`.
 - **Segmentado** (Todos/Comida/Casa/Nenhum): o ativo fica preto.
-- **Card da colônia**: popover sobre a legenda (300px; no celular, preso embaixo), com perfil e sliders de uma colônia. Abre pela lista em Comportamento ou pelo botão no placar.
+- **Card da colônia**: popover sobre a coluna da direita (284px; no celular, preso embaixo), com perfil e sliders de uma colônia. Abre pela lista em Comportamento ou pelo botão no placar.
 - **Slider**: `accent-color: overprint`, valor no `<output>` ao lado do rótulo.
 - **Ajuda (?)**: botão redondo roxo ao lado do valor de cada slider; abre um `popover` nativo com texto, diagrama animado do mecanismo e duas mini-simulações reais (valor baixo × alto).
-- **Legenda**: coluna de 260px à direita do mapa (abaixo dele no celular), com Pausar/velocidade no topo e a escala no fim. Feromônios é um segmentado (Todos/Comida/Casa/Nenhum). Percursos é um botão `aria-pressed` com borda roxa; embaixo dele, a reta, a via e a força de cada percurso. Desligado fica riscado.
+- **Colunas do simulador**: 312px de cada lado, sem rolagem a partir de 680px de altura. Esquerda monta o mundo (mapa, pincel, colônias, regras); direita é a execução (Pausar/velocidade, feromônios, comportamento, percursos, combates, escala). No celular ficam abaixo do mapa.
+- **Combate**: anel e ponto em `--fight` (vermelho) que somem em 0,7 s num canvas sobre o mapa; liga e desliga pelo botão Combates.
+- **Lama**: linhas horizontais, como o brejo dos mapas de orientação.
+- **Legenda**: Feromônios é um segmentado (Todos/Comida/Casa/Nenhum). Percursos é um botão `aria-pressed` com borda roxa; embaixo dele, a reta, a via e a força de cada percurso. Desligado fica riscado.
 - **Percurso**: reta ninho→comida tracejada; vias (células com `min(casa, comida)` alto, de `App.routes()`) em roxo translúcido num canvas sobre o mapa. Ambos são sobreimpressão.
 - **Placar**: barra de cor do time + número grande em Barlow Condensed + linha pequena com nome e formigas.
 

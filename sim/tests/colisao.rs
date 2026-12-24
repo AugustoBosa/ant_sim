@@ -46,7 +46,7 @@ fn colisao_e_deterministica() {
 }
 
 // A colisão não pode virar ruído: com ela, a coleta fica perto da de sem colisão (antes do desvio lateral e
-// do raio livre: 24%; agora ~70%), poucas carregadoras se perdem e poucas formigas livres cercam uma perdida.
+// do raio livre: 24%; com desvio, ~70%; com a prioridade de quem carrega, mais ainda), poucas carregadoras se perdem e poucas formigas livres cercam uma perdida.
 fn medida(collision: bool, seed: u64) -> (u32, f32) {
     let mut s = Sim::new(seed, 800);
     s.set_collision(collision);
@@ -75,8 +75,30 @@ fn colisao_nao_destroi_as_trilhas() {
         perdidas * 100.0
     );
     assert!(
-        coletadas * 10 > sem * 6,
+        coletadas * 10 > sem * 8,
         "coletou {coletadas} contra {sem} sem colisão"
     );
     assert!(perdidas < 0.12, "{:.1}% perdidas", perdidas * 100.0);
+}
+
+// Corredor de uma célula com formigas nos dois sentidos: só dá para passar trocando de lugar.
+#[test]
+fn vazia_abre_caminho_para_a_carregada() {
+    let entregue = |collision: bool| {
+        let mut s = Sim::new(1, 120);
+        let (cx, cy) = (W as i32 / 2, H as i32 / 2);
+        // Longe da zona livre do ninho, onde a colisão não vale.
+        for y in (0..H as i32).filter(|&y| y != cy) {
+            for x in cx + 14..cx + 24 {
+                s.paint(x, y, 0, Brush::Wall);
+            }
+        }
+        s.paint(cx + 34, cy, 5, Brush::Food);
+        s.set_collision(collision);
+        s.curve(2500, 2500);
+        s.collected()
+    };
+    let (sem, com) = (entregue(false), entregue(true));
+    println!("corredor de 1 célula: sem {sem} · com {com}");
+    assert!(sem > 0 && com * 3 > sem, "com {com}, sem {sem}");
 }

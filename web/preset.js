@@ -6,6 +6,8 @@ import { MAPS } from './mapas.js';
 export const PARAMS = ['evaporation', 'deposit', 'sensor_angle', 'sensor_dist', 'turn', 'aggression', 'noise', 'drift'];
 // n0x, n0y ... n3y: posição do ninho de cada colônia (células).
 export const NEST_KEYS = [0, 1, 2, 3].flatMap((c) => [`n${c}x`, `n${c}y`]);
+// Opções de ligar e desligar.
+export const SWITCHES = ['crescimento', 'colisao', 'renasce', 'chuva'];
 const NUMBERS = ['seed', 'colonias', 'formigas', 'vel', ...PARAMS, ...NEST_KEYS];
 
 export function readPreset(search) {
@@ -15,8 +17,7 @@ export function readPreset(search) {
     const v = q.get(k);
     if (v !== null && v.trim() !== '' && Number.isFinite(Number(v))) out[k] = Number(v);
   }
-  if (q.has('crescimento')) out.crescimento = q.get('crescimento') !== '0';
-  if (q.has('colisao')) out.colisao = q.get('colisao') !== '0';
+  for (const k of SWITCHES) if (q.has(k)) out[k] = q.get(k) !== '0';
   if (Object.hasOwn(MAPS, q.get('mapa') ?? '')) out.mapa = q.get('mapa');
   return out;
 }

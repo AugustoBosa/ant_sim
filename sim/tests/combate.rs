@@ -63,3 +63,19 @@ fn determinismo_com_combate() {
     assert_eq!(hash(5), hash(5));
     assert_ne!(hash(5), hash(6));
 }
+
+#[test]
+fn cada_morte_em_combate_marca_uma_celula() {
+    let mut s = Sim::with_colonies(1, 300, 2);
+    s.set_param("aggression", 0.5);
+    s.paint(W as i32 / 2, H as i32 / 2, 8, Brush::Food);
+    let (mut total, mut marks) = (600, 0);
+    for _ in 0..600 {
+        s.step();
+        let alive = s.ants_of(0) + s.ants_of(1);
+        assert_eq!(s.fights().len(), total - alive);
+        marks += s.fights().len();
+        total = alive;
+    }
+    assert!(marks > 0);
+}

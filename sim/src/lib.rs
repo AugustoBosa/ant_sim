@@ -42,6 +42,14 @@ const WALL_LOOK: i32 = 40;
 const STUCK_AGE: u32 = 100;
 /// Giro de cada tentativa de contornar a parede em que bateu (radianos).
 const WALL_TURN: f32 = 0.3;
+/// Na lama, a formiga anda um tick a cada tantos.
+const MUD_SLOW: u64 = 3;
+/// Com o renascimento ligado, cada célula de comida ganha uma porção a cada tantos ticks.
+const REGROW_TICKS: u64 = 600;
+/// Chuva: começa a cada RAIN_EVERY ticks, dura RAIN_TICKS e deixa RAIN_KEEP do feromônio por tick.
+const RAIN_EVERY: u64 = 1500;
+const RAIN_TICKS: u64 = 300;
+const RAIN_KEEP: f32 = 0.5;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Cell {
@@ -57,6 +65,7 @@ pub enum Brush {
     Erase,
     Wall,
     Food,
+    Mud,
 }
 
 #[derive(Clone, Copy)]
@@ -176,6 +185,10 @@ struct Colony {
 pub struct Sim {
     colonies: Vec<Colony>,
     cells: Vec<Cell>,
+    /// Lama: camada do chão, por baixo da comida. Atrasa quem pisa.
+    mud: Vec<bool>,
+    /// Onde a comida foi posta: é ali que ela renasce.
+    source: Vec<bool>,
     ants: Vec<Ant>,
     rng: Rng,
     /// Semente de 32 bits do sorteio por formiga.
@@ -184,6 +197,10 @@ pub struct Sim {
     tick: u64,
     growth: bool,
     collision: bool,
+    regrow: bool,
+    rain: bool,
+    /// Células onde houve morte em combate no último tick. Só para o desenho.
+    fights: Vec<u32>,
 }
 
 impl Sim {
@@ -221,6 +238,8 @@ impl Sim {
                 })
                 .collect(),
             cells,
+            mud: vec![false; W * H],
+            source: vec![false; W * H],
             ants: Vec::new(),
             rng: Rng(seed),
             seed: hash32(seed as u32 ^ (seed >> 32) as u32),
@@ -228,6 +247,9 @@ impl Sim {
             tick: 0,
             growth: false,
             collision: false,
+            regrow: false,
+            rain: false,
+            fights: Vec::new(),
         };
         sim.set_ants(ants);
         sim
@@ -284,6 +306,37 @@ impl Sim {
     /// Liga ou desliga a colisão: duas formigas não ocupam a mesma célula (exceto dentro do ninho).
     pub fn set_collision(&mut self, on: bool) {
         self.collision = on;
+    }
+
+    /// Liga ou desliga o renascimento: a comida volta aos poucos onde foi posta.
+    pub fn set_regrow(&mut self, on: bool) {
+        self.regrow = on;
+    }
+
+    /// Liga ou desliga a chuva periódica, que lava os feromônios.
+    pub fn set_rain(&mut self, on: bool) {
+        self.rain = on;
+    }
+
+    /// Células onde houve morte em combate no último tick.
+    pub fn fights(&self) -> &[u32] {
+        &self.fights
+    }
+
+    /// Está chovendo neste tick.
+    pub fn raining(&self) -> bool {
+        self.rain && self.tick >= RAIN_EVERY && self.tick % RAIN_EVERY < RAIN_TICKS
+    }
+
+    pub fn is_mud(&self, x: usize, y: usize) -> bool {
+        self.mud[y * W + x]
+    }
+
+    /// Troca a lama do mapa: diferente de 0 é lama. Ignora tamanho errado.
+    pub fn set_mud(&mut self, mud: &[u8]) {
+        if mud.len() == W * H {
+            self.mud = mud.iter().map(|&v| v != 0).collect();
+        }
     }
 
     pub fn ants_of(&self, colony: usize) -> usize {
@@ -396,8 +449,21 @@ impl Sim {
                 if matches!(self.cells[i], Cell::Nest(_)) {
                     continue;
                 }
+                // Parede e borracha tiram a lama; comida fica por cima dela.
+                match brush {
+                    Brush::Mud => {
+                        self.mud[i] = true;
+                        if self.cells[i] == Cell::Wall {
+                            self.cells[i] = Cell::Empty;
+                        }
+                        continue;
+                    }
+                    Brush::Food => self.source[i] = true,
+                    Brush::Erase => (self.mud[i], self.source[i]) = (false, false),
+                    Brush::Wall => {}
+                }
                 self.cells[i] = match brush {
-                    Brush::Erase => Cell::Empty,
+                    Brush::Erase | Brush::Mud => Cell::Empty,
                     Brush::Food => Cell::Food(FOOD_PER_CELL),
                     Brush::Wall => {
                         let occupied = self
@@ -411,6 +477,7 @@ impl Sim {
                             c.home[i] = 0.0;
                             c.food[i] = 0.0;
                         }
+                        (self.mud[i], self.source[i]) = (false, false);
                         Cell::Wall
                     }
                 };
@@ -519,6 +586,15 @@ impl Sim {
     /// Fase 1 (só lê o mundo): decide direção e passo de uma formiga. Não muda comida, feromônio
     /// nem outras formigas; o resultado só vale depois da fase 2.
     fn plan(&self, mut a: Ant) -> Ant {
+        // Na lama ela só anda em parte dos ticks. A idade segue contando: a marca de quem veio pela
+        // lama sai mais fraca, e a trilha seca ganha sem nenhuma regra sobre a lama.
+        let i = a.y as usize * W + a.x as usize;
+        if self.mud[i]
+            && !matches!(self.cells[i], Cell::Nest(_))
+            && !(self.tick + a.id as u64).is_multiple_of(MUD_SLOW)
+        {
+            return a;
+        }
         let p = self.colonies[a.colony as usize].params;
         let look = |offset: f32| self.look(&a, a.dir + offset, p.sensor_dist);
         let (left, front, right) = (look(-p.sensor_angle), look(0.0), look(p.sensor_angle));
@@ -583,49 +659,88 @@ impl Sim {
         a
     }
 
+    /// Colisão: uma formiga por célula, fora da zona livre do ninho. Troca o destino de quem esbarra.
+    /// Quem leva comida anda primeiro e em linha reta; a vazia da mesma colônia abre caminho para ela
+    /// (Dussutour et al. 2009, Atta colombica): vai para o lado ou, sem espaço, as duas trocam de
+    /// lugar. Duas iguais em sentidos opostos também passam assim. A vazia nunca empurra a carregada.
+    fn give_way(&self, planned: &mut [Ant]) {
+        let nests = self.nests();
+        let mut occ = vec![u32::MAX; W * H];
+        for (n, a) in self.ants.iter().enumerate() {
+            occupy(&mut occ, a, &nests, n, true);
+        }
+        // Célula livre ao lado (45° e 90°) de quem está em `a`, para quem segue na direção `dir`.
+        let side = |occ: &[u32], a: &Ant, dir: f32| {
+            let sign = if self.rnd(a.id, 6) < 0.5 { 1.0 } else { -1.0 };
+            [0.8, -0.8, 1.6, -1.6].into_iter().find_map(|off| {
+                let d = dir + off * sign;
+                let (x, y) = (a.x + libm::cosf(d), a.y + libm::sinf(d));
+                self.step_to(a, x, y)
+                    .flatten()
+                    .filter(|&i| occ[i] == u32::MAX || in_free_zone(&nests, x, y))
+                    .map(|_| (x, y))
+            })
+        };
+        let mut done = vec![false; planned.len()];
+        // Três rodadas: com carga, sem carga e quem ficou bloqueado, que tenta de novo depois que a
+        // fila andou e só então desvia ou espera.
+        for round in 0..3 {
+            for n in 0..planned.len() {
+                let old = self.ants[n];
+                if done[n] || (round < 2 && old.carrying != (round == 0)) {
+                    continue;
+                }
+                let mut a = planned[n];
+                let i = a.y as usize * W + a.x as usize;
+                let stays = i == old.y as usize * W + old.x as usize;
+                if !stays && occ[i] != u32::MAX {
+                    let m = occ[i] as usize;
+                    let other = self.ants[m];
+                    let yields = if old.carrying == other.carrying {
+                        libm::cosf(a.dir - planned[m].dir) < 0.0
+                    } else {
+                        old.carrying
+                    };
+                    if yields && other.colony == a.colony && !done[m] {
+                        occupy(&mut occ, &old, &nests, n, false);
+                        occupy(&mut occ, &other, &nests, m, false);
+                        occupy(&mut occ, &a, &nests, n, true);
+                        let (x, y) = side(&occ, &other, a.dir).unwrap_or((old.x, old.y));
+                        (planned[m].x, planned[m].y) = (x, y);
+                        occupy(&mut occ, &planned[m], &nests, m, true);
+                        (done[n], done[m]) = (true, true);
+                        continue;
+                    }
+                    if round < 2 {
+                        continue;
+                    }
+                    match side(&occ, &old, a.dir) {
+                        // Desvia sem mudar de rumo: girar junto a tiraria da trilha.
+                        Some((x, y)) => (a.x, a.y) = (x, y),
+                        // Espera: o tempo parado não envelhece a marca que ela deixa.
+                        None => {
+                            (a.x, a.y) = (old.x, old.y);
+                            a.age = a.age.saturating_sub(1);
+                        }
+                    }
+                }
+                occupy(&mut occ, &old, &nests, n, false);
+                occupy(&mut occ, &a, &nests, n, true);
+                planned[n] = a;
+                done[n] = true;
+            }
+        }
+    }
+
     /// Um tick em fases. 1: cada formiga decide sozinha, lendo só o estado do tick anterior.
     /// 2: em ordem de formiga, aplica o que disputa recursos (comida, ninho) e deposita feromônio
     /// (máximo, que não depende da ordem). 3: combate e crescimento. 4: feromônio novo e evaporação.
     pub fn step(&mut self) {
-        let planned: Vec<Ant> = self.ants.iter().map(|&a| self.plan(a)).collect();
-        // Colisão: quem ocupa cada célula (fora da zona livre do ninho), em ordem de formiga. Quem esbarra
-        // numa célula ocupada espera onde está e desvia só um pouco, para não perder o rumo da trilha.
-        let nests = self.nests();
-        let mut occ = vec![u32::MAX; if self.collision { W * H } else { 0 }];
+        let mut planned: Vec<Ant> = self.ants.iter().map(|&a| self.plan(a)).collect();
         if self.collision {
-            for (n, a) in self.ants.iter().enumerate() {
-                occupy(&mut occ, a, &nests, n, true);
-            }
+            self.give_way(&mut planned);
         }
         for (n, mut a) in planned.into_iter().enumerate() {
-            if self.collision {
-                let old = self.ants[n];
-                let ni = a.y as usize * W + a.x as usize;
-                let blocked = (a.x as usize, a.y as usize) != (old.x as usize, old.y as usize)
-                    && occ[ni] != u32::MAX
-                    && !in_free_zone(&nests, a.x, a.y);
-                if blocked {
-                    // Desvia para uma célula livre ao lado (45° e 90° de cada lado, lado sorteado); sem
-                    // nenhuma, espera onde está. Assim duas filas em sentidos opostos se cruzam.
-                    let sign = if self.rnd(a.id, 6) < 0.5 { 1.0 } else { -1.0 };
-                    let side = [0.8, -0.8, 1.6, -1.6].into_iter().find_map(|off| {
-                        let d = a.dir + off * sign;
-                        let (tx, ty) = (old.x + libm::cosf(d), old.y + libm::sinf(d));
-                        self.step_to(&old, tx, ty)
-                            .flatten()
-                            .filter(|&ti| occ[ti] == u32::MAX || in_free_zone(&nests, tx, ty))
-                            .map(|_| (tx, ty, d))
-                    });
-                    match side {
-                        Some((tx, ty, d)) => (a.x, a.y, a.dir) = (tx, ty, d),
-                        None => (a.x, a.y) = (old.x, old.y),
-                    }
-                }
-                {
-                    occupy(&mut occ, &old, &nests, n, false);
-                    occupy(&mut occ, &a, &nests, n, true);
-                }
-            }
             let p = self.colonies[a.colony as usize].params;
             let i = a.y as usize * W + a.x as usize;
             match self.cells[i] {
@@ -666,14 +781,31 @@ impl Sim {
             a.drift += (self.rnd(a.id, 2) * 2.0 - 1.0) * p.drift;
             self.ants[n] = a;
         }
+        self.fights.clear();
         if self.colonies.iter().any(|c| c.params.aggression > 0.0) {
             self.fight();
         }
         if self.growth {
             self.grow();
         }
+        if self.regrow {
+            for i in 0..W * H {
+                // Cada célula no seu tick, para o monte não voltar de uma vez.
+                if !self.source[i]
+                    || !(self.tick + hash32(i as u32) as u64).is_multiple_of(REGROW_TICKS)
+                {
+                    continue;
+                }
+                self.cells[i] = match self.cells[i] {
+                    Cell::Empty => Cell::Food(1),
+                    Cell::Food(n) if n < FOOD_PER_CELL => Cell::Food(n + 1),
+                    other => other,
+                };
+            }
+        }
+        let keep = if self.raining() { RAIN_KEEP } else { 1.0 };
         for c in &mut self.colonies {
-            let e = c.params.evaporation;
+            let e = c.params.evaporation * keep;
             for (f, d) in c
                 .home
                 .iter_mut()
@@ -716,6 +848,7 @@ impl Sim {
             dead[loser] = true;
             let l = self.ants[loser];
             let li = l.y as usize * W + l.x as usize;
+            self.fights.push(li as u32);
             if occupant[li] == loser as u32 {
                 occupant[li] = FREE;
             }
@@ -757,7 +890,7 @@ impl Sim {
             .collect()
     }
 
-    /// Troca o mapa, menos o ninho. Ignora tamanho errado; valores inválidos viram vazio.
+    /// Troca o mapa, menos o ninho, e tira a lama. Ignora tamanho errado; valores inválidos viram vazio.
     pub fn set_map(&mut self, map: &[u8]) {
         if map.len() != W * H {
             return;
@@ -765,6 +898,8 @@ impl Sim {
         for c in &mut self.colonies {
             c.under.clear(); // era do mapa antigo
         }
+        self.mud.fill(false);
+        self.source.fill(false);
         for (i, &v) in map.iter().enumerate() {
             if matches!(self.cells[i], Cell::Nest(_)) {
                 continue;
@@ -777,6 +912,7 @@ impl Sim {
             if self.cells[i] == Cell::Food(0) {
                 self.cells[i] = Cell::Empty;
             }
+            self.source[i] = matches!(self.cells[i], Cell::Food(_));
         }
     }
 
@@ -892,6 +1028,7 @@ impl Sim {
                 Cell::Nest(c) => 1000 + c as u64,
                 Cell::Food(n) => 3 + n as u64,
             });
+            mix(self.mud[i] as u64 | (self.source[i] as u64) << 1);
         }
         h
     }

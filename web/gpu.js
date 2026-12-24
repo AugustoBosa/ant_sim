@@ -174,6 +174,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
       if (claim(ni, gid.x + 1u)) { moved = true; }
       else {
         // Ocupada: desvia para uma célula livre ao lado (45° e 90°, lado sorteado); sem nenhuma, espera.
+        // O rumo não muda: girar junto tiraria a formiga da trilha. A prioridade de quem carrega só existe na CPU.
         let sign = select(-1.0, 1.0, rnd(a.id, 6u) < 0.5);
         var offs = array<f32, 4>(0.8, -0.8, 1.6, -1.6);
         for (var t = 0; t < 4; t++) {
@@ -181,7 +182,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
           let tx = a.x + cos(d); let ty = a.y + sin(d);
           let ti = idx(tx, ty);
           if (ti < 0 || cellv(ti) == 1u || corner(a.x, a.y, tx, ty)) { continue; }
-          if (in_zone(tx, ty) || claim(ti, gid.x + 1u)) { nx = tx; ny = ty; ni = ti; a.dir = d; moved = true; break; }
+          if (in_zone(tx, ty) || claim(ti, gid.x + 1u)) { nx = tx; ny = ty; ni = ti; moved = true; break; }
         }
         bumped = !moved;
       }

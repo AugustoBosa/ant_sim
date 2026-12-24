@@ -1,6 +1,6 @@
 import { course, overprint, viaLength, viaImage, dist } from './percurso.js';
 import { isDark } from './site.js';
-import { readPreset, PARAMS } from './preset.js';
+import { readPreset, PARAMS, SWITCHES } from './preset.js';
 import { mountHelp } from './ajuda.js';
 import { MAPS, startMap } from './mapas.js';
 import { PROFILES, startProfile } from './perfis.js';
@@ -25,7 +25,7 @@ function useMap(id) {
   const { nests = [0], set = {} } = MAPS[id] ?? {};
   $('colonias').value = nests.length;
   for (const k of ['formigas', ...PARAMS]) $(k).value = set[k] ?? $(k).defaultValue;
-  for (const k of ['crescimento', 'colisao']) $(k).checked = $(k).defaultChecked;
+  for (const k of SWITCHES) $(k).checked = set[k] ?? $(k).defaultChecked;
 }
 
 // Preset da URL (links do guia): aplica nos controles antes de criar a simulação.
@@ -41,8 +41,7 @@ if (preset.mapa) { useMap(preset.mapa); delete preset.colonias; }
 const pickParams = (o = {}) => Object.fromEntries(PARAMS.filter((k) => k in o).map((k) => [k, o[k]]));
 for (const k of ['seed', 'colonias', 'formigas', ...PARAMS]) setVal(k, preset[k]);
 setVal('velocidade', preset.vel);
-if (preset.crescimento !== undefined) $('crescimento').checked = preset.crescimento;
-if (preset.colisao !== undefined) $('colisao').checked = preset.colisao;
+for (const k of SWITCHES) if (preset[k] !== undefined) $(k).checked = preset[k];
 
 // Cada slider mostra seu valor no <output> ao lado.
 const showOut = (el, text = fmt(Number(el.value), Number(el.dataset.digits || 0))) => { document.querySelector(`output[for="${el.id}"]`).textContent = text; };
@@ -52,7 +51,7 @@ for (const el of document.querySelectorAll('input[type=range]')) {
 }
 
 // Legenda do rodapé liga/desliga cada camada da sobreimpressão; a escolha fica salva.
-const layers = { legs: true, ...JSON.parse(localStorage.getItem('camadas') || '{}') };
+const layers = { legs: true, fights: true, ...JSON.parse(localStorage.getItem('camadas') || '{}') };
 for (const b of document.querySelectorAll('[data-layer]')) {
   b.setAttribute('aria-pressed', layers[b.dataset.layer]);
   b.onclick = () => {
@@ -79,6 +78,7 @@ function start(App) {
   // Ninhos movidos pelo usuário (ou vindos da URL): sobrevivem a "Reiniciar" e à troca de colônias.
   const kept = [0, 1, 2, 3].map((c) => (preset[`n${c}x`] !== undefined && preset[`n${c}y`] !== undefined ? [preset[`n${c}x`], preset[`n${c}y`]] : null));
   let app, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0, first = []; // first: tick da 1ª entrega de cada colônia
+  let marks = []; // combates recentes: [célula, instante]
 
   const draw = (x, y, r, brush) => app.paint(x, y, r, brush);
   const brush = () => Number(document.querySelector('[name=pincel]:checked').value);
@@ -150,8 +150,12 @@ function start(App) {
     app = map ? startMap(App, map, seed, ants, kept) : App.with_colonies(seed, ants, k);
     for (let c = 0; c < k; c++) applyParams(c);
     first = [];
+    marks = [];
+    $('combates').hidden = k < 2;
     app.set_growth($('crescimento').checked);
     app.set_collision($('colisao').checked);
+    app.set_regrow($('renasce').checked);
+    app.set_rain($('chuva').checked);
     app.set_dark(isDark());
     app.set_view(view());
     if (!map) {
@@ -235,6 +239,8 @@ function start(App) {
   };
   $('crescimento').onchange = (e) => app.set_growth(e.target.checked);
   $('colisao').onchange = (e) => app.set_collision(e.target.checked);
+  $('renasce').onchange = (e) => app.set_regrow(e.target.checked);
+  $('chuva').onchange = (e) => app.set_rain(e.target.checked);
   $('formigas').addEventListener('input', (e) => app.set_ants(Number(e.target.value)));
   for (const el of params) el.addEventListener('input', () => setParam(el));
   addEventListener('theme', (e) => { app.set_dark(e.detail); n = 0; });
@@ -270,8 +276,27 @@ function start(App) {
     $('st-legs').innerHTML = c.legs.length ? c.legs.map(([nest, f], i) => {
       const v = viaLength(routes ?? app.routes(), nest, f);
       return row(`${swatch(id[i])}reta <b>${fmt(dist(nest, f))}</b>`,
-        v ? `via ${fmt(v.len)} células · força ${fmt(v.strength, 2)}` : 'sem via ainda');
+        v ? `via ${fmt(v.len)} · força ${fmt(v.strength, 2)}` : 'sem via ainda');
     }).join('') : '<p><span>Sem percurso: pinte comida.</span></p>';
+  }
+
+  // Combates: um anel se abre em volta de cada morte e some em FIGHT_MS.
+  const FIGHT_MS = 700, lutas = $('lutas').getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  let clean = true;
+  function drawFights(now) {
+    marks = layers.fights ? marks.filter(([, t]) => now - t < FIGHT_MS) : [];
+    if (clean && !marks.length) return;
+    clean = !marks.length;
+    lutas.clearRect(0, 0, 1024, 576);
+    lutas.strokeStyle = lutas.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fight');
+    lutas.lineWidth = 3;
+    for (const [i, t] of marks) {
+      const age = (now - t) / FIGHT_MS, x = (i % 256 + 0.5) * 4, y = (Math.floor(i / 256) + 0.5) * 4;
+      lutas.globalAlpha = 1 - age;
+      lutas.beginPath(); lutas.arc(x, y, 3.5, 0, 7); lutas.fill();
+      lutas.beginPath(); lutas.arc(x, y, still.matches ? 10 : 6 + 10 * age, 0, 7); lutas.stroke();
+    }
+    lutas.globalAlpha = 1;
   }
 
   function frame(now) {
@@ -284,14 +309,18 @@ function start(App) {
     else for (let t = 0; t < ticks; t++) {
       app.step(1);
       for (let c = 0; c < count(); c++) if (!first[c] && app.collected_by(c)) first[c] = app.tick();
+      if (layers.fights) for (const i of app.fights()) marks.push([i, now]);
     }
     ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
+    drawFights(now);
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
     // Ninhos e percurso mudam devagar: recalcula a cada meio segundo (n = 0 força já).
     if (now >= n) { legend(); n = now + 500; }
     for (let c = 0; c < count(); c++) team(c);
-    $('info').textContent = `seed ${seed} · tick ${fmt(app.tick())} · ${fps} FPS`;
+    const wet = app.raining();
+    canvas.parentElement.classList.toggle('chuva', wet);
+    $('info').textContent = `seed ${seed} · tick ${fmt(app.tick())} · ${fps} FPS${wet ? ' · chovendo' : ''}`;
     requestAnimationFrame(frame);
   }
 

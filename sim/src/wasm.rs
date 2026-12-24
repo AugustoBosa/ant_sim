@@ -5,6 +5,8 @@ use wasm_bindgen::prelude::*;
 /// e laranja (curva de nível). Rastro = mistura do papel com a cor do rastro.
 struct Palette {
     paper: [f32; 3],
+    /// Lama: fundo e risco, em linhas alternadas como o brejo dos mapas de orientação.
+    mud: [[f32; 3]; 2],
     wall: [u8; 3],
     food: [u8; 3],
     carry: [u8; 3],
@@ -19,6 +21,7 @@ struct Palette {
 
 const LIGHT: Palette = Palette {
     paper: [255.0, 255.0, 255.0],
+    mud: [[236.0, 230.0, 212.0], [190.0, 178.0, 142.0]],
     wall: [26, 26, 26],
     food: [73, 164, 71],
     carry: [46, 122, 44],
@@ -41,6 +44,7 @@ const LIGHT: Palette = Palette {
 /// Mapa noturno: papel escuro, paredes cor de giz, cores das colônias mais claras.
 const DARK: Palette = Palette {
     paper: [27.0, 29.0, 26.0],
+    mud: [[44.0, 41.0, 32.0], [84.0, 76.0, 54.0]],
     wall: [214, 207, 188],
     food: [108, 195, 106],
     carry: [150, 220, 140],
@@ -118,6 +122,7 @@ impl App {
         let brush = match brush {
             1 => Brush::Wall,
             2 => Brush::Food,
+            3 => Brush::Mud,
             _ => Brush::Erase,
         };
         self.sim.paint(x, y, r, brush);
@@ -193,6 +198,28 @@ impl App {
         self.sim.set_map(map);
     }
 
+    /// Lama, no mesmo formato W x H: diferente de 0 é lama.
+    pub fn set_mud(&mut self, mud: &[u8]) {
+        self.sim.set_mud(mud);
+    }
+
+    pub fn set_regrow(&mut self, on: bool) {
+        self.sim.set_regrow(on);
+    }
+
+    pub fn set_rain(&mut self, on: bool) {
+        self.sim.set_rain(on);
+    }
+
+    /// Células onde houve morte em combate no último tick.
+    pub fn fights(&self) -> Vec<u32> {
+        self.sim.fights().to_vec()
+    }
+
+    pub fn raining(&self) -> bool {
+        self.sim.raining()
+    }
+
     pub fn curve(&mut self, ticks: u32, every: u32) -> Vec<u32> {
         self.sim.curve(ticks, every)
     }
@@ -217,13 +244,18 @@ impl App {
         } * show_home;
         let mut px = Vec::with_capacity(W * H * 4);
         for i in 0..W * H {
+            let ground = if self.sim.mud[i] {
+                p.mud[(i / W).is_multiple_of(3) as usize]
+            } else {
+                p.paper
+            };
             let rgb = match self.sim.cells[i] {
                 Cell::Wall => p.wall,
                 Cell::Food(_) => p.food,
                 Cell::Nest(c) => p.nest[c as usize],
                 Cell::Empty if duel => {
                     // Rastro de cada colônia na sua cor; o de comida pesa mais que o de casa.
-                    let mut rgb = p.paper;
+                    let mut rgb = ground;
                     for (c, t) in cols.iter().zip(p.trail) {
                         rgb = mix(
                             rgb,
@@ -234,7 +266,7 @@ impl App {
                     rgb.map(|v| v as u8)
                 }
                 Cell::Empty => {
-                    let rgb = mix(p.paper, p.solo[1], cols[0].home[i] * home_w);
+                    let rgb = mix(ground, p.solo[1], cols[0].home[i] * home_w);
                     mix(rgb, p.solo[0], cols[0].food[i] * 1.2 * show_food).map(|v| v as u8)
                 }
             };
