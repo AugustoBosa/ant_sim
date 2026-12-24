@@ -10,14 +10,13 @@ const disc = (m, cx, cy, r, v = FOOD) => {
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) m[(cy + y) * W + cx + x] = v;
 };
 
-/** Labirinto por busca em profundidade com seed fixa, no canto w × h; `loops` paredes a menos criam caminhos alternativos. */
-function maze(m, cols, rows, seed, loops, w = W, h = H) {
-  const rnd = (n) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return Math.floor((seed >>> 8) / 2 ** 24 * n); };
-  const near = (c) => {
-    const x = c % cols, y = (c - x) / cols;
-    return [x > 0 && c - 1, x < cols - 1 && c + 1, y > 0 && c - cols, y < rows - 1 && c + cols].filter((v) => v !== false);
-  };
-  const key = (a, b) => `${Math.min(a, b)},${Math.max(a, b)}`;
+/** Sorteio com seed fixa: inteiro de 0 a n - 1. */
+const lcg = (seed) => (n) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return Math.floor((seed >>> 8) / 2 ** 24 * n); };
+
+/** Labirinto por busca em profundidade entre `n` salas; `near(c)` dá as vizinhas. Devolve os pares que
+ *  ficam com parede; `loops` paredes a menos criam caminhos alternativos. */
+function carve(n, near, seed, loops) {
+  const rnd = lcg(seed), key = (a, b) => `${Math.min(a, b)},${Math.max(a, b)}`;
   const open = new Set(), seen = new Set([0]), path = [0];
   while (path.length) {
     const c = path.at(-1), next = near(c).filter((d) => !seen.has(d));
@@ -28,15 +27,81 @@ function maze(m, cols, rows, seed, loops, w = W, h = H) {
     path.push(d);
   }
   const shut = [];
-  for (let c = 0; c < cols * rows; c++) for (const d of near(c)) if (d > c && !open.has(key(c, d))) shut.push([c, d]);
+  for (let c = 0; c < n; c++) for (const d of near(c)) if (d > c && !open.has(key(c, d))) shut.push([c, d]);
   for (let i = 0; i < loops; i++) shut.splice(rnd(shut.length), 1);
+  return shut;
+}
+
+/** Labirinto de corredores retos, no canto w × h. */
+function maze(m, cols, rows, seed, loops, w = W, h = H) {
+  const near = (c) => {
+    const x = c % cols, y = (c - x) / cols;
+    return [x > 0 && c - 1, x < cols - 1 && c + 1, y > 0 && c - cols, y < rows - 1 && c + cols].filter((v) => v !== false);
+  };
   const px = (x) => Math.round(x * w / cols), py = (y) => Math.round(y * h / rows);
-  for (const [c, d] of shut) {
+  for (const [c, d] of carve(cols * rows, near, seed, loops)) {
     const x = c % cols, y = (c - x) / cols;
     if (d === c + 1) rect(m, px(x + 1) - 2, py(y) - 2, px(x + 1) + 1, py(y + 1) + 1);
     else rect(m, px(x) - 2, py(y + 1) - 2, px(x + 1) + 1, py(y + 1) + 1);
   }
 }
+
+/** Labirinto de anéis no centro do mapa, com `counts[r]` salas no anel r e uma saída de cada lado. */
+function rings(m, step, counts, seed, loops) {
+  const first = counts.map((_, r) => counts.slice(0, r).reduce((a, b) => a + b, 0)), n = first.at(-1) + counts.at(-1);
+  const room = (r, turn) => first[r] + Math.floor((turn + 1) % 1 * counts[r]); // turn: volta de 0 a 1
+  const near = Array.from({ length: n }, () => new Set());
+  const link = (a, b) => { if (a !== b) { near[a].add(b); near[b].add(a); } };
+  counts.forEach((k, r) => { for (let s = 0; s < k; s++) { link(room(r, (s + 0.5) / k), room(r, (s + 1.5) / k)); if (r) link(room(r, (s + 0.5) / k), room(r - 1, (s + 0.5) / k)); } });
+  const shut = new Set(carve(n, (c) => [...near[c]].sort((a, b) => a - b), seed, loops).flatMap(([a, b]) => [`${a},${b}`, `${b},${a}`]));
+  const R = step * counts.length;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = x - W / 2, dy = y - H / 2, d = Math.hypot(dx, dy), turn = Math.atan2(dy, dx) / (2 * Math.PI) + 1;
+    if (d > R + 2) continue;
+    if (d > R - 2) { if (Math.abs(dy) > 9) m[y * W + x] = WALL; continue; }
+    const r = Math.floor(d / step), here = room(r, turn), side = 2 / (2 * Math.PI * Math.max(d, 1));
+    const touch = [[r, turn - side], [r, turn + side], [Math.max(0, Math.floor((d - 2) / step)), turn], [Math.floor((d + 2) / step), turn]];
+    if (touch.some(([q, t]) => shut.has(`${here},${room(q, t)}`))) m[y * W + x] = WALL;
+  }
+}
+
+/** Caverna: ruído alisado por vizinhança (autômato celular), com clareiras em `spots`. O que não se alcança vira rocha. */
+function cave(m, seed, fill, spots) {
+  const S = 4, w = W / S, h = H / S, rnd = lcg(seed);
+  let g = Array.from({ length: w * h }, () => (rnd(100) < fill ? 1 : 0));
+  const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 1 : g[y * w + x]);
+  const around = (i) => { let n = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) n += at(i % w + x, Math.floor(i / w) + y); return n; };
+  for (let k = 0; k < 4; k++) g = g.map((_, i) => (around(i) > 4 ? 1 : 0));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const fx = (x + 0.5) / S - 0.5, fy = (y + 0.5) / S - 0.5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
+    if ((at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v >= 0.5) m[y * W + x] = WALL;
+  }
+  for (const [x, y] of spots) disc(m, x, y, 11, EMPTY);
+  const seen = new Set([spots[0][1] * W + spots[0][0]]);
+  for (const i of seen) for (const j of [i % W && i - 1, (i + 1) % W && i + 1, i - W, i + W]) if (j > 0 && j < W * H && m[j] !== WALL) seen.add(j);
+  for (let i = 0; i < W * H; i++) if (!seen.has(i)) m[i] = WALL;
+}
+
+/** Formigueiro: câmaras [x, y] ligadas por túneis curvos [de, para, curva em x, curva em y], cavados na terra. */
+function nestbox(m, rooms, tunnels) {
+  m.fill(WALL);
+  for (const [a, b, bx, by] of tunnels) for (let i = 0; i <= 100; i++) {
+    const t = i / 100, k = 4 * t * (1 - t);
+    disc(m, Math.round(rooms[a][0] * (1 - t) + rooms[b][0] * t + bx * k), Math.round(rooms[a][1] * (1 - t) + rooms[b][1] * t + by * k), 4, EMPTY);
+  }
+  for (const [x, y] of rooms) for (const dx of [-5, 0, 5]) disc(m, x + dx, y, 9, EMPTY);
+}
+
+/** Copia o quarto de cima à esquerda para os outros três, espelhado. */
+const mirror4 = (m) => {
+  for (let y = 0; y < H / 2; y++) for (let x = 0; x < W / 2; x++) {
+    const v = m[y * W + x];
+    for (const i of [y * W + W - 1 - x, (H - 1 - y) * W + x, (H - 1 - y) * W + W - 1 - x]) m[i] = v;
+  }
+};
+
+// Trilha que dura e formiga que quase não vagueia: sem isto, a trilha dos caminhos longos evapora antes de firmar.
+const LONG = { formigas: 1500, evaporation: 0.999, deposit: 0.002, turn: 0.5, noise: 0.05 };
 
 // nests: um por colônia. set: controles que fogem do padrão. mud: desenho da lama, numa camada à parte.
 export const MAPS = {
@@ -61,6 +126,33 @@ export const MAPS = {
     name: 'Labirinto difícil', nests: [[16, 18]], set: { formigas: 1500 },
     hint: 'Mais corredores e becos: a primeira entrega demora, e a trilha leva mais tempo para firmar.',
     draw(m) { maze(m, 8, 4, 7, 3); disc(m, 240, 126, 8); },
+  },
+  'labirinto-gigante': {
+    name: 'Labirinto gigante', nests: [[8, 8]], set: LONG,
+    hint: 'Labirinto de 16 × 9, com becos e voltas. A primeira entrega demora mais de mil ticks: use 5× ou 10×.',
+    draw(m) { maze(m, 16, 9, 5, 24); disc(m, 248, 136, 6); },
+  },
+  'labirinto-circular': {
+    name: 'Labirinto circular', nests: [[128, 72]], set: LONG,
+    hint: 'Comida dos dois lados. A trilha se firma em um só, e o outro fica intocado mesmo depois que o primeiro acaba.',
+    draw(m) { rings(m, 14, [1, 6, 12, 12, 24], 3, 4); disc(m, 20, 72, 7); disc(m, 235, 72, 7); },
+  },
+  caverna: {
+    name: 'Caverna', nests: [[22, 24]], set: LONG,
+    hint: 'Galerias irregulares, sem corredor reto: a volta é bem maior que a distância até a comida.',
+    draw(m) { cave(m, 26, 47, [[22, 24], [230, 118]]); disc(m, 230, 118, 7); },
+  },
+  formigueiro: {
+    name: 'Formigueiro', nests: [[128, 16]], set: { ...LONG, evaporation: 0.997, deposit: 0.004, noise: 0.1 },
+    hint: 'Câmaras ligadas por túneis, com quatro montes de comida. Quando um acaba, veja quanto a colônia demora a achar o próximo.',
+    draw(m) {
+      nestbox(m, [[128, 16], [42, 40], [92, 46], [164, 46], [214, 40], [20, 74], [66, 80], [128, 76], [190, 80], [235, 74], [44, 106], [100, 108], [156, 108], [212, 106], [72, 130], [128, 130], [184, 130], [236, 130]],
+        [[0, 1, 0, -8], [0, 4, 0, -8], [0, 7, 8, 0], [1, 2, 0, 5], [3, 4, 0, 5], [1, 5, -4, 0], [4, 9, 4, 0], [2, 6, 4, 0], [3, 8, -4, 0], [5, 10, 0, 5], [6, 11, 0, -4], [7, 12, 5, 0], [9, 13, 0, 5], [10, 14, 0, 4], [11, 15, 0, 4], [12, 16, 0, -4], [13, 17, 4, 0], [8, 12, 0, 4], [10, 11, 0, 5], [12, 13, 0, 5]]);
+      disc(m, 20, 74, 4);
+      disc(m, 128, 130, 5);
+      disc(m, 72, 130, 5);
+      disc(m, 236, 130, 7);
+    },
   },
   espiral: {
     name: 'Espiral', nests: [[138, 66]], set: { formigas: 1500 },
@@ -142,13 +234,38 @@ export const MAPS = {
     draw(m) {
       maze(m, 5, 3, 7, 1, 128, 72);
       disc(m, 112, 56, 5);
-      for (let y = 0; y < H / 2; y++) for (let x = 0; x < W / 2; x++) {
-        const v = m[y * W + x];
-        for (const i of [y * W + W - 1 - x, (H - 1 - y) * W + x, (H - 1 - y) * W + W - 1 - x]) m[i] = v;
-      }
+      mirror4(m);
       rect(m, 126, 0, 129, 143);
       rect(m, 0, 70, 255, 73);
     },
+  },
+  arena: {
+    name: 'Arena no labirinto', nests: [[9, 9], [246, 9], [9, 134], [246, 134]], set: { formigas: 800, aggression: 0.3 },
+    hint: 'Quatro cantos iguais de um labirinto só, com a comida no centro. Veja quem chega antes e quem domina o meio.',
+    draw(m) {
+      maze(m, 7, 4, 11, 4, 128, 72);
+      mirror4(m);
+      rect(m, 108, 52, 147, 91, EMPTY);
+      disc(m, 128, 72, 10);
+    },
+  },
+  'duelo-labirinto': {
+    name: 'Duelo no labirinto', nests: [[9, 9], [246, 134]], set: { aggression: 0.3 },
+    hint: 'Dois labirintos iguais, girados, separados por um muro com três portões. A comida está no portão do meio.',
+    draw(m) {
+      maze(m, 7, 8, 9, 8, 128, 144);
+      rect(m, 126, 0, 127, 143);
+      for (const y of [18, 125]) rect(m, 118, y - 8, 127, y + 8, EMPTY);
+      rect(m, 108, 52, 127, 91, EMPTY);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W / 2; x++) m[(H - 1 - y) * W + W - 1 - x] = m[y * W + x];
+      disc(m, 128, 72, 9);
+    },
+  },
+  travessia: {
+    name: 'Travessia do brejo', nests: [[9, 72]], set: LONG,
+    hint: 'Labirinto de 12 × 7 com lama no meio. Veja a trilha passar quase toda pelas bordas secas, mesmo dando mais volta.',
+    draw(m) { maze(m, 12, 7, 3, 14); disc(m, 245, 72, 7); },
+    mud(m) { rect(m, 85, 36, 170, 107); },
   },
   rio: {
     name: 'Rio com ponte', nests: [[36, 72], [220, 72]], set: { aggression: 0.3 },
