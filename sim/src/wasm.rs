@@ -8,7 +8,7 @@ struct Palette {
     wall: [u8; 3],
     food: [u8; 3],
     carry: [u8; 3],
-    /// Ninho, a mesma cor de A e B no experimento.
+    /// Ninho de cada colônia.
     nest: [[u8; 3]; MAX_COLONIES],
     trail: [[f32; 3]; MAX_COLONIES],
     /// Formigas em contraste com o rastro.

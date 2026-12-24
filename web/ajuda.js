@@ -118,7 +118,7 @@ export const HELP = {
   },
   aggression: {
     title: 'Agressividade',
-    text: 'Chance, a cada encontro com uma formiga inimiga vizinha, de atacar. Só vale com duas colônias. A que perde morre e larga a comida que carregava, que fica no mapa. Com crescimento ligado, cada formiga custa mais, então brigar demais esvazia a colônia.',
+    text: 'Chance, a cada encontro com uma formiga inimiga vizinha, de atacar. Só vale com duas ou mais colônias. A que perde morre e larga a comida que carregava, que fica no mapa. Com crescimento ligado, cada formiga custa mais, então brigar demais esvazia a colônia.',
     low: 0, high: 0.8, unit: '', digits: 2, compare: { param: 'aggression', duel: true },
     diagram(c, w, h, t, ink) {
       const p = sweep(t, 0, 0.8), phase = (t * 0.9) % 2, y = h / 2;
@@ -153,7 +153,7 @@ export const HELP = {
     diagram(c, w, h, t, ink) {
       // Volta da comida (direita) ao ninho (esquerda) com o rumo errado por um ângulo que cresce com o caminho.
       const d = sweep(t, 0, 0.15), nx = 30, ny = h / 2, steps = 140, done = Math.floor(((t * 0.35) % 1) * steps);
-      c.fillStyle = ink.purple; c.beginPath(); c.moveTo(nx, ny - 9); c.lineTo(nx + 9, ny + 6); c.lineTo(nx - 9, ny + 6); c.closePath(); c.fill();
+      c.fillStyle = ink.blue; c.beginPath(); c.arc(nx, ny, 9, 0, TAU); c.fill(); /* o ninho, como no mapa */
       let x = w - 30, y = h / 2 - 10, a = 0;
       c.strokeStyle = ink.purple; c.lineWidth = 1.2; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(x, y); c.lineTo(nx, ny); c.stroke(); c.setLineDash([]);
       c.strokeStyle = ink.ink2; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y);

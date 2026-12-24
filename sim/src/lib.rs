@@ -164,6 +164,8 @@ struct Colony {
     collected: u32,
     /// Comida entregue e ainda não gasta. Só é usada com crescimento ligado.
     store: f32,
+    /// O que o ninho cobriu ao ser movido (célula, conteúdo): volta ao mapa quando ele sai dali.
+    under: Vec<(usize, Cell)>,
 }
 
 pub struct Sim {
@@ -210,6 +212,7 @@ impl Sim {
                     collected: 0,
                     // Começa com a reserva-alvo: folga contra a fome, sem nascimentos de saída.
                     store: ants.min(MAX_ANTS) as f32 * DEFAULT_PARAMS.upkeep * RESERVE_TICKS,
+                    under: Vec::new(),
                 })
                 .collect(),
             cells,
@@ -329,8 +332,8 @@ impl Sim {
     }
 
     /// Muda o ninho da colônia para (x, y), levando o centro para dentro do mapa. Recusa (false) se
-    /// encostar em outro ninho. Parede e comida no novo local somem; o feromônio de "casa" da
-    /// colônia é zerado, pois apontava para o ninho antigo.
+    /// encostar em outro ninho. Parede e comida cobertas pelo ninho voltam quando ele sai dali; o
+    /// feromônio de "casa" da colônia é zerado, pois apontava para o ninho antigo.
     pub fn move_nest(&mut self, colony: usize, x: i32, y: i32) -> bool {
         if colony >= self.colonies.len() {
             return false;
@@ -346,11 +349,16 @@ impl Sim {
                 *cell = Cell::Empty;
             }
         }
+        for (i, cell) in std::mem::take(&mut self.colonies[colony].under) {
+            self.cells[i] = cell;
+        }
+        let mut under = Vec::new();
         for dy in -NEST_RADIUS..=NEST_RADIUS {
             for dx in -NEST_RADIUS..=NEST_RADIUS {
                 if dx * dx + dy * dy <= NEST_RADIUS * NEST_RADIUS {
-                    self.cells[(y + dy) as usize * W + (x + dx) as usize] =
-                        Cell::Nest(colony as u8);
+                    let i = (y + dy) as usize * W + (x + dx) as usize;
+                    under.push((i, self.cells[i]));
+                    self.cells[i] = Cell::Nest(colony as u8);
                 }
             }
         }
@@ -358,6 +366,13 @@ impl Sim {
         col.nest = (x as f32, y as f32);
         col.home.fill(0.0);
         col.home_dep.fill(0.0);
+        col.under = under;
+        // Quem estava sobre uma parede que voltou ficaria preso nela: vai para o ninho novo.
+        for a in &mut self.ants {
+            if self.cells[a.y as usize * W + a.x as usize] == Cell::Wall {
+                (a.x, a.y) = (x as f32, y as f32);
+            }
+        }
         true
     }
 
@@ -461,6 +476,15 @@ impl Sim {
         (h >> 8) as f32 / (1u32 << 24) as f32
     }
 
+    /// Célula de destino do passo, ou None fora do mapa. `Some(None)` é parede: a própria célula ou
+    /// duas paredes que se tocam pelo canto, entre as quais um passo na diagonal vazaria.
+    fn step_to(&self, a: &Ant, nx: f32, ny: f32) -> Option<Option<usize>> {
+        let i = index(nx, ny)?;
+        let wall = |x: f32, y: f32| self.cells[y as usize * W + x as usize] == Cell::Wall;
+        let corner = wall(a.x, ny) && wall(nx, a.y);
+        Some((!wall(nx, ny) && !corner).then_some(i))
+    }
+
     /// Fase 1 (só lê o mundo): decide direção e passo de uma formiga. Não muda comida, feromônio
     /// nem outras formigas; o resultado só vale depois da fase 2.
     fn plan(&self, mut a: Ant) -> Ant {
@@ -510,8 +534,8 @@ impl Sim {
             }
         }
         let (nx, ny) = (a.x + libm::cosf(a.dir), a.y + libm::sinf(a.dir));
-        match index(nx, ny) {
-            Some(i) if self.cells[i] != Cell::Wall => (a.x, a.y) = (nx, ny),
+        match self.step_to(&a, nx, ny) {
+            Some(Some(_)) => (a.x, a.y) = (nx, ny),
             // Bateu na borda do mapa com comida: o rumo errado a trouxe até aqui. Reorienta pelo
             // vetor do ninho, zera o erro acumulado e segue, em vez de sortear um rumo e bater de novo.
             None if a.carrying => {
@@ -552,11 +576,9 @@ impl Sim {
                     let side = [0.8, -0.8, 1.6, -1.6].into_iter().find_map(|off| {
                         let d = a.dir + off * sign;
                         let (tx, ty) = (old.x + libm::cosf(d), old.y + libm::sinf(d));
-                        index(tx, ty)
-                            .filter(|&ti| {
-                                self.cells[ti] != Cell::Wall
-                                    && (occ[ti] == u32::MAX || in_free_zone(&nests, tx, ty))
-                            })
+                        self.step_to(&old, tx, ty)
+                            .flatten()
+                            .filter(|&ti| occ[ti] == u32::MAX || in_free_zone(&nests, tx, ty))
                             .map(|_| (tx, ty, d))
                     });
                     match side {
@@ -704,6 +726,9 @@ impl Sim {
     pub fn set_map(&mut self, map: &[u8]) {
         if map.len() != W * H {
             return;
+        }
+        for c in &mut self.colonies {
+            c.under.clear(); // era do mapa antigo
         }
         for (i, &v) in map.iter().enumerate() {
             if matches!(self.cells[i], Cell::Nest(_)) {

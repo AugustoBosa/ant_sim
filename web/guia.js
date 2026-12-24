@@ -23,8 +23,8 @@ for (const cv of document.querySelectorAll('[data-diagram]')) {
 }
 
 // Cenas ao vivo: simulação real (WASM), sempre a mesma seed e o mesmo desenho.
-// make → apps; warm = ticks antes do primeiro quadro; cycle = recomeça depois de N quadros;
-// every(apps, frame) = ação extra por quadro.
+// make → apps; warm = ticks antes do primeiro quadro; every(apps, frame) = ação extra por quadro.
+// Sem `every`, a cena recomeça quando a comida acaba.
 const SPOTS = [[215, 30], [45, 112], [210, 115], [50, 32], [128, 125], [128, 18]];
 const SCENES = {
   tela: { make: (App) => { const a = new App(1, 600); a.paint(215, 30, 7, FOOD); return [a]; }, warm: 300 },
@@ -37,7 +37,7 @@ const SCENES = {
     make: (App) => { const a = new App(3, 700); a.paint(205, 32, 6, FOOD); a.paint(48, 108, 5, FOOD); a.paint(212, 116, 4, FOOD); return [a]; },
     warm: 400, overlay: true,
   },
-  t1: { make: (App) => { const a = new App(1, 600); a.paint(215, 30, 7, FOOD); return [a]; }, warm: 0, cycle: 1500 },
+  t1: { make: (App) => { const a = new App(1, 600); a.paint(215, 30, 7, FOOD); return [a]; }, warm: 0 },
   t2: {
     make: (App) => {
       const a = new App(1, 1200);
@@ -76,7 +76,7 @@ function play(pane) {
     if (over && f % 30 === 0) over.innerHTML = overprint(course(apps[0].map()));
   };
   const frame = () => {
-    if (scene.cycle && f >= scene.cycle) start();
+    if (!scene.every && f % 30 === 0 && !course(apps[0].map()).foods.length) start();
     scene.every?.(apps, f);
     apps.forEach((a) => a.step(2));
     draw(); f++;
@@ -93,7 +93,7 @@ function show() {
   const id = location.hash.slice(1);
   const cur = panes.find((p) => p.id === id) || panes[0];
   for (const p of panes) p.hidden = p !== cur;
-  for (const a of document.querySelectorAll('.toc a')) a.toggleAttribute('aria-current', a.hash === '#' + cur.id);
+  for (const a of document.querySelectorAll('.toc a')) if (a.hash === '#' + cur.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   // Celular: o menu fica em cima do conteúdo, então rola até a seção; tela larga: volta ao topo.
   if (narrow.matches && location.hash) cur.scrollIntoView(); else scrollTo(0, 0);
   play(cur);

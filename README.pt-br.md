@@ -10,9 +10,9 @@ Simulação de colônia de formigas no navegador. As formigas buscam comida sem 
 - **Páginas:** homepage com mapa ao vivo e como funciona, o simulador em `sim.html` e o guia (`guia.html`) em tela cheia: menu lateral com uma aba por assunto (uso, tutoriais que abrem o simulador já configurado pela URL, perguntas frequentes), mini-simulação ao vivo ou diagrama animado em cada aba e seletor de idioma (pt, en, es, fr, de, it). `gpu.html` é um laboratório opcional em WebGPU para 100 mil a 1 milhão de formigas (até 4 colônias, sliders por colônia e ninhos arrastáveis, combate, crescimento e colisão); não é determinístico, e o simulador na CPU continua sendo o modo oficial.
 
 - **Assistir e desenhar:** a simulação é desenhada como um mapa de orientação. Pinte comida e paredes ou apague com o pincel; mude velocidade, seed e formigas por colônia. Uma linha roxa tracejada mostra o percurso de cada ninho até a comida mais próxima, e as vias que as formigas criaram ficam destacadas. A legenda ao lado do mapa liga e desliga os percursos, mostra os números deles (distância reta, comprimento da via, força do feromônio) e escolhe quais feromônios aparecem: todos, só comida, só casa ou nenhum. A simulação começa em meia velocidade (0,25× a 10×).
-- **Ajustar o comportamento:** persistência do feromônio, ângulo e distância dos sensores, força do giro, ruído, agressividade e erro do rumo ao ninho (quanto o senso de direção de quem carrega comida se desvia), para as duas colônias ou para a azul e a laranja em separado. Cada slider tem um (?) com diagrama animado e duas mini-simulações reais, valor baixo × alto.
-- **Mover o ninho:** arraste qualquer ninho no mapa para outro lugar (não deixa encostar em outro ninho). O feromônio de casa da colônia é zerado, pois apontava para o lugar antigo. O novo lugar vale após Reiniciar, e um link pode defini-lo com `n0x=30&n0y=40` (ninhos 0 a 3).
-- **Duas colônias:** ninhos à esquerda e à direita, disputando a mesma comida. O placar mostra o que cada uma coletou.
+- **Ajustar o comportamento:** persistência do feromônio, ângulo e distância dos sensores, força do giro, ruído, agressividade e erro do rumo ao ninho (quanto o senso de direção de quem carrega comida se desvia), para todas as colônias ou para cada uma em separado; os sliders mostram os valores da colônia escolhida. Cada slider tem um (?) com diagrama animado e duas mini-simulações reais, valor baixo × alto.
+- **Mover o ninho:** arraste qualquer ninho no mapa para outro lugar (não deixa encostar em outro ninho). Comida e parede por onde ele passa voltam ao mapa. O feromônio de casa da colônia é zerado, pois apontava para o lugar antigo. O novo lugar vale após Reiniciar, e um link pode defini-lo com `n0x=30&n0y=40` (ninhos 0 a 3).
+- **De duas a quatro colônias:** ninhos à mesma distância do centro, disputando a mesma comida. O placar mostra o que cada uma coletou.
 - **Crescimento:** comida entregue vira formigas novas; sem comida, a reserva da colônia acaba e as formigas morrem (a colônia pode ser extinta).
 - **Colisão entre formigas (opcional):** duas formigas nunca ocupam a mesma célula fora de um raio de 10 células em volta do ninho (a entrada não vira muralha); quem esbarra desvia para o lado se houver espaço, senão espera. Quem carrega comida há mais de 200 ticks (perdida) para de marcar trilha de comida, para as outras não a perseguirem. Chave de preset `colisao=1`.
 - **Combate:** formigas inimigas lado a lado lutam com a agressividade de cada colônia. A que perde morre e larga a comida, que nunca se perde.
@@ -23,7 +23,7 @@ A simulação é determinística: mesma seed e mesmos ajustes dão o mesmo resul
 
 ## Rodar localmente
 
-Precisa de Rust (com o target `wasm32-unknown-unknown`), [wasm-pack](https://rustwasm.github.io/wasm-pack/), Node e Python.
+Precisa de Rust (com o target `wasm32-unknown-unknown`), [wasm-pack](https://wasm-bindgen.github.io/wasm-pack/), Node e Python.
 
 ```bash
 wasm-pack build sim --target web --out-dir ../web/pkg

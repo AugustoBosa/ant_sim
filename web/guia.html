@@ -39,12 +39,12 @@
       <h2 data-t="tela.h">A tela</h2>
       <div class="split">
         <div>
-          <p data-t="tela.p">O simulador tem cinco áreas. No celular, o mapa vem primeiro e os controles ficam abaixo.</p>
+          <p data-t="tela.p">O simulador tem quatro áreas. No celular, o mapa vem primeiro e os controles ficam abaixo.</p>
           <dl>
-            <div><dt data-t="tela.d1">Trilho amarelo</dt><dd data-t="tela.d1d">À esquerda, com todos os controles.</dd></div>
-            <div><dt data-t="tela.d2">Mapa</dt><dd data-t="tela.d2d">O resto da tela. Você desenha nele com o mouse ou o dedo.</dd></div>
-            <div><dt data-t="tela.d3">Barra do mapa</dt><dd data-t="tela.d3d">Em cima do mapa: <b>Pausar</b> e a <b>velocidade</b> (de 0,25× a 10×; 1× = 60 passos por segundo).</dd></div>
-            <div><dt data-t="tela.d4">Legenda</dt><dd data-t="tela.d4d">À direita do mapa, com as camadas e a escala.</dd></div>
+            <div><dt data-t="tela.d1">Painel de controles</dt><dd data-t="tela.d1d">À esquerda, com todos os controles.</dd></div>
+            <div><dt data-t="tela.d2">Mapa</dt><dd data-t="tela.d2d">O resto da tela. Você desenha nele com o mouse ou o dedo. Arraste um ninho para mudá-lo de lugar.</dd></div>
+            <div><dt data-t="tela.d3">Pausar e velocidade</dt><dd data-t="tela.d3d">No topo da legenda: <b>Pausar</b> e a <b>velocidade</b> (de 0,25× a 10×; 1× = 60 passos por segundo).</dd></div>
+            <div><dt data-t="tela.d4">Legenda</dt><dd data-t="tela.d4d">À direita do mapa: quais feromônios aparecem, os percursos e a escala.</dd></div>
             <div><dt data-t="tela.d5">Placar</dt><dd data-t="tela.d5d">Embaixo do mapa: comida entregue e formigas de cada colônia.</dd></div>
             <div><dt data-t="tela.d6">Tema</dt><dd data-t="tela.d6d">O botão redondo ao lado do nome troca entre o mapa claro e o noturno. A escolha fica salva neste navegador.</dd></div>
           </dl>
@@ -60,7 +60,7 @@
         <div>
           <dl>
             <div><dt data-t="pincel.d1">Comida</dt><dd data-t="pincel.d1d">Pinta montes de comida. Cada célula tem várias porções; as formigas levam uma por vez.</dd></div>
-            <div><dt data-t="pincel.d2">Parede</dt><dd data-t="pincel.d2d">As formigas não atravessam paredes, mas o cheiro também não passa por elas.</dd></div>
+            <div><dt data-t="pincel.d2">Parede</dt><dd data-t="pincel.d2d">As formigas não atravessam paredes nem deixam cheiro nelas. Com sensores longos, elas cheiram o outro lado de uma parede fina.</dd></div>
             <div><dt data-t="pincel.d3">Borracha</dt><dd data-t="pincel.d3d">Apaga comida e paredes. Não apaga os ninhos.</dd></div>
           </dl>
           <div data-help-list="raio"></div>
@@ -76,8 +76,8 @@
         <div>
           <dl>
             <div><dt data-t="col.d1">Seed</dt><dd data-t="col.d1d">O número que alimenta o sorteio. Mesma seed com os mesmos ajustes e o mesmo desenho dá sempre o mesmo resultado.</dd></div>
-            <div><dt data-t="col.d2">Colônias</dt><dd data-t="col.d2d">1 colônia com o ninho no centro, ou 2 (azul à esquerda, laranja à direita) disputando a mesma comida.</dd></div>
-            <div><dt data-t="col.d5">Colisão entre formigas</dt><dd data-t="col.d5d">Com a opção ligada, duas formigas não ocupam a mesma célula: quem esbarra numa ocupada para e escolhe outro rumo. Perto do ninho (raio de 10 células) elas podem se sobrepor, para a entrada não virar uma muralha. Quem esbarra desvia para o lado se houver espaço. Em trilhas estreitas isso cria filas.</dd></div>
+            <div><dt data-t="col.d2">Colônias</dt><dd data-t="col.d2d">De 1 a 4. Com 1, o ninho fica no centro; com mais, as colônias (azul, laranja, verde-água e ocre) disputam a mesma comida.</dd></div>
+            <div><dt data-t="col.d5">Colisão entre formigas</dt><dd data-t="col.d5d">Com a opção ligada, duas formigas não ocupam a mesma célula: quem esbarra desvia para o lado se houver espaço; senão, espera. Perto do ninho (raio de 10 células) elas podem se sobrepor, para a entrada não virar uma muralha. Em trilhas estreitas isso cria filas.</dd></div>
             <div><dt data-t="col.d3">Crescimento</dt><dd data-t="col.d3d">Comida entregue vira formigas novas. Sem comida, a reserva acaba e as formigas morrem; a colônia pode ser extinta.</dd></div>
             <div><dt data-t="col.d4">Reiniciar com estes valores</dt><dd data-t="col.d4d">Recomeça do zero com a seed, as colônias e as formigas escolhidas. Os outros ajustes valem na hora, sem reiniciar.</dd></div>
           </dl>
@@ -90,7 +90,7 @@
     <section class="pane" id="comportamento">
       <p class="kicker" data-t="k.use">Guia de uso</p>
       <h2 data-t="comp.h">Comportamento</h2>
-      <p data-t="comp.p">Com 2 colônias, escolha antes <b>Ambas</b>, <b>Azul</b> ou <b>Laranja</b> para ajustar uma colônia só. Cada slider tem um botão <b>?</b> no simulador com um diagrama e duas simulações reais lado a lado, uma com o valor baixo e outra com o alto.</p>
+      <p data-t="comp.p">Com 2 ou mais colônias, escolha antes <b>Todas</b> ou a cor de uma colônia, para ajustar só ela. Cada slider tem um botão <b>?</b> no simulador com um diagrama e duas simulações reais lado a lado, uma com o valor baixo e outra com o alto.</p>
       <div data-help-list="evaporation sensor_angle sensor_dist turn aggression noise drift"></div>
     </section>
 
@@ -112,7 +112,7 @@
 
     <section class="pane tut" id="t1">
       <p class="kicker" data-t="k.tut">Tutorial</p>
-      <h2><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3l8 14H3z"/></svg><span data-t="t1.h">Primeira trilha</span></h2>
+      <h2><span data-t="t1.h">Primeira trilha</span></h2>
       <div class="split">
         <div>
           <ol>
@@ -129,7 +129,7 @@
 
     <section class="pane tut" id="t2">
       <p class="kicker" data-t="k.tut">Tutorial</p>
-      <h2><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 4h16M3 11h10M9 18h10"/></svg><span data-t="t2.h">Labirinto</span></h2>
+      <h2><span data-t="t2.h">Labirinto</span></h2>
       <div class="split">
         <div>
           <ol>
@@ -146,7 +146,7 @@
 
     <section class="pane tut" id="t3">
       <p class="kicker" data-t="k.tut">Tutorial</p>
-      <h2><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8"/></svg><span data-t="t3.h">Duelo e combate</span></h2>
+      <h2><span data-t="t3.h">Duelo e combate</span></h2>
       <div class="split">
         <div>
           <ol>
@@ -167,8 +167,7 @@
         <details open><summary data-t="faq.q1">Como as formigas acham comida sem mapa?</summary><p data-t="faq.a1">Cada formiga só cheira o feromônio à frente, vira para onde cheira mais e deixa o seu rastro. Quem acha comida volta deixando feromônio de comida; quem segue esse cheiro chega lá e reforça a trilha. Rotas curtas são reforçadas mais vezes antes de evaporar, por isso vencem.</p></details>
         <details open><summary data-t="faq.q2">O que é a seed e por que o resultado se repete?</summary><p data-t="faq.a2">Toda a aleatoriedade da simulação vem de um sorteio que começa na seed. Com a mesma seed, os mesmos ajustes e o mesmo desenho, o resultado é idêntico. Assim dá para repetir e comparar.</p></details>
         <details open><summary data-t="faq.q3">Por que minha colônia foi extinta?</summary><p data-t="faq.a3">Com crescimento ligado, cada formiga consome a reserva da colônia. Se a comida entregue não cobre esse consumo, as formigas morrem. Brigar muito (agressividade alta) acelera isso.</p></details>
-        <details open><summary data-t="faq.q4">Por que A e B deram quase o mesmo resultado?</summary><p data-t="faq.a4">Se a comida do mapa acaba nos dois casos, o total final fica igual. Compare o tick até a metade da comida, ou pinte mais comida, ou use menos ticks.</p></details>
-        <details open><summary data-t="faq.q5">O que são o triângulo, os círculos e a linha roxa?</summary><p data-t="faq.a5">É a sobreimpressão, como num mapa de orientação: triângulo é o ninho, círculo numerado é um monte de comida e a linha é a distância reta do ninho até a comida mais próxima. A linha tracejada é a reta; as faixas roxas são as vias que as formigas criaram. Você pode esconder cada camada na legenda ao lado do mapa.</p></details>
+        <details open><summary data-t="faq.q5">O que são a linha e as faixas roxas?</summary><p data-t="faq.a5">A linha tracejada é a reta de cada ninho até a comida mais próxima: serve de referência. As faixas são as vias que as formigas criaram. Para esconder as duas, clique em <b>Percursos</b> na legenda.</p></details>
         <details open><summary data-t="faq.q6">Por que algumas formigas andam em círculos?</summary><p data-t="faq.a6">Sem comida, a formiga só segue o cheiro do feromônio de comida. Se a trilha piora à frente, ela dá meia-volta; se não há trilha nenhuma, ela explora com mais giro aleatório até achar uma. Por isso quem procura comida vagueia bastante. Com comida, ela segue o feromônio de casa: o feromônio sempre tem prioridade. Só quando não cheira nenhum (ou quando a viagem passa de 100 ticks, sinal de que está presa em círculos) ela usa o vetor do ninho, como formigas reais (integração de caminho), até achar trilha de novo. Esse rumo acumula erro quanto mais ela anda; atrás de uma parede ele é ignorado e ela contorna explorando. Para ver o efeito, mude o slider <b>Erro do rumo ao ninho</b>: ele só pesa onde a trilha de casa some.</p></details>
         <details open><summary data-t="faq.q7">Funciona no celular?</summary><p data-t="faq.a7">Sim. O mapa aceita toque para pintar, e os controles ficam abaixo dele.</p></details>
       </div>

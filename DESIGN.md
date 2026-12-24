@@ -74,7 +74,7 @@ components:
 # ant_sim — design
 
 ## Overview
-**North Star: o mapa de orientação.** A simulação é o mapa; as rotas que as formigas descobrem são o percurso. O mundo empresta quatro coisas e só elas: paleta de mapa (cores da norma de mapas de orientação), tipo (Barlow), densidade de legenda e a sobreimpressão roxa como gesto de assinatura. Layout, navegação e controles são os padrões da web: trilho lateral com abas, sliders, selects, tabela.
+**North Star: o mapa de orientação.** A simulação é o mapa; as rotas que as formigas descobrem são o percurso. O mundo empresta quatro coisas e só elas: paleta de mapa (cores da norma de mapas de orientação), tipo (Barlow), densidade de legenda e a sobreimpressão roxa como gesto de assinatura. Layout, navegação e controles são os padrões da web: trilho lateral, sliders, selects.
 
 ## Colors
 - `map-paper` é o fundo do mapa e dos painéis. O render do WASM (`sim/src/wasm.rs`) usa as mesmas cores: paredes `map-black`, comida `food-green`, ninhos `colony-blue` / `colony-brown`; rastros são misturas do papel com versões claras dessas cores.
@@ -90,25 +90,26 @@ Barlow Condensed para títulos, rótulos de seção (caixa alta, tracking 0.07em
 ## Layout
 Desktop: grade `320px | 1fr`; trilho ocupa a altura toda; o mapa é 16:9 com moldura preta de 1.5px; à direita, a coluna da legenda com ferramentas, camadas com números e barra de escala real (50 células na largura atual); rodapé com o placar.
 Abaixo de 900px: mapa primeiro, placar, depois o trilho; a página rola.
-Páginas: `index.html` (homepage como folha de mapa: mapa ao vivo à esquerda, título e uma tabela de descrição de controles com os destinos à direita; abaixo, as três regras com diagramas animados), `sim.html` (simulador) e `guia.html` (índice fixo + guia de uso, tutoriais com presets por URL e FAQ). Navegação Início · Simulação · Guia em todas.
+Páginas: `index.html` (homepage como folha de mapa: mapa ao vivo à esquerda, título e uma tabela com os destinos à direita, sem símbolos; abaixo, as três regras com diagramas animados), `sim.html` (simulador) e `guia.html` (índice fixo + guia de uso, tutoriais com presets por URL e FAQ). Navegação Início · Simulação · Guia em todas.
 
 ## Elevation & Depth
 Plano, como papel impresso. Separação por bordas pretas de 1.5–2px e regras `rule`; sem sombras. Única exceção: o pop-up de ajuda (?) flutua sobre o mapa com sombra e fundo escurecido.
 
 ## Shapes
-Controles com raio de 6px; abas com cantos superiores arredondados e a faixa roxa de 3px no topo da aba ativa. Sobreimpressão: só a linha tracejada do percurso, traço de ~0.9 célula.
+Controles com raio de 6px. Sobreimpressão: só a linha tracejada do percurso, traço de ~0.9 célula.
 
 ## Components
 - **Botão**: borda preta 1.5px sobre papel; primário em `overprint`. Desabilitado = 55% de opacidade.
 - **Pincel**: três botões-rádio com ícone desenhado; o ativo vira `overprint`.
-- **Segmentado** (Ambas/Azul/Laranja): o ativo fica preto.
+- **Segmentado** (Todas/Azul/Laranja/Verde-água/Ocre): o ativo fica preto.
 - **Slider**: `accent-color: overprint`, valor no `<output>` ao lado do rótulo.
 - **Ajuda (?)**: botão redondo roxo ao lado do valor de cada slider; abre um `popover` nativo com texto, diagrama animado do mecanismo e duas mini-simulações reais (valor baixo × alto).
-- **Legenda**: coluna de 260px à direita do mapa (abaixo dele no celular), com Pausar/velocidade no topo e a escala no fim. Ninho, Comida e Percurso são botões `aria-pressed` com borda roxa; ligado, cada um mostra seus números (coletadas, formigas, carregando, reserva; comida restante e distância; reta, via e força). Desligado fica riscado e esconde os números.
+- **Legenda**: coluna de 260px à direita do mapa (abaixo dele no celular), com Pausar/velocidade no topo e a escala no fim. Feromônios é um segmentado (Todos/Comida/Casa/Nenhum). Percursos é um botão `aria-pressed` com borda roxa; embaixo dele, a reta, a via e a força de cada percurso. Desligado fica riscado.
 - **Percurso**: reta ninho→comida tracejada; vias (células com `min(casa, comida)` alto, de `App.routes()`) em roxo translúcido num canvas sobre o mapa. Ambos são sobreimpressão.
 - **Placar**: barra de cor do time + número grande em Barlow Condensed + linha pequena com nome e formigas.
 
 ## Do's and Don'ts
+- Não faça: triângulo de ninho ou círculos numerados de comida. Saíram do mapa; o ninho é o disco na cor da colônia, também na ajuda e no guia.
 - Faça: use `overprint` apenas para percurso, ação principal e foco.
 - Faça: mantenha as cores dos times idênticas no mapa, no placar e no gráfico.
 - Não faça: modo escuro "de simulador" ou brilhos neon; o mapa noturno continua sendo papel.

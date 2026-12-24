@@ -42,3 +42,21 @@ fn limita_o_numero_de_formigas() {
     s.set_ants(3);
     assert_eq!(s.ants().len(), 3);
 }
+
+// Parede diagonal de uma célula (pincel 0) fecha o canto direito, onde está a comida: ninguém passa.
+#[test]
+fn parede_diagonal_fina_nao_vaza() {
+    for collision in [false, true] {
+        let mut s = Sim::new(1, 500);
+        s.set_collision(collision);
+        for i in 0..106 {
+            s.paint(150 + i, i, 0, Brush::Wall);
+        }
+        s.paint(240, 20, 6, Brush::Food);
+        for _ in 0..600 {
+            s.step();
+        }
+        assert_eq!(s.collected(), 0, "colisão {collision}");
+        assert!(s.ants().iter().all(|a| a.x - a.y < 151.0));
+    }
+}

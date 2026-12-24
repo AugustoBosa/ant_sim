@@ -45,15 +45,16 @@ const nestAt = (e) => {
   const [x, y] = cell(e);
   return gpu ? gpu.nests().findIndex(([nx, ny]) => Math.hypot(nx - x, ny - y) <= 6) : -1;
 };
-// Arrastar um ninho o move; em qualquer outro ponto, o pincel pinta.
+// Arrastar um ninho o move ao soltar (mover a cada passo apagaria o mapa no caminho); em qualquer outro
+// ponto, o pincel pinta.
 let grab = -1;
 function paint(e) {
   const [x, y] = cell(e).map(Math.floor);
-  if (grab >= 0) gpu.moveNest(grab, x, y); else gpu?.paint(x, y, 5, Number($('pincel').value));
+  gpu?.paint(x, y, 5, Number($('pincel').value));
 }
-canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); grab = nestAt(e); paint(e); });
-canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) paint(e); else canvas.style.cursor = nestAt(e) >= 0 ? 'grab' : ''; });
-canvas.addEventListener('pointerup', () => { grab = -1; });
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); grab = nestAt(e); if (grab >= 0) canvas.style.cursor = 'grabbing'; else paint(e); });
+canvas.addEventListener('pointermove', (e) => { if (e.buttons & 1) { if (grab < 0) paint(e); } else canvas.style.cursor = nestAt(e) >= 0 ? 'grab' : ''; });
+canvas.addEventListener('pointerup', (e) => { if (grab >= 0) gpu.moveNest(grab, ...cell(e).map(Math.floor)); grab = -1; canvas.style.cursor = ''; });
 
 // Mesma cena nos dois lados: a coleta da GPU tem de ficar perto da da CPU. Não é igualdade: a ordem das
 // formigas e a matemática da placa mudam o resultado. 1 colônia: comida a 60 células, 600 formigas, 600

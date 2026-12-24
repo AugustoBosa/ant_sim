@@ -9,18 +9,22 @@ const fmt = (n, d = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, 
 
 // Preset da URL (links do guia): aplica nos controles antes de criar a simulação.
 const preset = readPreset(location.search);
-const setVal = (id, v) => { const el = $(id); if (el && v !== undefined) el.value = v; };
+// Um <select> só aceita valor que tem opção: outro o deixaria vazio (velocidade 0, sem colônias).
+const setVal = (id, v) => {
+  const el = $(id);
+  if (!el || v === undefined || (el.options && ![...el.options].some((o) => Number(o.value) === v))) return;
+  el.value = v;
+};
 for (const k of ['seed', 'colonias', 'formigas', ...PARAMS]) setVal(k, preset[k]);
 setVal('velocidade', preset.vel);
 if (preset.crescimento !== undefined) $('crescimento').checked = preset.crescimento;
 if (preset.colisao !== undefined) $('colisao').checked = preset.colisao;
 
 // Cada slider mostra seu valor no <output> ao lado.
+const showOut = (el, text = fmt(Number(el.value), Number(el.dataset.digits || 0))) => { document.querySelector(`output[for="${el.id}"]`).textContent = text; };
 for (const el of document.querySelectorAll('input[type=range]')) {
-  const out = document.querySelector(`output[for="${el.id}"]`);
-  const show = () => { out.textContent = fmt(Number(el.value), Number(el.dataset.digits || 0)); };
-  el.addEventListener('input', show);
-  show();
+  el.addEventListener('input', () => showOut(el));
+  showOut(el);
 }
 
 // Legenda do rodapé liga/desliga cada camada da sobreimpressão; a escolha fica salva.
@@ -60,12 +64,22 @@ function start(App) {
   const two = () => count() > 1; // há competição (combate, nomes por cor)
   const NAMES = ['azul', 'laranja', 'verde-água', 'ocre'], SW = ['a', 'b', 'c', 'd'];
 
+  // Valor de cada parâmetro por colônia: os sliders mostram os da colônia escolhida em "Ajustar".
+  const vals = [0, 1, 2, 3].map(() => Object.fromEntries(params.map((el) => [el.dataset.param, Number(el.value)])));
+  function showParams() {
+    for (const el of params) {
+      const v = vals.slice(0, count()).map((x) => x[el.dataset.param]);
+      el.value = v[Math.max(target(), 0)];
+      if (target() < 0 && v.some((x) => x !== v[0])) showOut(el, 'varia'); else showOut(el);
+    }
+  }
+
   function reset() {
     app?.free();
     const k = Number($('colonias').value);
     seed = Number($('seed').value) >>> 0;
     app = App.with_colonies(seed, Number($('formigas').value), k);
-    for (const el of params) app.set_param(el.dataset.param, Number(el.value));
+    vals.forEach((p, c) => { for (const name in p) app.set_colony_param(c, name, p[name]); });
     app.set_growth($('crescimento').checked);
     app.set_collision($('colisao').checked);
     app.set_dark(isDark());
@@ -77,14 +91,17 @@ function start(App) {
     $('ajustar').hidden = k < 2;
     for (let c = 1; c < 4; c++) $('team' + c).hidden = k <= c;
     for (const c of [2, 3]) $('aj' + c).hidden = k <= c;
-    document.querySelector('[name=ajustar][value="-1"]').checked = true;
+    if (k < 2 || target() >= k) document.querySelector('[name=ajustar][value="-1"]').checked = true;
+    showParams();
     n = 0;
   }
 
   function setParam(el) {
     const c = two() ? target() : -1;
-    if (c < 0) app.set_param(el.dataset.param, Number(el.value));
-    else app.set_colony_param(c, el.dataset.param, Number(el.value));
+    for (const i of c < 0 ? [0, 1, 2, 3] : [c]) {
+      vals[i][el.dataset.param] = Number(el.value);
+      app.set_colony_param(i, el.dataset.param, Number(el.value));
+    }
   }
 
   let lastX, lastY;
@@ -139,6 +156,7 @@ function start(App) {
   $('colisao').onchange = (e) => app.set_collision(e.target.checked);
   $('formigas').addEventListener('input', (e) => app.set_ants(Number(e.target.value)));
   for (const el of params) el.addEventListener('input', () => setParam(el));
+  $('ajustar').onchange = showParams;
   addEventListener('theme', (e) => { app.set_dark(e.detail); n = 0; });
   addEventListener('camadas', () => { n = 0; });
 

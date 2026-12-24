@@ -66,6 +66,10 @@ fn idx(x: f32, y: f32) -> i32 {
   return i32(y) * i32(P.w) + i32(x);
 }
 fn cellv(i: i32) -> u32 { return atomicLoad(&cells[i]); }
+// Duas paredes que se tocam pelo canto: um passo na diagonal entre elas vazaria (como Sim::step_to).
+fn corner(x0: f32, y0: f32, x1: f32, y1: f32) -> bool {
+  return cellv(idx(x0, y1)) == 1u && cellv(idx(x1, y0)) == 1u;
+}
 fn claim(i: i32, id: u32) -> bool {
   for (var t = 0; t < 4; t++) {
     let r = atomicCompareExchangeWeak(&occ[i], 0u, id);
@@ -151,7 +155,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   var ni = idx(nx, ny);
   var moved = false;
   var bumped = false;
-  if (ni >= 0 && cellv(ni) != 1u) {
+  if (ni >= 0 && cellv(ni) != 1u && !corner(a.x, a.y, nx, ny)) {
     if (P.q1 == 1u && ni != oi && !in_zone(nx, ny)) {
       // Colisão: reserva a célula de destino por troca atômica (uma formiga por célula fora da zona livre).
       if (claim(ni, gid.x + 1u)) { moved = true; }
@@ -163,7 +167,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
           let d = a.dir + offs[t] * sign;
           let tx = a.x + cos(d); let ty = a.y + sin(d);
           let ti = idx(tx, ty);
-          if (ti < 0 || cellv(ti) == 1u) { continue; }
+          if (ti < 0 || cellv(ti) == 1u || corner(a.x, a.y, tx, ty)) { continue; }
           if (in_zone(tx, ty) || claim(ti, gid.x + 1u)) { nx = tx; ny = ty; ni = ti; a.dir = d; moved = true; break; }
         }
         bumped = !moved;

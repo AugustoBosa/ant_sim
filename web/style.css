@@ -115,22 +115,20 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 320px minmax(0, 
 .layer button svg { width: 16px; height: 16px; fill: none; stroke: var(--purple); stroke-width: 1.6; }
 .layer button[aria-pressed=false] { border-color: var(--rule); color: var(--ink-2); text-decoration: line-through; }
 .layer button[aria-pressed=false] svg { stroke: var(--ink-2); opacity: 0.6; }
-.layer button[aria-pressed=false] + .layer h3 { font: 700 18px var(--cond); margin: 0; }
+.layer h3 { font: 700 18px var(--cond); margin: 0; }
 .stats { display: none; }
 .stats { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .stats p { margin: 0; display: flex; flex-direction: column; }
 .stats p > span { color: var(--ink-2); }
 .stats b { font-size: 16px; }
-.stats em { font: 700 14px var(--cond); font-style: normal; color: var(--purple); border: 1.5px solid var(--purple); border-radius: 50%; width: 20px; height: 20px; display: inline-grid; place-items: center; margin-right: 6px; }
 .stats .sw { width: 14px; height: 5px; border-radius: 1px; margin-right: 6px; vertical-align: middle; }
 .frame { position: relative; width: min(100%, calc((100vh - 150px) * 16 / 9)); }
 .frame canvas { display: block; width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; outline: 1.5px solid var(--ink); }
 #tela { cursor: crosshair; touch-action: none; }
 .over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.over path, .over circle { fill: none; stroke: var(--purple); stroke-width: 0.9; stroke-linejoin: round; }
+.over path { fill: none; stroke: var(--purple); stroke-width: 0.9; stroke-linejoin: round; }
 .over path.leg { stroke-dasharray: 2.5 1.8; }
 .frame .vias { position: absolute; inset: 0; outline: 0; pointer-events: none; }
-.over text { fill: var(--purple); font: 700 7px var(--cond); paint-order: stroke; stroke: var(--paper); stroke-width: 2px; }
 .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .vel { display: flex; align-items: center; gap: 8px; background: var(--field); border-radius: 6px; padding-left: 10px; font-weight: 500; }
 .vel select { width: auto; }
@@ -168,14 +166,10 @@ td small { color: var(--ink-2); }
 .controls > p { margin: 0; font-size: 17px; color: var(--ink-2); max-width: 46ch; }
 .cd { border-collapse: collapse; width: 100%; max-width: none; }
 .cd td { border: 1.5px solid var(--ink); padding: 0; text-align: left; vertical-align: middle; }
-.cd td.sym { width: 54px; text-align: center; }
-.cd td.sym svg { width: 26px; height: 26px; fill: none; stroke: var(--purple); stroke-width: 2; display: block; margin: auto; }
-.cd td.sym b { font: 700 22px var(--cond); color: var(--purple); }
 .cd a { display: block; padding: 12px 14px; text-decoration: none; }
 .cd a:hover { background: var(--open-2); }
 .cd a strong { display: block; font: 700 20px/1.1 var(--cond); }
 .cd a span { font-size: 14px; color: var(--ink-2); }
-.cd tr.go a strong { color: var(--purple); }
 .how { padding: 56px 28px 64px; max-width: 1180px; margin: 0 auto; }
 .how > h2 { font: 700 40px/1.05 var(--cond); letter-spacing: -0.01em; margin-bottom: 8px; }
 .how > p { margin: 0 0 28px; color: var(--ink-2); max-width: 66ch; font-size: 17px; }
@@ -198,7 +192,6 @@ body:has(.guide) { min-height: 100vh; display: flex; flex-direction: column; }
 .pane { scroll-margin-top: 70px; }
 .kicker { margin: 0 0 4px; font: 600 14px var(--cond); letter-spacing: 0.07em; text-transform: uppercase; color: var(--purple); }
 .doc h2 { font: 700 48px/1 var(--cond); letter-spacing: -0.01em; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); display: flex; gap: 12px; align-items: center; }
-.doc h2 svg { width: 34px; height: 34px; fill: none; stroke: var(--purple); stroke-width: 2; flex: none; }
 .doc p, .doc li { line-height: 1.6; }
 .doc > .pane > p { max-width: 90ch; font-size: 17px; }
 .doc dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin: 20px 0; }

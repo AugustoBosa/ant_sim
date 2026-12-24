@@ -10,9 +10,9 @@ Ant colony simulation in the browser. Ants forage with no map: they follow and l
 - **Pages:** a homepage with a live map and how it works, the simulator at `sim.html`, and a guide (`guia.html`) that fills the screen: a side menu with one tab per topic (usage, tutorials that open the simulator preset by URL, FAQ), a live mini-simulation or animated diagram in each tab, and a language picker (pt, en, es, fr, de, it). `gpu.html` is an optional WebGPU lab for 100k to 1M ants (up to four colonies, sliders per colony, draggable nests, combat, growth and collision); it is not deterministic, and the CPU simulator stays the official mode.
 
 - **Watch and paint:** the simulation is drawn like an orienteering map. Draw food, walls or erase them with the brush; change speed, seed and number of ants per colony. A dashed purple line shows the course from each nest to the nearest food, and the routes the ants actually built are highlighted. The legend next to the map turns the courses on or off and shows their numbers (straight distance, route length, pheromone strength), and picks which pheromones are drawn: all, food only, home only or none. The simulation starts at half speed (0.25× to 10×).
-- **Tune behavior:** pheromone persistence, sensor angle and distance, turn strength, noise, aggression and homing error (how fast a loaded ant's sense of the nest direction drifts), for both colonies or for blue and orange separately. Each slider has a (?) popup with an animated diagram and two real mini-simulations, low vs high value.
-- **Move a nest:** drag any nest on the map to a new spot (it refuses to touch another nest). The colony's home pheromone resets, since it pointed at the old place. The new spot survives Restart, and a link can set it with `n0x=30&n0y=40` (nests 0 to 3).
-- **Two colonies:** nests on the left and right, competing for the same food. The score shows what each one collected.
+- **Tune behavior:** pheromone persistence, sensor angle and distance, turn strength, noise, aggression and homing error (how fast a loaded ant's sense of the nest direction drifts), for all colonies or for each one separately; the sliders show the values of the colony you picked. Each slider has a (?) popup with an animated diagram and two real mini-simulations, low vs high value.
+- **Move a nest:** drag any nest on the map to a new spot (it refuses to touch another nest). Food and walls it passes over come back. The colony's home pheromone resets, since it pointed at the old place. The new spot survives Restart, and a link can set it with `n0x=30&n0y=40` (nests 0 to 3).
+- **Two to four colonies:** nests at the same distance from the center, competing for the same food. The score shows what each one collected.
 - **Growth:** delivered food becomes new ants; with no food the colony's reserve runs out and ants die (a colony can go extinct).
 - **Ant collision (optional):** two ants never share a cell outside a 10-cell radius around the nest (so the entrance never becomes a wall); one that bumps into another sidesteps if there is room, otherwise waits. Ants carrying food for over 200 ticks (lost) stop laying food trail, so the others don't chase them. Preset key `colisao=1`.
 - **Combat:** enemy ants next to each other fight with each colony's aggression. The loser dies and drops its food, which is never lost.
@@ -23,7 +23,7 @@ The simulation is deterministic: the same seed and settings give the same result
 
 ## Run locally
 
-Requires Rust (with the `wasm32-unknown-unknown` target), [wasm-pack](https://rustwasm.github.io/wasm-pack/), Node and Python.
+Requires Rust (with the `wasm32-unknown-unknown` target), [wasm-pack](https://wasm-bindgen.github.io/wasm-pack/), Node and Python.
 
 ```bash
 wasm-pack build sim --target web --out-dir ../web/pkg

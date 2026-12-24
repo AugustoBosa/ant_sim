@@ -159,3 +159,25 @@ fn ninho_recusa_encostar_em_outro_e_fica_dentro_do_mapa() {
     assert_eq!(s.nests()[0], (5.0, H as f32 - 6.0));
     assert!(!s.move_nest(7, 10, 10));
 }
+
+#[test]
+fn arrastar_o_ninho_devolve_o_mapa_por_onde_passa() {
+    let mut s = Sim::with_colonies(1, 50, 1);
+    for y in 0..H as i32 {
+        s.paint(160, y, 0, Brush::Wall);
+    }
+    s.paint(190, 72, 6, Brush::Food);
+    let (paredes, comida) = (s.map().iter().filter(|&&v| v == 1).count(), s.food_left());
+    for x in 128..=220 {
+        assert!(s.move_nest(0, x, 72));
+        if x == 160 {
+            s.set_ants(80); // nascem em cima da parede coberta pelo ninho
+        }
+    }
+    assert_eq!(s.map().iter().filter(|&&v| v == 1).count(), paredes);
+    assert_eq!(s.food_left(), comida);
+    // Ninguém fica preso dentro da parede que voltou.
+    for a in s.ants() {
+        assert_ne!(s.cell(a.x as usize, a.y as usize), Cell::Wall);
+    }
+}

@@ -8,7 +8,7 @@ const js = readFileSync(new URL('../web/guia.js', import.meta.url), 'utf8');
 const help = readFileSync(new URL('../web/ajuda.js', import.meta.url), 'utf8');
 
 test('guia: toda data-scene do HTML tem cena em guia.js', () => {
-  const scenes = new Set([...js.matchAll(/^  (\w+): \{/gm)].map((m) => m[1]).concat('experimento'));
+  const scenes = new Set([...js.matchAll(/^  (\w+): \{/gm)].map((m) => m[1]));
   const used = [...html.matchAll(/data-scene="(\w+)"/g)].map((m) => m[1]);
   assert.ok(used.length > 0);
   for (const s of used) assert.ok(scenes.has(s), `cena sem código: ${s}`);

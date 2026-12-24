@@ -9,7 +9,7 @@ const keys = new Set([...html.matchAll(/data-t="([^"]+)"/g)].map((m) => m[1]));
 for (const [, list] of html.matchAll(/data-help-list="([^"]+)"/g)) {
   for (const k of list.split(' ')) keys.add(`help.${k}.title`).add(`help.${k}.text`);
 }
-keys.add('chart.x').add('lang');
+keys.add('lang');
 
 for (const { code } of LANGS.filter((l) => l.code !== 'pt')) {
   test(`catálogo ${code}: mesmas chaves do guia`, async () => {

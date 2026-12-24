@@ -47,8 +47,8 @@ export function detect(saved, browser = []) {
 let lang = 'pt';
 const original = new Map(); // elemento → HTML em português
 
-// Textos fora do HTML (canvas, aria-label), em português; os catálogos têm as mesmas chaves.
-const PT = { 'chart.x': 'tempo (ticks) →', lang: 'Idioma' };
+// Textos fora do HTML (aria-label), em português; os catálogos têm as mesmas chaves.
+const PT = { lang: 'Idioma' };
 export const t = (key) => (lang === 'pt' ? PT[key] : CATALOGS[lang][key] ?? en[key] ?? PT[key]) ?? key;
 
 function apply(code) {
@@ -61,7 +61,9 @@ function apply(code) {
   const summary = document.querySelector('.lang summary');
   summary.innerHTML = `${FLAGS[info.flag]}<span>${code.toUpperCase()}</span>`;
   summary.setAttribute('aria-label', `${t('lang')}: ${info.name}`);
-  for (const b of document.querySelectorAll('.lang button')) b.toggleAttribute('aria-current', b.dataset.lang === code);
+  for (const b of document.querySelectorAll('.lang button')) {
+    if (b.dataset.lang === code) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  }
 }
 
 export function mountLang() {
