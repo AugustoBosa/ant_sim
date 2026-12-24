@@ -12,13 +12,13 @@ export function read(v) {
   return {
     x, y, dir, carrying: carrying === 1, age, colony, drift,
     sensors: [-angle, 0, angle].map((off, i) => ({ dir: dir + off, value: v[8 + i], reach: v[11 + i] })),
-    here: v[14], course: COURSE[v[15]], homing: HOMING[v[16]], step: STEP[v[17]], next: [v[18], v[19]], pushed: v[20] === 1, ground: GROUND[Math.min(v[21], 5)], soldier: v[22] === 1,
+    here: v[14], course: COURSE[v[15]], homing: HOMING[v[16]], step: STEP[v[17]], next: [v[18], v[19]], pushed: v[20] === 1, ground: GROUND[Math.min(v[21], 5)], soldier: v[22] === 1, ran: v[23] === 1,
   };
 }
 
 /** O que ela está fazendo, em uma frase. */
 export function doing(a) {
-  if (a.course === 'stuck') return 'Na lama: espera este tick.';
+  if (a.course === 'stuck') return a.ground === 'na lama' ? 'Na lama: espera este tick.' : 'Sobe o morro: espera este tick.';
   if (a.soldier) return a.homing === 'used' ? 'Soldado: volta para perto do ninho.' : 'Soldado: patrulha perto do ninho.';
   const seen = a.sensors.some((s) => s.value === Infinity);
   if (a.carrying) {

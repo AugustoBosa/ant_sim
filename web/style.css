@@ -85,8 +85,8 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 312px minmax(0, 
 .hint { font-size: 13px; color: var(--ink-2); margin: -6px 0 0; }
 .hint:empty { display: none; }
 
-.brushes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-.brushes label { border: 1.5px solid var(--ink); border-radius: 6px; padding: 3px 1px 2px; display: flex; flex-direction: column; align-items: center; gap: 0; cursor: pointer; font-weight: 500; font-size: 13.5px; line-height: 18px; transition: background-color 120ms ease-out; }
+.brushes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.brushes label { border: 1.5px solid var(--ink); border-radius: 6px; padding: 3px 1px 2px; display: flex; flex-direction: column; align-items: center; gap: 0; cursor: pointer; font: 600 14px var(--cond); line-height: 18px; transition: background-color 120ms ease-out; }
 .brushes label:hover { background: var(--open-2); }
 .brushes svg { width: 20px; height: 20px; }
 .brushes input, .seg input { position: absolute; opacity: 0; pointer-events: none; }
@@ -104,6 +104,7 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 312px minmax(0, 
 .canto button { padding: 0; width: 34px; height: 34px; }
 .canto button[aria-expanded=false], .canto button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
 .aviso { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); margin: 0; font-size: 13px; line-height: 22px; color: var(--ink-2); white-space: nowrap; }
+.aviso.baixo { top: auto; bottom: 1px; }
 .aviso.agora { color: var(--blue); font-weight: 600; }
 /* Título com uma ação pequena ao lado: não ocupa altura da coluna. */
 .titulo { display: flex; align-items: center; justify-content: space-between; }
@@ -179,6 +180,11 @@ body:not(.sem-dir):not(.cheia) #pausa-mini { display: none; }
 .frame { position: relative; width: min(100%, calc((100vh - 150px) * 16 / 9)); }
 .frame canvas { display: block; width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; outline: 1.5px solid var(--ink); }
 #tela { cursor: crosshair; touch-action: none; }
+.frame #maquete { position: absolute; inset: 0; height: 100%; cursor: grab; touch-action: none; image-rendering: auto; }
+.frame #maquete:active { cursor: grabbing; }
+.frame #maquete[hidden] { display: none; }
+#maquete:not([hidden]) ~ .over { display: none; } /* o percurso é do mapa plano */
+#ver-3d { font: 700 15px var(--cond); }
 .over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .over path { fill: none; stroke: var(--purple); stroke-width: 0.9; stroke-linejoin: round; }
 .over path.leg { stroke-dasharray: 2.5 1.8; }
@@ -343,6 +349,7 @@ body:has(.guide) { min-height: 100vh; display: flex; flex-direction: column; }
   .canto.esq, #ver-dir, body:not(.cheia) #pausa-mini { display: none; }
   .cheia .rail, .cheia .legenda { display: none; }
   .aviso { top: 18px; left: 12px; transform: none; }
+  .aviso.baixo { position: static; margin-top: 6px; white-space: normal; text-align: center; }
   .frame, .sheet .frame { width: 100%; }
   .legenda { grid-column: 1; grid-row: 2; overflow: visible; border-left: 0; border-top: 2px solid var(--ink); padding: 12px; }
   .stats { flex-direction: row; flex-wrap: wrap; gap: 6px 18px; }

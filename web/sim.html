@@ -36,6 +36,7 @@
         <label title="O sensor alcança a metade"><input type="radio" name="pincel" value="5"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 18V9M11 18V4M17 18V9M8 18v-5M14 18v-5"/></svg>Mato</label>
         <label title="A formiga pode morrer ali"><input type="radio" name="pincel" value="6"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 4 5 5m0-5L3 9m11-5 5 5m0-5-5 5M8.5 13l5 5m0-5-5 5"/></svg>Espinho</label>
         <label title="Correnteza: arraste no sentido em que a água empurra"><input type="radio" name="pincel" value="7"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 5 5 6-5 6m8-12 5 6-5 6"/></svg>Corrente</label>
+        <label title="Subir é lento, descer é rápido"><input type="radio" name="pincel" value="11"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 17c5 0 5-11 9-11s4 11 9 11"/></svg>Morro</label>
       </div>
       <div class="field linha" data-help="raio"><label for="raio">Tamanho</label><input id="raio" type="range" min="0" max="10" value="3"><output for="raio" class="num">3</output></div>
     </section>
@@ -69,6 +70,7 @@
   <div class="canto dir">
     <button id="pausa-mini"></button>
     <button id="ver-lupa" aria-pressed="false" title="Lupa: acompanhar uma formiga (L)" aria-label="Lupa: acompanhar uma formiga"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="m10 10 4.5 4.5"/></svg></button>
+    <button id="ver-3d" aria-pressed="false" title="Maquete 3D (3)" aria-label="Maquete 3D">3D</button>
     <button id="cheia" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
     <button id="ver-dir" aria-controls="barra-dir" aria-expanded="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M10 2.5v11"/></svg></button>
   </div>
@@ -78,8 +80,10 @@
     <canvas id="foco" class="vias" width="1024" height="576" aria-hidden="true"></canvas>
     <canvas id="lutas" class="vias" width="1024" height="576" aria-hidden="true"></canvas>
     <canvas id="vias" class="vias" width="256" height="144" aria-hidden="true"></canvas>
+    <canvas id="maquete" tabindex="0" aria-label="Maquete 3D do mapa: arraste para girar, use a roda para aproximar" hidden></canvas>
     <svg id="over" class="over" viewBox="0 0 256 144" aria-hidden="true"></svg>
   </div>
+  <p class="aviso baixo" id="aviso-3d" hidden>Arraste gira · roda ou pinça aproxima · Shift ou dois dedos deslocam · para pintar, volte ao 2D</p>
   <p id="erro" role="alert"></p>
 </main>
 
@@ -141,7 +145,7 @@
     <h3>Rumo do ninho</h3>
     <ul><li data-ramo="unused">não usa</li><li data-ramo="used">puxa para lá</li><li data-ramo="blocked">parede: ignora</li></ul>
     <h3>Passo</h3>
-    <ul><li data-ramo="walked">anda</li><li data-ramo="wall">contorna parede</li><li data-ramo="border">borda: volta</li><li data-ramo="stuck">lama: espera</li><li data-ramo="yielded">deu passagem</li><li data-ramo="pushed">água empurra</li></ul>
+    <ul><li data-ramo="walked">anda</li><li data-ramo="wall">contorna parede</li><li data-ramo="border">borda: volta</li><li data-ramo="stuck">lama ou subida: espera</li><li data-ramo="yielded">deu passagem</li><li data-ramo="pushed">água empurra</li><li data-ramo="ran">desce: 2 passos</li></ul>
   </div>
 </aside>
 

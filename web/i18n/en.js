@@ -19,6 +19,7 @@ export default {
   'tela.d7': 'Map only', 'tela.d7d': 'The buttons in the corners of the map fold each column away. The one with four corners, or the <b>F</b> key, goes full screen; the space bar pauses.',
   'tela.d8': 'Copy link', 'tela.d8d': 'Next to the Map heading (<b>Copiar link</b>). The link opens the same map with the same general settings. It leaves out what you drew by hand and the settings of each colony.',
   'tela.d9': 'Magnifier', 'tela.d9d': 'The magnifier button in the corner of the map, or the <b>L</b> key. Click an ant to follow it: a close-up, how far each sensor reaches, what it reads and the decision for the next tick. <b>+1 tick</b> pauses and moves one step at a time.',
+  'tela.d10': '3D model', 'tela.d10d': 'The <b>3D</b> button in the corner of the map, or the <b>3</b> key. Drag to rotate, use the wheel or pinch to zoom, and Shift or two fingers to pan. To paint or pick an ant with the magnifier, go back to 2D.',
   'tela.cap': 'Live: 1 colony and a pile of food in the corner.',
 
   'pincel.h': 'Brush',
@@ -29,6 +30,7 @@ export default {
   'pincel.d6': 'Tall grass (<b>Mato</b>)', 'pincel.d6d': 'On a grass cell the sensor reaches half as far (at least 2 cells). Ants take longer to find trails and food.',
   'pincel.d7': 'Thorns (<b>Espinho</b>)', 'pincel.d7d': 'On every tick spent there, an ant has a 0.2% chance of dying. The food it carried stays on the ground.',
   'pincel.d8': 'Current (<b>Corrente</b>)', 'pincel.d8d': 'Water that pushes the ant one cell every 2 ticks, in the direction you drag. It does not push through walls.',
+  'pincel.d9': 'Hill (<b>Morro</b>)', 'pincel.d9d': 'Raises the terrain. Climbing is slow (half or a third of the speed, depending on the slope) and going down is fast. Painting the same spot again does not make the hill taller; the eraser flattens it. On the flat map, contour lines show the height.',
   'pincel.d3': 'Eraser', 'pincel.d3d': 'Erases food, walls and any terrain. It does not erase nests.',
   'pincel.cap': 'Live: a new pile of food appears every few seconds, and the ants find it.',
 

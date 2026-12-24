@@ -57,3 +57,23 @@ test('mapa mato: o monte do campo aberto acaba primeiro', () => {
     assert.ok(left[0] > 10 * left[1], `seed ${seed}: mato ${left[0]}, campo ${left[1]}`);
   }
 });
+test('mapa serra: a comida vem pela passagem baixa', () => {
+  for (const seed of [1, 2]) {
+    const app = startMap(App, 'serra', seed, 1500);
+    let pass = 0, over = 0;
+    app.step(1500);
+    for (let t = 0; t < 1000; t += 50) {
+      app.step(50);
+      const b = app.bodies();
+      for (let i = 0; i < b.length; i += 4) if (b[i + 3] >= 4 && Math.abs(b[i] - 128) < 15) { if (Math.abs(b[i + 1] - 100) <= 15) pass++; else over++; }
+    }
+    assert.ok(pass > 5 * over, `seed ${seed}: ${pass} na passagem, ${over} fora`);
+  }
+});
+test('mapa morro: a colônia da planície leva mais', () => {
+  for (const seed of [1, 2]) {
+    const app = startMap(App, 'morro', seed, 800);
+    app.step(1500);
+    assert.ok(app.collected_by(1) > 1.1 * app.collected_by(0), `seed ${seed}: ${app.collected_by(0)} e ${app.collected_by(1)}`);
+  }
+});

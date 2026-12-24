@@ -5,7 +5,7 @@ import { W, H } from './mapas.js';
 const ERASE = 0, WALL = 1, FOOD = 2, NONE = 255; // de 3 em diante: lama e outros tipos de chão
 
 export function createDrawing() {
-  const top = new Uint8Array(W * H).fill(NONE), ground = new Uint8Array(W * H);
+  const top = new Uint8Array(W * H).fill(NONE), ground = new Uint8Array(W * H), height = new Int16Array(W * H).fill(-1); // height: -1 é o do mapa
   const each = (paint, test, brush) => { for (let i = 0; i < W * H; i++) if (test(i)) paint(i % W, Math.floor(i / W), 0, brush); };
   return {
     empty: true,
@@ -30,6 +30,10 @@ export function createDrawing() {
       for (const brush of new Set(ground)) if (brush) each(paint, (i) => ground[i] === brush, brush);
       each(paint, (i) => top[i] === FOOD, FOOD);
     },
-    clear() { top.fill(NONE); ground.fill(0); this.empty = true; },
+    /** Registra o relevo que mudou entre `before` e `after` (App.heights). */
+    raise(before, after) { this.empty = false; after.forEach((h, i) => { if (h !== before[i]) height[i] = h; }); },
+    /** O relevo `h` do mapa com o que foi pintado por cima. */
+    relief: (h) => h.map((v, i) => (height[i] < 0 ? v : height[i])),
+    clear() { height.fill(-1); top.fill(NONE); ground.fill(0); this.empty = true; },
   };
 }

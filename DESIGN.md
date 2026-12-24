@@ -114,6 +114,8 @@ Controles com raio de 6px. Sobreimpressão: só a linha tracejada do percurso, t
 - **Combate**: anel e ponto em `--fight` (vermelho) que somem em 0,7 s num canvas sobre o mapa; liga e desliga pelo botão Combates.
 - **Lama**: linhas horizontais, como o brejo dos mapas de orientação.
 - **Outros terrenos**: cada um com fundo claro e traço próprio, para não depender só da cor: pontos na areia, tufos verticais no mato, X nos espinhos, setas que andam no sentido da correnteza.
+- **Relevo**: curva de nível marrom a cada 3 células de altura e sombra nas encostas viradas para longe da luz (alto, à esquerda).
+- **Maquete 3D**: a pintura do chão é a do mapa plano; fundo em `--row`, base em `--dash`, formigas na cor da colônia, soldado 1,5 vez maior. Os controles ficam escritos embaixo do mapa.
 - **Legenda**: Feromônios é um segmentado (Todos/Comida/Casa/Nenhum). Percursos é um botão `aria-pressed` com borda roxa; embaixo dele, a reta, a via e a força de cada percurso. Desligado fica riscado.
 - **Percurso**: reta ninho→comida tracejada; vias (células com `min(casa, comida)` alto, de `App.routes()`) em roxo translúcido num canvas sobre o mapa. Ambos são sobreimpressão.
 - **Placar**: barra de cor do time + número grande em Barlow Condensed + linha pequena com nome e formigas.

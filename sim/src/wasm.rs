@@ -1,4 +1,4 @@
-use crate::{Brush, Cell, Sim, CURRENT, GRASS, H, MAX_COLONIES, MUD, SAND, THORNS, W};
+use crate::{Brush, Cell, Sim, CURRENT, GRASS, H, MAX_COLONIES, MUD, SAND, STEPS, THORNS, W};
 use wasm_bindgen::prelude::*;
 
 /// Paleta de mapa de orientação (ver DESIGN.md): papel, paredes, comida, colônia azul (água)
@@ -7,6 +7,8 @@ struct Palette {
     paper: [f32; 3],
     /// Chão: fundo e traço da lama, da areia, do mato, dos espinhos e da correnteza.
     ground: [[[f32; 3]; 2]; 5],
+    /// Curva de nível e sombra das encostas.
+    relief: [[f32; 3]; 2],
     wall: [u8; 3],
     food: [u8; 3],
     carry: [u8; 3],
@@ -28,6 +30,7 @@ const LIGHT: Palette = Palette {
         [[248.0, 228.0, 226.0], [190.0, 92.0, 92.0]],
         [[222.0, 234.0, 240.0], [112.0, 152.0, 174.0]],
     ],
+    relief: [[198.0, 140.0, 92.0], [92.0, 78.0, 58.0]],
     wall: [26, 26, 26],
     food: [73, 164, 71],
     carry: [46, 122, 44],
@@ -57,6 +60,7 @@ const DARK: Palette = Palette {
         [[54.0, 34.0, 34.0], [148.0, 76.0, 76.0]],
         [[30.0, 42.0, 50.0], [78.0, 112.0, 132.0]],
     ],
+    relief: [[122.0, 86.0, 54.0], [0.0, 0.0, 0.0]],
     wall: [214, 207, 188],
     food: [108, 195, 106],
     carry: [150, 220, 140],
@@ -158,12 +162,13 @@ impl App {
     }
 
     /// Pincel: 0 borracha, 1 parede, 2 comida, 3 lama, 4 areia, 5 mato, 6 espinhos, 7 a 10 correnteza
-    /// para a direita, baixo, esquerda e cima.
+    /// para a direita, baixo, esquerda e cima, 11 morro.
     pub fn paint(&mut self, x: i32, y: i32, r: i32, brush: u8) {
         let brush = match brush {
             1 => Brush::Wall,
             2 => Brush::Food,
             3..=10 => Brush::Ground(brush - 2),
+            11 => Brush::Hill,
             _ => Brush::Erase,
         };
         self.sim.paint(x, y, r, brush);
@@ -282,7 +287,7 @@ impl App {
     /// Lupa: a formiga `id` e o que ela vai fazer no próximo tick. Vazio se ela morreu. Na ordem:
     /// x, y, rumo, carrega, idade, colônia, erro do rumo, ângulo dos sensores, leituras (3), alcances (3),
     /// cheiro onde está, rumo escolhido (`Course`), vetor do ninho (`Homing`), passo (`Step`), próximo x e y,
-    /// se a correnteza empurra, tipo de chão, se é soldado.
+    /// se a correnteza empurra, tipo de chão, se é soldado, se deu um passo a mais na descida.
     pub fn inspect(&self, id: u32) -> Vec<f32> {
         let Some((a, next, why)) = self.sim.inspect(id) else {
             return Vec::new();
@@ -298,8 +303,44 @@ impl App {
             let i = a.y as usize * W + a.x as usize;
             self.sim.footing(i) as f32
         }]);
-        out.push(a.soldier as u8 as f32);
+        out.extend([a.soldier as u8 as f32, why.ran as u8 as f32]);
         out
+    }
+
+    /// Relevo, no mesmo formato W x H, em 1/8 de célula.
+    pub fn heights(&self) -> Vec<u8> {
+        self.sim.heights().to_vec()
+    }
+
+    pub fn set_heights(&mut self, heights: &[u8]) {
+        self.sim.set_heights(heights);
+    }
+
+    /// Formigas para a maquete, 4 números cada: x, y, rumo e colônia (+4 com comida, +8 soldado).
+    pub fn bodies(&self) -> Vec<f32> {
+        let kind = |a: &crate::Ant| a.colony + 4 * a.carrying as u8 + 8 * a.soldier as u8;
+        let ants = self.sim.ants().iter();
+        ants.flat_map(|a| [a.x, a.y, a.dir, kind(a) as f32])
+            .collect()
+    }
+
+    /// Chão com o relevo: sombra nas encostas viradas para longe da luz (alto, à esquerda) e uma
+    /// curva de nível a cada 3 células de altura.
+    fn relief(&self, base: [f32; 3], i: usize, p: &Palette) -> [f32; 3] {
+        let h = self.sim.heights();
+        let at = |j: usize| h[j] as i32;
+        let (left, up) = (
+            at(i - (!i.is_multiple_of(W)) as usize),
+            at(if i < W { i } else { i - W }),
+        );
+        if at(i) + left + up == 0 {
+            return base;
+        }
+        let level = |v: i32| v / (3 * STEPS as i32);
+        if level(at(i)) != level(left) || level(at(i)) != level(up) {
+            return p.relief[0];
+        }
+        mix(base, p.relief[1], (left + up - 2 * at(i)) as f32 / 40.0)
     }
 
     pub fn curve(&mut self, ticks: u32, every: u32) -> Vec<u32> {
@@ -308,6 +349,15 @@ impl App {
 
     /// Imagem RGBA de W x H.
     pub fn render(&self) -> Vec<u8> {
+        self.image(true)
+    }
+
+    /// A mesma imagem sem as formigas, para pintar a maquete.
+    pub fn render_ground(&self) -> Vec<u8> {
+        self.image(false)
+    }
+
+    fn image(&self, ants: bool) -> Vec<u8> {
         let cols = &self.sim.colonies;
         let duel = cols.len() > 1;
         let (show_food, show_home) = match self.view {
@@ -333,6 +383,7 @@ impl App {
                     p.ground[(g.min(CURRENT) - 1) as usize][line as usize]
                 }
             };
+            let ground = self.relief(ground, i, p);
             let rgb = match self.sim.cells[i] {
                 Cell::Wall => p.wall,
                 Cell::Food(_) => p.food,
@@ -356,7 +407,7 @@ impl App {
             };
             px.extend_from_slice(&[rgb[0], rgb[1], rgb[2], 255]);
         }
-        for a in self.sim.ants() {
+        for a in self.sim.ants().iter().filter(|_| ants) {
             let i = (a.y as usize * W + a.x as usize) * 4;
             let rgb = if a.carrying {
                 p.carry

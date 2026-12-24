@@ -19,6 +19,7 @@ export default {
   'tela.d7': 'Solo el mapa', 'tela.d7d': 'Los botones en las esquinas del mapa recogen cada columna. El de las cuatro esquinas, o la tecla <b>F</b>, abre la pantalla completa; la barra espaciadora pausa.',
   'tela.d8': 'Copiar enlace', 'tela.d8d': 'Junto al título Mapa (<b>Copiar link</b>). El enlace abre el mismo mapa con los mismos ajustes generales. No incluye lo dibujado a mano ni los ajustes de cada colonia.',
   'tela.d9': 'Lupa', 'tela.d9d': 'El botón de la lupa, en la esquina del mapa, o la tecla <b>L</b>. Haz clic en una hormiga para seguirla: la escena ampliada, hasta dónde llega cada sensor, lo que lee y la decisión del próximo tick. <b>+1 tick</b> pausa y avanza paso a paso.',
+  'tela.d10': 'Maqueta 3D', 'tela.d10d': 'El botón <b>3D</b>, en la esquina del mapa, o la tecla <b>3</b>. Arrastra para girar, usa la rueda o el pellizco para acercar y Shift o dos dedos para desplazar. Para pintar o elegir una hormiga con la lupa, vuelve al 2D.',
   'tela.cap': 'En vivo: 1 colonia y un montón de comida en la esquina.',
 
   'pincel.h': 'Pincel',
@@ -29,6 +30,7 @@ export default {
   'pincel.d6': 'Hierba alta (<b>Mato</b>)', 'pincel.d6d': 'En una celda con hierba, el sensor alcanza la mitad (2 celdas como mínimo). La hormiga tarda más en hallar rastro y comida.',
   'pincel.d7': 'Espinas (<b>Espinho</b>)', 'pincel.d7d': 'En cada tick sobre ellas, la hormiga tiene un 0,2% de probabilidad de morir. La comida que llevaba queda en el suelo.',
   'pincel.d8': 'Corriente (<b>Corrente</b>)', 'pincel.d8d': 'Agua que empuja a la hormiga una celda cada 2 ticks, en el sentido de tu arrastre. No empuja a través de paredes.',
+  'pincel.d9': 'Cerro (<b>Morro</b>)', 'pincel.d9d': 'Eleva el terreno. Subir es lento (la mitad o un tercio de la velocidad, según la pendiente) y bajar es rápido. Repetir en el mismo sitio no aumenta el cerro; la goma lo aplana. En el mapa plano, las curvas de nivel muestran la altura.',
   'pincel.d3': 'Goma', 'pincel.d3d': 'Borra comida, paredes y cualquier terreno. No borra los nidos.',
   'pincel.cap': 'En vivo: cada pocos segundos aparece un montón de comida nuevo, y las hormigas lo encuentran.',
 

@@ -11,6 +11,11 @@ const disc = (m, cx, cy, r, v = FOOD) => {
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) m[(cy + y) * W + cx + x] = v;
 };
 
+/** Relevo a partir de `f(x, y)`, em células de altura, no formato de App.set_heights (1/8 de célula). */
+const land = (m, f) => { for (let i = 0; i < W * H; i++) m[i] = Math.max(0, Math.min(200, Math.round(8 * f(i % W, Math.floor(i / W))))); };
+/** Morro arredondado: 1 no centro, 0 a partir da distância `r`. */
+const bump = (d, r) => (d < r ? (1 + Math.cos(Math.PI * d / r)) / 2 : 0);
+
 /** Sorteio com seed fixa: inteiro de 0 a n - 1. */
 const lcg = (seed) => (n) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return Math.floor((seed >>> 8) / 2 ** 24 * n); };
 
@@ -101,6 +106,8 @@ const mirror4 = (m) => {
   }
 };
 
+// Os valores padrão, para um mapa em que as colônias não devem ter perfis diferentes.
+const EQUAL = { evaporation: 0.995, deposit: 0.005, sensor_angle: 0.6, sensor_dist: 5, turn: 0.35, noise: 0.15, drift: 0.06 };
 // Trilha que dura e formiga que quase não vagueia: sem isto, a trilha dos caminhos longos evapora antes de firmar.
 const LONG = { formigas: 1500, evaporation: 0.999, deposit: 0.002, turn: 0.5, noise: 0.05 };
 
@@ -247,6 +254,12 @@ export const MAPS = {
     draw(m) { disc(m, 216, 72, 11); },
     ground(m) { rect(m, 104, 0, 151, 143, DOWN); },
   },
+  serra: {
+    name: 'Serra com passagem', nests: [[34, 72]], set: { formigas: 1500 },
+    hint: 'Subir é lento e descer é rápido. A serra só é baixa num ponto; veja a trilha se firmar por essa passagem.',
+    draw(m) { disc(m, 222, 72, 9); },
+    relief(m) { land(m, (x, y) => (18 + 3 * Math.sin(y / 9)) * bump(Math.abs(x - 128 - 6 * Math.sin(y / 17)), 34) * (1 - bump(Math.abs(y - 100), 30))); },
+  },
   corrida: {
     name: 'Corrida', nests: [[24, 36], [24, 107]],
     hint: 'Duas pistas iguais e separadas: só o jeito de cada colônia decide. Clique numa delas, mude o perfil, reinicie e compare.',
@@ -332,6 +345,12 @@ export const MAPS = {
     },
     ground(m) { disc(m, 128, 72, 34, MUD); },
   },
+  morro: {
+    name: 'Topo e planície', nests: [[60, 72], [196, 72]], set: { formigas: 800, ...EQUAL },
+    hint: 'As duas têm os mesmos ajustes, mas a azul mora no alto e sobe devagar com a comida. Veja a da planície levar mais.',
+    draw(m) { disc(m, 128, 72, 10); },
+    relief(m) { land(m, (x, y) => 22 * bump(Math.hypot(x - 60, y - 72), 58)); },
+  },
   quadrantes: {
     name: 'Quatro cantos', nests: [[30, 24], [225, 24], [30, 119], [225, 119]], set: { formigas: 800 },
     hint: 'Uma colônia em cada canto e a comida no centro, à mesma distância. Sem briga: suba a Agressividade de uma delas e compare.',
@@ -357,6 +376,12 @@ export function buildGround(id) {
   return m;
 }
 
+export function buildRelief(id) {
+  const m = new Uint8Array(W * H);
+  MAPS[id].relief?.(m);
+  return m;
+}
+
 /** Simulação nova no mapa pronto. As formigas nascem por último, já nos ninhos do mapa: antes disso,
  *  uma parede sobre o ninho antigo as prenderia. `nests` troca a posição de alguns ninhos. */
 export function startMap(App, id, seed, ants, nests = []) {
@@ -365,6 +390,7 @@ export function startMap(App, id, seed, ants, nests = []) {
   own.forEach((p, c) => app.move_nest(c, ...p));
   app.set_map(buildMap(id));
   app.set_ground(buildGround(id));
+  app.set_heights(buildRelief(id));
   nests.forEach((p, c) => { if (p && c < own.length) app.move_nest(c, ...p); });
   own.forEach((_, c) => app.set_colony_ants(c, ants));
   return app;

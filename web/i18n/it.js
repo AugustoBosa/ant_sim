@@ -19,6 +19,7 @@ export default {
   'tela.d7': 'Solo la mappa', 'tela.d7d': 'I pulsanti negli angoli della mappa chiudono ciascuna colonna. Quello con i quattro angoli, o il tasto <b>F</b>, apre a schermo intero; la barra spaziatrice mette in pausa.',
   'tela.d8': 'Copia link', 'tela.d8d': 'Accanto al titolo Mapa (<b>Copiar link</b>). Il link apre la stessa mappa con le stesse impostazioni generali. Non include ciò che hai disegnato a mano né le impostazioni di ogni colonia.',
   'tela.d9': 'Lente', 'tela.d9d': 'Il pulsante della lente, nell’angolo della mappa, o il tasto <b>L</b>. Clicca su una formica per seguirla: la scena ingrandita, fin dove arriva ogni sensore, che cosa legge e la decisione del prossimo tick. <b>+1 tick</b> mette in pausa e avanza un passo alla volta.',
+  'tela.d10': 'Plastico 3D', 'tela.d10d': 'Il pulsante <b>3D</b>, nell’angolo della mappa, o il tasto <b>3</b>. Trascina per ruotare, usa la rotella o il pizzico per ingrandire e Maiusc o due dita per spostare. Per dipingere o scegliere una formica con la lente, torna al 2D.',
   'tela.cap': 'Dal vivo: 1 colonia e un mucchio di cibo nell’angolo.',
 
   'pincel.h': 'Pennello',
@@ -29,6 +30,7 @@ export default {
   'pincel.d6': 'Erba alta (<b>Mato</b>)', 'pincel.d6d': 'Su una cella d’erba il sensore arriva a metà distanza (almeno 2 celle). La formica impiega di più a trovare pista e cibo.',
   'pincel.d7': 'Spine (<b>Espinho</b>)', 'pincel.d7d': 'A ogni tick lì sopra, la formica ha lo 0,2% di probabilità di morire. Il cibo che portava resta a terra.',
   'pincel.d8': 'Corrente (<b>Corrente</b>)', 'pincel.d8d': 'Acqua che spinge la formica di una cella ogni 2 tick, nel verso del trascinamento. Non spinge attraverso i muri.',
+  'pincel.d9': 'Collina (<b>Morro</b>)', 'pincel.d9d': 'Alza il terreno. Salire è lento (metà o un terzo della velocità, secondo la pendenza) e scendere è rapido. Ripassare nello stesso punto non alza la collina; la gomma la spiana. Sulla mappa piatta le curve di livello mostrano l’altezza.',
   'pincel.d3': 'Gomma', 'pincel.d3d': 'Cancella cibo, muri e qualsiasi terreno. Non cancella i nidi.',
   'pincel.cap': 'Dal vivo: ogni pochi secondi compare un nuovo mucchio di cibo, e le formiche lo trovano.',
 

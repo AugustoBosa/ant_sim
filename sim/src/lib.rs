@@ -52,6 +52,13 @@ const GRASS_MIN: f32 = 2.0;
 const THORN_DEATH: f32 = 0.002;
 /// A correnteza empurra uma célula a cada tantos ticks.
 const CURRENT_EVERY: u64 = 2;
+/// Altura do relevo: `STEPS` unidades por célula, no máximo `HEIGHT_MAX`.
+pub const STEPS: f32 = 8.0;
+const HEIGHT_MAX: f32 = 200.0;
+/// Inclinação (células de altura por célula andada) a partir da qual a formiga sobe a 1/2 e a 1/3 da
+/// velocidade. Na descida, a primeira vale para o passo extra em metade dos ticks.
+const SLOPE: f32 = 0.2;
+const STEEP: f32 = 0.6;
 /// Soldado: distância do ninho (células) e tempo fora (ticks) que o fazem voltar.
 const PATROL_DIST: f32 = 40.0;
 const PATROL_TICKS: u32 = 300;
@@ -87,13 +94,15 @@ pub const THORNS: u8 = 4;
 pub const CURRENT: u8 = 5;
 const GROUND_MAX: u8 = CURRENT + 3;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub enum Brush {
     Erase,
     Wall,
     Food,
     /// Um tipo de chão, de `MUD` a `CURRENT + 3`.
     Ground(u8),
+    /// Morro arredondado, mais largo que o pincel. Só levanta: repetir no mesmo lugar não o aumenta.
+    Hill,
 }
 
 #[derive(Clone, Copy)]
@@ -163,6 +172,8 @@ pub struct Decision {
     pub step: Step,
     /// A correnteza a empurrou depois do passo.
     pub pushed: bool,
+    /// Deu um passo a mais na descida.
+    pub ran: bool,
 }
 
 /// Hash de 32 bits (lowbias32): só inteiros, igual em CPU, WASM e shader.
@@ -272,6 +283,8 @@ pub struct Sim {
     cells: Vec<Cell>,
     /// Tipo de chão de cada célula, por baixo da comida.
     ground: Vec<u8>,
+    /// Altura de cada célula, em 1/`STEPS` de célula.
+    height: Vec<u8>,
     /// Onde a comida foi posta: é ali que ela renasce.
     source: Vec<bool>,
     ants: Vec<Ant>,
@@ -326,6 +339,7 @@ impl Sim {
                 .collect(),
             cells,
             ground: vec![0; W * H],
+            height: vec![0; W * H],
             source: vec![false; W * H],
             ants: Vec::new(),
             rng: Rng(seed),
@@ -460,6 +474,39 @@ impl Sim {
         }
     }
 
+    pub fn heights(&self) -> &[u8] {
+        &self.height
+    }
+
+    /// Troca o relevo do mapa. Ignora tamanho errado.
+    pub fn set_heights(&mut self, height: &[u8]) {
+        if height.len() == W * H {
+            self.height = height.to_vec();
+        }
+    }
+
+    fn raise(&mut self, x: i32, y: i32, r: i32) {
+        let radius = 4.0 + 2.0 * r as f32;
+        for py in 0..H {
+            for px in 0..W {
+                let d = (px as f32 - x as f32).hypot(py as f32 - y as f32) / radius;
+                if d < 1.0 {
+                    let h = radius * 0.375 * (1.0 + libm::cosf(d * PI)) * STEPS;
+                    let i = py * W + px;
+                    self.height[i] = self.height[i].max(h.min(HEIGHT_MAX) as u8);
+                }
+            }
+        }
+    }
+
+    /// Inclinação à frente da formiga: positiva na subida.
+    fn slope(&self, a: &Ant) -> f32 {
+        let at = |i: usize| self.height[i] as f32 / STEPS;
+        let (x, y) = (a.x + libm::cosf(a.dir) * 2.0, a.y + libm::sinf(a.dir) * 2.0);
+        let here = at(a.y as usize * W + a.x as usize);
+        index(x, y).map_or(0.0, |i| (at(i) - here) / 2.0)
+    }
+
     /// Chão que age sobre quem está na célula: dentro do ninho, nenhum.
     fn footing(&self, i: usize) -> u8 {
         match self.cells[i] {
@@ -566,6 +613,9 @@ impl Sim {
 
     pub fn paint(&mut self, x: i32, y: i32, r: i32, brush: Brush) {
         let r = r.clamp(0, 20);
+        if brush == Brush::Hill {
+            return self.raise(x, y, r);
+        }
         for dy in -r..=r {
             for dx in -r..=r {
                 if dx * dx + dy * dy > r * r {
@@ -576,6 +626,9 @@ impl Sim {
                     continue;
                 }
                 let i = py as usize * W + px as usize;
+                if brush == Brush::Erase {
+                    self.height[i] = 0;
+                }
                 if matches!(self.cells[i], Cell::Nest(_)) {
                     continue;
                 }
@@ -590,10 +643,10 @@ impl Sim {
                     }
                     Brush::Food => self.source[i] = true,
                     Brush::Erase => (self.ground[i], self.source[i]) = (0, false),
-                    Brush::Wall => {}
+                    Brush::Wall | Brush::Hill => {}
                 }
                 self.cells[i] = match brush {
-                    Brush::Erase | Brush::Ground(_) => Cell::Empty,
+                    Brush::Erase | Brush::Ground(_) | Brush::Hill => Cell::Empty,
                     Brush::Food => Cell::Food(FOOD_PER_CELL),
                     Brush::Wall => {
                         let occupied = self
@@ -728,6 +781,12 @@ impl Sim {
         if ground == MUD && !(self.tick + a.id as u64).is_multiple_of(MUD_SLOW) {
             return (a, why);
         }
+        // Subida: também pula ticks. Quem contorna o morro marca mais forte, como na lama.
+        let slope = self.slope(&a);
+        let every = 1 + (slope > SLOPE) as u64 + (slope > STEEP) as u64;
+        if !(self.tick + a.id as u64).is_multiple_of(every) {
+            return (a, why);
+        }
         let p = self.colonies[a.colony as usize].params;
         let dist = if ground == GRASS {
             (p.sensor_dist * 0.5).max(GRASS_MIN)
@@ -814,6 +873,16 @@ impl Sim {
                     .unwrap_or(self.rnd(a.id, 1) * TAU);
             }
             None => a.dir = self.rnd(a.id, 1) * TAU,
+        }
+        // Descida: um passo a mais em metade dos ticks, sem atravessar parede.
+        if why.step == Step::Walked
+            && self.slope(&a) < -SLOPE
+            && (self.tick + a.id as u64).is_multiple_of(2)
+        {
+            let (nx, ny) = (a.x + libm::cosf(a.dir), a.y + libm::sinf(a.dir));
+            if self.step_to(&a, nx, ny).flatten().is_some() {
+                (a.x, a.y, why.ran) = (nx, ny, true);
+            }
         }
         // Correnteza de onde ela ficou: empurra uma célula, sem girá-la e sem atravessar parede.
         let flow = self.footing(a.y as usize * W + a.x as usize);
@@ -1116,6 +1185,7 @@ impl Sim {
             c.under.clear(); // era do mapa antigo
         }
         self.ground.fill(0);
+        self.height.fill(0);
         self.source.fill(false);
         for (i, &v) in map.iter().enumerate() {
             if matches!(self.cells[i], Cell::Nest(_)) {
@@ -1249,6 +1319,9 @@ impl Sim {
                 Cell::Food(n) => 3 + n as u64,
             });
             let g = self.ground[i] as u64;
+            if self.height[i] > 0 {
+                mix((i as u64) << 8 | self.height[i] as u64);
+            }
             mix((g & 1) | (self.source[i] as u64) << 1 | (g >> 1) << 2);
         }
         h

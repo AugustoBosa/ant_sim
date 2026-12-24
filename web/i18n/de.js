@@ -19,6 +19,7 @@ export default {
   'tela.d7': 'Nur die Karte', 'tela.d7d': 'Die Knöpfe in den Ecken der Karte klappen jede Spalte ein. Der mit den vier Ecken oder die Taste <b>F</b> schaltet auf Vollbild; die Leertaste pausiert.',
   'tela.d8': 'Link kopieren', 'tela.d8d': 'Neben der Überschrift Mapa (<b>Copiar link</b>). Der Link öffnet dieselbe Karte mit denselben allgemeinen Einstellungen. Handgezeichnetes und die Einstellungen der einzelnen Kolonien sind nicht dabei.',
   'tela.d9': 'Lupe', 'tela.d9d': 'Der Lupenknopf in der Ecke der Karte oder die Taste <b>L</b>. Klicke auf eine Ameise, um ihr zu folgen: die vergrößerte Szene, wie weit jeder Sensor reicht, was er liest und die Entscheidung für den nächsten Tick. <b>+1 tick</b> pausiert und geht Schritt für Schritt weiter.',
+  'tela.d10': '3D-Modell', 'tela.d10d': 'Die Schaltfläche <b>3D</b> in der Ecke der Karte oder die Taste <b>3</b>. Ziehen dreht, Mausrad oder Fingerspreizen zoomt, Umschalt oder zwei Finger verschieben. Zum Malen oder um mit der Lupe eine Ameise zu wählen, zurück zu 2D wechseln.',
   'tela.cap': 'Live: 1 Kolonie und ein Futterhaufen in der Ecke.',
 
   'pincel.h': 'Pinsel',
@@ -29,6 +30,7 @@ export default {
   'pincel.d6': 'Hohes Gras (<b>Mato</b>)', 'pincel.d6d': 'Auf einer Graszelle reicht der Sensor nur halb so weit (mindestens 2 Zellen). Die Ameise braucht länger, um Spur und Futter zu finden.',
   'pincel.d7': 'Dornen (<b>Espinho</b>)', 'pincel.d7d': 'In jedem Tick darauf stirbt die Ameise mit 0,2 % Wahrscheinlichkeit. Ihr Futter bleibt am Boden liegen.',
   'pincel.d8': 'Strömung (<b>Corrente</b>)', 'pincel.d8d': 'Wasser, das die Ameise alle 2 Ticks um eine Zelle schiebt, in Richtung deines Ziehens. Durch Wände schiebt es nicht.',
+  'pincel.d9': 'Hügel (<b>Morro</b>)', 'pincel.d9d': 'Hebt das Gelände an. Bergauf geht es langsam (halbe oder ein Drittel der Geschwindigkeit, je nach Steigung), bergab schnell. Wiederholtes Malen macht den Hügel nicht höher; der Radierer ebnet ihn ein. Auf der flachen Karte zeigen Höhenlinien die Höhe.',
   'pincel.d3': 'Radierer', 'pincel.d3d': 'Löscht Futter, Wände und jedes Gelände. Nester löscht er nicht.',
   'pincel.cap': 'Live: alle paar Sekunden erscheint ein neuer Futterhaufen, und die Ameisen finden ihn.',
 

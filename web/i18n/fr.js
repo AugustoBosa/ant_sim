@@ -19,6 +19,7 @@ export default {
   'tela.d7': 'La carte seule', 'tela.d7d': 'Les boutons aux coins de la carte replient chaque colonne. Celui aux quatre coins, ou la touche <b>F</b>, passe en plein écran ; la barre d’espace met en pause.',
   'tela.d8': 'Copier le lien', 'tela.d8d': 'À côté du titre Mapa (<b>Copiar link</b>). Le lien ouvre la même carte avec les mêmes réglages généraux. Il ne contient ni le dessin fait à la main ni les réglages de chaque colonie.',
   'tela.d9': 'Loupe', 'tela.d9d': 'Le bouton loupe, au coin de la carte, ou la touche <b>L</b>. Cliquez sur une fourmi pour la suivre : la scène agrandie, la portée de chaque capteur, ce qu’il lit et la décision du prochain tick. <b>+1 tick</b> met en pause et avance pas à pas.',
+  'tela.d10': 'Maquette 3D', 'tela.d10d': 'Le bouton <b>3D</b>, dans le coin de la carte, ou la touche <b>3</b>. Glissez pour tourner, utilisez la molette ou le pincement pour zoomer, et Maj ou deux doigts pour déplacer. Pour peindre ou choisir une fourmi avec la loupe, revenez en 2D.',
   'tela.cap': 'En direct : 1 colonie et un tas de nourriture dans le coin.',
 
   'pincel.h': 'Pinceau',
@@ -29,6 +30,7 @@ export default {
   'pincel.d6': 'Hautes herbes (<b>Mato</b>)', 'pincel.d6d': 'Sur une case d’herbe, le capteur porte moitié moins loin (2 cases au minimum). La fourmi met plus de temps à trouver piste et nourriture.',
   'pincel.d7': 'Épines (<b>Espinho</b>)', 'pincel.d7d': 'À chaque tick passé dessus, la fourmi a 0,2 % de risque de mourir. La nourriture qu’elle portait reste au sol.',
   'pincel.d8': 'Courant (<b>Corrente</b>)', 'pincel.d8d': 'Eau qui pousse la fourmi d’une case tous les 2 ticks, dans le sens de votre glissement. Elle ne pousse pas à travers les murs.',
+  'pincel.d9': 'Colline (<b>Morro</b>)', 'pincel.d9d': 'Élève le terrain. Monter est lent (la moitié ou un tiers de la vitesse, selon la pente) et descendre est rapide. Repasser au même endroit n’agrandit pas la colline ; la gomme l’aplanit. Sur la carte plane, les courbes de niveau montrent la hauteur.',
   'pincel.d3': 'Gomme', 'pincel.d3d': 'Efface la nourriture, les murs et tout terrain. N’efface pas les nids.',
   'pincel.cap': 'En direct : un nouveau tas de nourriture apparaît toutes les quelques secondes, et les fourmis le trouvent.',
 

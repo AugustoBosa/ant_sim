@@ -2,10 +2,11 @@ import { course, overprint, viaLength, viaImage, dist } from './percurso.js';
 import { isDark } from './site.js';
 import { readPreset, presetUrl, diff, PARAMS, SWITCHES } from './preset.js';
 import { mountHelp } from './ajuda.js';
-import { MAPS, startMap } from './mapas.js';
+import { MAPS, startMap, W, H } from './mapas.js';
 import { PROFILES, startProfile } from './perfis.js';
 import { drawRain } from './chuva.js';
 import { createDrawing } from './desenho.js';
+import { createModel, controls, camera } from './maquete.js';
 import { createHistory, chart, pointAt } from './grafico.js';
 import { read, doing, reading, drawLens, drawFocus } from './lupa.js';
 
@@ -104,6 +105,7 @@ addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('comparar').open || e.target.matches('select, input[type=number]')) return;
   if (e.key.toLowerCase() === 'f') $('cheia').click();
   if (e.key.toLowerCase() === 'l') $('ver-lupa').click();
+  if (e.key === '3') $('ver-3d').click();
   // O espaço já aciona o botão, a caixa ou o link em foco.
   if (e.key === ' ' && !e.target.matches('button, input, a, summary')) { e.preventDefault(); $('pausa').click(); }
 });
@@ -129,7 +131,7 @@ function start(App) {
   const drawing = createDrawing(); // o que o usuário pintou: refeito a cada "Reiniciar"
 
   const draw = (x, y, r, brush) => app.paint(x, y, r, brush);
-  const CURRENT = 7; // pincel da correnteza: 7 a 10 são direita, baixo, esquerda e cima
+  const HILL = 11, CURRENT = 7; // pincel da correnteza: 7 a 10 são direita, baixo, esquerda e cima
   let flow = 0; // sentido do último arraste
   const brush = () => { const b = Number(document.querySelector('[name=pincel]:checked').value); return b === CURRENT ? CURRENT + flow : b; };
   const view = () => Number(document.querySelector('[name=feromonio]:checked').value);
@@ -204,7 +206,7 @@ function start(App) {
       dd.textContent = stuck ? '—' : reading(values[i], a.carrying);
       dd.previousElementSibling.style.setProperty('--v', `${stuck ? 0 : 100 * Math.min(1, Math.max(0, values[i]))}%`);
     });
-    const on = new Set([a.course, ...(stuck ? [] : [a.homing, a.step]), yielded && 'yielded', a.pushed && 'pushed']);
+    const on = new Set([a.course, ...(stuck ? [] : [a.homing, a.step]), yielded && 'yielded', a.pushed && 'pushed', a.ran && 'ran']);
     for (const li of $('arvore').querySelectorAll('li')) li.classList.toggle('on', on.has(li.dataset.ramo));
   }
 
@@ -295,7 +297,9 @@ function start(App) {
       else draw(canvas.width * 3 / 4, canvas.height / 4, 6, 2);
       kept.forEach((p, c) => { if (p && c < k) { app.move_nest(c, p[0], p[1]); } });
     }
+    const land = app.heights();
     drawing.replay(draw);
+    app.set_heights(drawing.relief(land));
     for (let c = 1; c < 4; c++) $('team' + c).hidden = k <= c;
     for (let c = 0; c < 4; c++) $('cfg' + c).hidden = k < 2;
     if (opened >= 0 && (k < 2 || opened >= k)) openCard(-1); else showParams();
@@ -314,7 +318,7 @@ function start(App) {
     const box = canvas.getBoundingClientRect();
     const x = Math.floor((e.clientX - box.left) * canvas.width / box.width);
     const y = Math.floor((e.clientY - box.top) * canvas.height / box.height);
-    const [x0, y0] = from ? [lastX, lastY] : [x, y], water = brush() >= CURRENT;
+    const [x0, y0] = from ? [lastX, lastY] : [x, y], water = brush() >= CURRENT && brush() < HILL, land = [0, HILL].includes(brush()) && app.heights();
     if (water && from) {
       // O sentido é o do arraste. Espera 3 células, para um tremor da mão não o trocar.
       const dx = x - x0, dy = y - y0;
@@ -326,8 +330,9 @@ function start(App) {
     for (let i = water ? 0 : 1; i <= steps; i++) { // a água repinta o começo, já no sentido certo
       const at = [Math.round(x0 + (x - x0) * i / steps), Math.round(y0 + (y - y0) * i / steps), Number($('raio').value), brush()];
       draw(...at);
-      drawing.mark(...at);
+      if (brush() !== HILL) drawing.mark(...at);
     }
+    if (land) drawing.raise(land, app.heights());
     $('limpar').disabled = false;
     [lastX, lastY] = [x, y];
     n = 0; // redesenha a sobreimpressão logo
@@ -425,7 +430,7 @@ function start(App) {
     const counts = $('crescimento').checked || two() || ants < born;
     const name = two() ? NAMES[c] : 'coletada';
     const guards = $('soldados').checked && two() ? ` · ${fmt(app.soldiers_of(c))} soldado${app.soldiers_of(c) === 1 ? '' : 's'}` : '';
-    const race = two() && first[c] ? ` · 1ª entrega: tick ${fmt(first[c])}` : '';
+    const race = !guards && two() && first[c] ? ` · 1ª entrega: tick ${fmt(first[c])}` : '';
     $('s' + c).textContent = (counts ? `${name} · ${ants ? `${fmt(ants)} formiga${ants > 1 ? 's' : ''}` : 'extinta'}` : name) + guards + race;
   };
 
@@ -483,6 +488,32 @@ function start(App) {
     $('aviso-chuva').textContent = wet ? `Chovendo: para em ${fmt(app.rain_change())} ticks` : `Chuva em ${fmt(app.rain_change())} ticks`;
   }
 
+  // Maquete 3D: a pintura do chão é a mesma do mapa, com as vias, os combates e a lupa por cima.
+  let model = null, is3d = false, cam;
+  const flat = new OffscreenCanvas(W, H), paper = new OffscreenCanvas(W * 4, H * 4);
+  function drawModel() {
+    flat.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(app.render_ground()), W, H), 0, 0);
+    const c = paper.getContext('2d'), css = getComputedStyle(document.documentElement), color = (k) => rgb(css.getPropertyValue(k).trim()).map((v) => v / 255);
+    c.imageSmoothingEnabled = false;
+    for (const layer of [flat, $('vias'), $('lutas'), $('foco')]) c.drawImage(layer, 0, 0, paper.width, paper.height);
+    model.draw({
+      cam, paint: paper, map: app.map(), heights: app.heights(), nests: app.nests(), bodies: app.bodies(), rain: wetness, clock,
+      colors: { sky: color('--row'), base: color('--dash'), food: color('--green'), rain: isDark() ? [0.66, 0.85, 0.96] : [0.12, 0.44, 0.66], ants: ['--blue', '--brown', '--teal', '--ochre'].map(color) },
+    });
+  }
+  function show3d(on) {
+    if (on && !model) {
+      try { model = createModel($('maquete')); } catch (e) { $('erro').textContent = `Não foi possível abrir a maquete: ${e.message}.`; return; }
+      cam = camera();
+      controls($('maquete'), cam);
+    }
+    is3d = on;
+    $('maquete').hidden = $('aviso-3d').hidden = !on;
+    $('ver-3d').setAttribute('aria-pressed', on);
+  }
+  $('ver-3d').onclick = () => show3d(!is3d);
+  document.querySelector('.brushes').addEventListener('click', () => show3d(false)); // pintar é só no 2D
+
   function tick(now) {
     // Com colisão, a formiga pode ter saído do passo que planejou para dar passagem.
     const plan = lensOn() && watched !== null && $('colisao').checked ? read(app.inspect(watched)) : null;
@@ -503,9 +534,11 @@ function start(App) {
     owed -= ticks;
     if (paused) owed = 0;
     else for (let t = 0; t < ticks; t++) tick(now);
-    ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
+    // Na maquete, o mapa plano só é preciso para a lupa, que o amplia.
+    if (!is3d || lensOn()) ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
     lens();
     drawFights(now);
+    if (is3d) drawModel();
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
     // Ninhos e percurso mudam devagar: recalcula a cada meio segundo (n = 0 força já).
