@@ -110,6 +110,7 @@ Controles com raio de 6px. Sobreimpressão: só a linha tracejada do percurso, t
 - **Cantos do mapa**: botões de 34px com ícone recolhem as colunas e abrem a tela cheia; ligado fica preto. Sem as duas colunas, vão para os lados e o mapa ganha altura.
 - **Chuva**: gotas e respingos na cor da água e chão mais escuro, num canvas sobre o mapa; aviso com a contagem acima dele. Parada na pausa e com movimento reduzido.
 - **Ação de seção** (Copiar link, Limpar desenho): texto sublinhado ao lado do título, sem ocupar altura.
+- **Lupa**: card no lugar do card da colônia; formiga e sensores em `overprint`, X em `--fight` onde o sensor bate na parede. Todos os ramos da decisão ficam visíveis, e o escolhido fica preto.
 - **Combate**: anel e ponto em `--fight` (vermelho) que somem em 0,7 s num canvas sobre o mapa; liga e desliga pelo botão Combates.
 - **Lama**: linhas horizontais, como o brejo dos mapas de orientação.
 - **Legenda**: Feromônios é um segmentado (Todos/Comida/Casa/Nenhum). Percursos é um botão `aria-pressed` com borda roxa; embaixo dele, a reta, a via e a força de cada percurso. Desligado fica riscado.

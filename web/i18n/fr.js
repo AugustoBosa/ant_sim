@@ -16,8 +16,9 @@ export default {
   'tela.d4': 'Légende', 'tela.d4d': 'En bas de la colonne de droite : les parcours, les combats et l’échelle.',
   'tela.d5': 'Tableau des scores', 'tela.d5d': 'Sous la carte : nourriture livrée et fourmis de chaque colonie.',
   'tela.d6': 'Thème', 'tela.d6d': 'Le bouton rond à côté du nom bascule entre la carte claire et la carte de nuit. Le choix est enregistré dans ce navigateur.',
-  'tela.d7': 'La carte seule', 'tela.d7d': 'Les boutons aux coins de la carte replient chaque colonne. Celui du milieu, ou la touche <b>F</b>, passe en plein écran ; la barre d’espace met en pause.',
+  'tela.d7': 'La carte seule', 'tela.d7d': 'Les boutons aux coins de la carte replient chaque colonne. Celui aux quatre coins, ou la touche <b>F</b>, passe en plein écran ; la barre d’espace met en pause.',
   'tela.d8': 'Copier le lien', 'tela.d8d': 'À côté du titre Mapa (<b>Copiar link</b>). Le lien ouvre la même carte avec les mêmes réglages généraux. Il ne contient ni le dessin fait à la main ni les réglages de chaque colonie.',
+  'tela.d9': 'Loupe', 'tela.d9d': 'Le bouton loupe, au coin de la carte, ou la touche <b>L</b>. Cliquez sur une fourmi pour la suivre : la scène agrandie, la portée de chaque capteur, ce qu’il lit et la décision du prochain tick. <b>+1 tick</b> met en pause et avance pas à pas.',
   'tela.cap': 'En direct : 1 colonie et un tas de nourriture dans le coin.',
 
   'pincel.h': 'Pinceau',

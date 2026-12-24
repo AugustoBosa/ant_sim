@@ -16,8 +16,9 @@ export default {
   'tela.d4': 'Legende', 'tela.d4d': 'Unten in der rechten Spalte: die Strecken, die Kämpfe und der Maßstab.',
   'tela.d5': 'Punktestand', 'tela.d5d': 'Unter der Karte: abgeliefertes Futter und Ameisen jeder Kolonie.',
   'tela.d6': 'Design', 'tela.d6d': 'Der runde Knopf neben dem Namen wechselt zwischen heller Karte und Nachtkarte. Die Wahl wird in diesem Browser gespeichert.',
-  'tela.d7': 'Nur die Karte', 'tela.d7d': 'Die Knöpfe in den Ecken der Karte klappen jede Spalte ein. Der mittlere oder die Taste <b>F</b> schaltet auf Vollbild; die Leertaste pausiert.',
+  'tela.d7': 'Nur die Karte', 'tela.d7d': 'Die Knöpfe in den Ecken der Karte klappen jede Spalte ein. Der mit den vier Ecken oder die Taste <b>F</b> schaltet auf Vollbild; die Leertaste pausiert.',
   'tela.d8': 'Link kopieren', 'tela.d8d': 'Neben der Überschrift Mapa (<b>Copiar link</b>). Der Link öffnet dieselbe Karte mit denselben allgemeinen Einstellungen. Handgezeichnetes und die Einstellungen der einzelnen Kolonien sind nicht dabei.',
+  'tela.d9': 'Lupe', 'tela.d9d': 'Der Lupenknopf in der Ecke der Karte oder die Taste <b>L</b>. Klicke auf eine Ameise, um ihr zu folgen: die vergrößerte Szene, wie weit jeder Sensor reicht, was er liest und die Entscheidung für den nächsten Tick. <b>+1 tick</b> pausiert und geht Schritt für Schritt weiter.',
   'tela.cap': 'Live: 1 Kolonie und ein Futterhaufen in der Ecke.',
 
   'pincel.h': 'Pinsel',

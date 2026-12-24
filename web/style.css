@@ -118,7 +118,26 @@ body:not(.sem-dir):not(.cheia) #pausa-mini { display: none; }
   .sem-esq.sem-dir .map { padding: 12px 56px; }
   .sem-esq.sem-dir .frame { width: min(100%, calc((100vh - 120px) * 16 / 9)); }
   .sem-esq.sem-dir .canto { flex-direction: column; }
+  .sem-dir:has(#lupa:popover-open) .map { padding-right: 356px; } /* o mapa sai de baixo da lupa */
+  .sem-dir .card { right: 56px; } /* deixa livres os botões do canto */
 }
+
+/* Lupa: uma formiga ampliada, o que ela lê e o ramo escolhido da decisão. */
+.lupa:popover-open { gap: 8px; }
+.lupa canvas { display: block; width: 100%; border: 1.5px solid var(--ink); border-radius: 6px; }
+.lupa p { margin: 0; }
+#lupa-faz { font-weight: 600; }
+#um-tick { padding: 3px 8px; font-size: 13px; }
+.lupa .hint { margin: 0; }
+.leituras { margin: 0; display: grid; grid-template-columns: auto 1fr 52px; gap: 2px 8px; align-items: center; font-size: 13px; }
+.leituras dt { color: var(--ink-2); }
+.leituras dd { margin: 0; text-align: right; font-weight: 600; }
+.leituras i { height: 7px; border-radius: 2px; background: linear-gradient(var(--purple) 0 0) 0 / var(--v) 100% no-repeat var(--row); }
+.arvore h3 { font: 600 13px var(--cond); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); margin: 6px 0 3px; }
+.arvore h3:first-child { margin-top: 0; }
+.arvore ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.arvore li { font-size: 12.5px; line-height: 18px; padding: 0 6px; border: 1px solid var(--rule); border-radius: 4px; color: var(--ink-2); }
+.arvore li.on { background: var(--ink); border-color: var(--ink); color: var(--on-ink); font-weight: 600; }
 
 /* Botão (?) e pop-up de ajuda. */
 .help { width: 22px; height: 22px; padding: 0; border-radius: 50%; font: 700 13px var(--cond); border-width: 1.5px; color: var(--purple); border-color: var(--purple); background: transparent; }

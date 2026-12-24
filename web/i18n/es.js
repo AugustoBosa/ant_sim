@@ -16,8 +16,9 @@ export default {
   'tela.d4': 'Leyenda', 'tela.d4d': 'Al final de la columna derecha: los recorridos, los combates y la escala.',
   'tela.d5': 'Marcador', 'tela.d5d': 'Debajo del mapa: comida entregada y hormigas de cada colonia.',
   'tela.d6': 'Tema', 'tela.d6d': 'El botón redondo junto al nombre cambia entre el mapa claro y el nocturno. La elección queda guardada en este navegador.',
-  'tela.d7': 'Solo el mapa', 'tela.d7d': 'Los botones en las esquinas del mapa recogen cada columna. El del medio, o la tecla <b>F</b>, abre la pantalla completa; la barra espaciadora pausa.',
+  'tela.d7': 'Solo el mapa', 'tela.d7d': 'Los botones en las esquinas del mapa recogen cada columna. El de las cuatro esquinas, o la tecla <b>F</b>, abre la pantalla completa; la barra espaciadora pausa.',
   'tela.d8': 'Copiar enlace', 'tela.d8d': 'Junto al título Mapa (<b>Copiar link</b>). El enlace abre el mismo mapa con los mismos ajustes generales. No incluye lo dibujado a mano ni los ajustes de cada colonia.',
+  'tela.d9': 'Lupa', 'tela.d9d': 'El botón de la lupa, en la esquina del mapa, o la tecla <b>L</b>. Haz clic en una hormiga para seguirla: la escena ampliada, hasta dónde llega cada sensor, lo que lee y la decisión del próximo tick. <b>+1 tick</b> pausa y avanza paso a paso.',
   'tela.cap': 'En vivo: 1 colonia y un montón de comida en la esquina.',
 
   'pincel.h': 'Pincel',

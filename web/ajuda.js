@@ -5,7 +5,7 @@ const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v
 const TAU = Math.PI * 2;
 
 // Formiga esquemática: três segmentos e antenas, apontando para `a`.
-function ant(c, x, y, a, color) {
+export function ant(c, x, y, a, color) {
   c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = color; c.strokeStyle = color; c.lineWidth = 1.4;
   for (const [dx, r] of [[-7, 4], [0, 3], [6, 3.4]]) { c.beginPath(); c.arc(dx, 0, r, 0, TAU); c.fill(); }
   c.beginPath();

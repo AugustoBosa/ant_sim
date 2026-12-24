@@ -225,6 +225,28 @@ impl App {
         self.sim.rain_change() as u32
     }
 
+    /// Id da formiga mais perto do ponto, até `r` células.
+    pub fn ant_near(&self, x: f32, y: f32, r: f32) -> Option<u32> {
+        self.sim.ant_near(x, y, r)
+    }
+
+    /// Lupa: a formiga `id` e o que ela vai fazer no próximo tick. Vazio se ela morreu. Na ordem:
+    /// x, y, rumo, carrega, idade, colônia, erro do rumo, ângulo dos sensores, leituras (3), alcances (3),
+    /// cheiro onde está, rumo escolhido (`Course`), vetor do ninho (`Homing`), passo (`Step`), próximo x e y.
+    pub fn inspect(&self, id: u32) -> Vec<f32> {
+        let Some((a, next, why)) = self.sim.inspect(id) else {
+            return Vec::new();
+        };
+        let angle = self.sim.colonies[a.colony as usize].params.sensor_angle;
+        let mut out = vec![a.x, a.y, a.dir, a.carrying as u8 as f32, a.age as f32];
+        out.extend([a.colony as f32, a.drift, angle]);
+        out.extend(why.sensors);
+        out.extend(why.reach);
+        out.extend([why.here, why.course as u8 as f32, why.homing as u8 as f32]);
+        out.extend([why.step as u8 as f32, next.x, next.y]);
+        out
+    }
+
     pub fn curve(&mut self, ticks: u32, every: u32) -> Vec<u32> {
         self.sim.curve(ticks, every)
     }

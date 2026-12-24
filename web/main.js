@@ -6,6 +6,7 @@ import { MAPS, startMap } from './mapas.js';
 import { PROFILES, startProfile } from './perfis.js';
 import { drawRain } from './chuva.js';
 import { createDrawing } from './desenho.js';
+import { read, doing, reading, drawLens, drawFocus } from './lupa.js';
 
 const $ = (id) => document.getElementById(id);
 const params = [...document.querySelectorAll('[data-param]')];
@@ -101,6 +102,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('comparar').open || e.target.matches('select, input[type=number]')) return;
   if (e.key.toLowerCase() === 'f') $('cheia').click();
+  if (e.key.toLowerCase() === 'l') $('ver-lupa').click();
   // O espaço já aciona o botão, a caixa ou o link em foco.
   if (e.key === ' ' && !e.target.matches('button, input, a, summary')) { e.preventDefault(); $('pausa').click(); }
 });
@@ -153,6 +155,7 @@ function start(App) {
   /** Abre o card da colônia `c`; -1 fecha. */
   function openCard(c) {
     const back = opened;
+    if (c >= 0) openLens(false);
     opened = c;
     $('card').togglePopover(c >= 0);
     showParams();
@@ -161,6 +164,45 @@ function start(App) {
   }
   $('card-fechar').onclick = () => openCard(-1);
   $('card').addEventListener('keydown', (e) => { if (e.key === 'Escape') openCard(-1); });
+
+  // Lupa: `watched` é o id da formiga acompanhada. Aberta, o clique no mapa escolhe outra em vez de pintar.
+  let watched = null, yielded = false;
+  const lensOn = () => $('lupa').matches(':popover-open');
+  function openLens(on) {
+    if (on === lensOn()) return;
+    if (on) openCard(-1);
+    $('lupa').togglePopover(on);
+    $('ver-lupa').setAttribute('aria-pressed', on);
+    canvas.style.cursor = '';
+    if (!on) { drawFocus($('foco').getContext('2d'), null, {}); return; }
+    // Já abre com uma formiga: a de antes ou a mais perto do meio do mapa.
+    if (watched === null || !app.inspect(watched).length) watched = app.ant_near(128, 72, 300) ?? null;
+  }
+  $('ver-lupa').onclick = () => openLens(!lensOn());
+  $('lupa-fechar').onclick = () => { openLens(false); $('ver-lupa').focus(); };
+  $('lupa').addEventListener('keydown', (e) => { if (e.key === 'Escape') $('lupa-fechar').click(); });
+  $('leituras').innerHTML = ['Esquerda', 'Frente', 'Direita', 'Onde está'].map((t) => `<dt>${t}</dt><i></i><dd></dd>`).join('');
+  $('um-tick').onclick = () => { if (!paused) $('pausa').click(); tick(performance.now()); };
+  function lens() {
+    if (!lensOn()) return;
+    const a = watched === null ? null : read(app.inspect(watched)), css = getComputedStyle(document.documentElement), color = (k) => css.getPropertyValue(k).trim();
+    const colors = { focus: color('--purple'), wall: color('--fight'), paper: color('--row'), body: color('--ink') };
+    drawFocus($('foco').getContext('2d'), a, colors);
+    $('lupa-nome').textContent = watched === null ? 'Lupa' : `Formiga ${watched + 1}`;
+    for (const id of ['lupa-meta', 'leituras', 'arvore', 'um-tick']) $(id).hidden = !a;
+    if (!a) { $('lupa-faz').textContent = `${watched === null ? 'Nenhuma formiga aqui.' : 'Esta formiga morreu.'} Clique em outra no mapa.`; return; }
+    $('lupa-cor').className = `sw ${SW[a.colony]}`;
+    drawLens($('lente').getContext('2d'), canvas, a, colors);
+    $('lupa-faz').textContent = doing(a);
+    $('lupa-meta').textContent = `${a.carrying ? 'Pegou comida' : 'Saiu do ninho'} há ${fmt(a.age)} ticks · desvio ${fmt(Math.abs(a.drift), 2)}`;
+    const values = [...a.sensors.map((s) => s.value), a.here], stuck = a.course === 'stuck';
+    [...$('leituras').querySelectorAll('dd')].forEach((dd, i) => {
+      dd.textContent = stuck ? '—' : reading(values[i], a.carrying);
+      dd.previousElementSibling.style.setProperty('--v', `${stuck ? 0 : 100 * Math.min(1, Math.max(0, values[i]))}%`);
+    });
+    const on = new Set([a.course, ...(stuck ? [] : [a.homing, a.step]), yielded && 'yielded']);
+    for (const li of $('arvore').querySelectorAll('li')) li.classList.toggle('on', on.has(li.dataset.ramo));
+  }
 
   // Comparar: escolhe as colônias e mostra perfil, ajustes e resultados delas lado a lado.
   $('escolha').innerHTML = NAMES.map((_, c) => `<label class="check"><input type="checkbox" value="${c}" checked><i class="sw ${SW[c]}"></i>${title(c)}</label>`).join('');
@@ -281,11 +323,13 @@ function start(App) {
     n = 0;
   };
   canvas.addEventListener('pointerdown', (e) => {
+    if (lensOn()) { watched = app.ant_near(...cell(e), 8) ?? watched; yielded = false; return; }
     canvas.setPointerCapture(e.pointerId);
     grab = nestAt(e);
     if (grab >= 0) { canvas.style.cursor = 'grabbing'; moveNest(e); } else paint(e, false);
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (lensOn()) { canvas.style.cursor = 'zoom-in'; return; }
     if (e.buttons & 1) { if (grab >= 0) moveNest(e); else paint(e, true); }
     else canvas.style.cursor = nestAt(e) >= 0 ? 'grab' : '';
   });
@@ -411,6 +455,16 @@ function start(App) {
     $('aviso-chuva').textContent = wet ? `Chovendo: para em ${fmt(app.rain_change())} ticks` : `Chuva em ${fmt(app.rain_change())} ticks`;
   }
 
+  function tick(now) {
+    // Com colisão, a formiga pode ter saído do passo que planejou para dar passagem.
+    const plan = lensOn() && watched !== null && $('colisao').checked ? read(app.inspect(watched)) : null;
+    app.step(1);
+    const after = plan && read(app.inspect(watched));
+    yielded = !!after && (after.x !== plan.next[0] || after.y !== plan.next[1]);
+    for (let c = 0; c < count(); c++) if (!first[c] && app.collected_by(c)) first[c] = app.tick();
+    if (layers.fights) for (const i of app.fights()) marks.push([i, now]);
+  }
+
   function frame(now) {
     const dt = now - (frame.t ?? now);
     // Velocidade em ticks por quadro a 60 quadros/s (pode ser fração), medida pelo relógio.
@@ -419,12 +473,9 @@ function start(App) {
     const ticks = Math.floor(owed);
     owed -= ticks;
     if (paused) owed = 0;
-    else for (let t = 0; t < ticks; t++) {
-      app.step(1);
-      for (let c = 0; c < count(); c++) if (!first[c] && app.collected_by(c)) first[c] = app.tick();
-      if (layers.fights) for (const i of app.fights()) marks.push([i, now]);
-    }
+    else for (let t = 0; t < ticks; t++) tick(now);
     ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
+    lens();
     drawFights(now);
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }

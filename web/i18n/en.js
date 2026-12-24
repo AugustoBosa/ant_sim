@@ -16,8 +16,9 @@ export default {
   'tela.d4': 'Legend', 'tela.d4d': 'At the bottom of the right column: the courses, the fights and the scale.',
   'tela.d5': 'Scoreboard', 'tela.d5d': 'Below the map: food delivered and ants of each colony.',
   'tela.d6': 'Theme', 'tela.d6d': 'The round button next to the name switches between the light and the night map. Your choice is saved in this browser.',
-  'tela.d7': 'Map only', 'tela.d7d': 'The buttons in the corners of the map fold each column away. The middle one, or the <b>F</b> key, goes full screen; the space bar pauses.',
+  'tela.d7': 'Map only', 'tela.d7d': 'The buttons in the corners of the map fold each column away. The one with four corners, or the <b>F</b> key, goes full screen; the space bar pauses.',
   'tela.d8': 'Copy link', 'tela.d8d': 'Next to the Map heading (<b>Copiar link</b>). The link opens the same map with the same general settings. It leaves out what you drew by hand and the settings of each colony.',
+  'tela.d9': 'Magnifier', 'tela.d9d': 'The magnifier button in the corner of the map, or the <b>L</b> key. Click an ant to follow it: a close-up, how far each sensor reaches, what it reads and the decision for the next tick. <b>+1 tick</b> pauses and moves one step at a time.',
   'tela.cap': 'Live: 1 colony and a pile of food in the corner.',
 
   'pincel.h': 'Brush',

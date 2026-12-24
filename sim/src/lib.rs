@@ -82,6 +82,57 @@ pub struct Ant {
     pub drift: f32,
 }
 
+/// Como a formiga escolheu o rumo neste tick.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+pub enum Course {
+    /// Na lama, sem andar neste tick.
+    #[default]
+    Stuck,
+    /// Nenhum sensor cheira nada: gira ao acaso.
+    Explore,
+    /// A trilha piora à frente: meia-volta.
+    TurnBack,
+    Left,
+    Right,
+    Straight,
+}
+
+/// Vetor do ninho (integração de caminho) neste tick.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+pub enum Homing {
+    #[default]
+    Unused,
+    /// Girou em direção ao ninho.
+    Used,
+    /// Há parede nesse rumo: não usou.
+    Blocked,
+}
+
+/// O que aconteceu com o passo.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+pub enum Step {
+    #[default]
+    Walked,
+    /// Bateu na parede e girou para contorná-la.
+    Wall,
+    /// Bateu na borda do mapa e mudou de rumo.
+    Border,
+}
+
+/// O que uma formiga leu e decidiu num tick, para a lupa do simulador.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Decision {
+    /// Leituras dos sensores: esquerda, frente e direita. -1 é parede; infinito, o alvo à vista.
+    pub sensors: [f32; 3],
+    /// Até onde cada sensor chegou (células).
+    pub reach: [f32; 3],
+    /// O mesmo cheiro na posição dela.
+    pub here: f32,
+    pub course: Course,
+    pub homing: Homing,
+    pub step: Step,
+}
+
 /// Hash de 32 bits (lowbias32): só inteiros, igual em CPU, WASM e shader.
 pub fn hash32(mut x: u32) -> u32 {
     x ^= x >> 16;
@@ -579,23 +630,25 @@ impl Sim {
 
     /// Lê um sensor na direção `d`. O alcance para na primeira parede: o que está atrás dela não
     /// conta, e a direção bloqueada vale -1. Ler encostado na parede faria a formiga ir até ela.
-    fn look(&self, a: &Ant, d: f32, dist: f32) -> f32 {
+    /// Devolve a leitura e até onde o sensor chegou.
+    fn look(&self, a: &Ant, d: f32, dist: f32) -> (f32, f32) {
         let (mut prev, mut r) = ((a.x, a.y), 0.0);
         while r < dist {
             r = (r + 1.0).min(dist);
             let (x, y) = (a.x + libm::cosf(d) * r, a.y + libm::sinf(d) * r);
             match index(x, y) {
                 Some(i) if self.cells[i] != Cell::Wall && !self.corner(prev, (x, y)) => {}
-                _ => return -1.0,
+                _ => return (-1.0, r),
             }
             prev = (x, y);
         }
-        self.sense(prev.0, prev.1, a.carrying, a.colony)
+        (self.sense(prev.0, prev.1, a.carrying, a.colony), dist)
     }
 
     /// Fase 1 (só lê o mundo): decide direção e passo de uma formiga. Não muda comida, feromônio
-    /// nem outras formigas; o resultado só vale depois da fase 2.
-    fn plan(&self, mut a: Ant) -> Ant {
+    /// nem outras formigas; o resultado só vale depois da fase 2. A lupa mostra esta mesma decisão.
+    fn plan(&self, mut a: Ant) -> (Ant, Decision) {
+        let mut why = Decision::default();
         // Na lama ela só anda em parte dos ticks. A idade segue contando: a marca de quem veio pela
         // lama sai mais fraca, e a trilha seca ganha sem nenhuma regra sobre a lama.
         let i = a.y as usize * W + a.x as usize;
@@ -603,24 +656,33 @@ impl Sim {
             && !matches!(self.cells[i], Cell::Nest(_))
             && !(self.tick + a.id as u64).is_multiple_of(MUD_SLOW)
         {
-            return a;
+            return (a, why);
         }
         let p = self.colonies[a.colony as usize].params;
         let look = |offset: f32| self.look(&a, a.dir + offset, p.sensor_dist);
-        let (left, front, right) = (look(-p.sensor_angle), look(0.0), look(p.sensor_angle));
+        let read = [look(-p.sensor_angle), look(0.0), look(p.sensor_angle)];
+        let [left, front, right] = read.map(|r| r.0);
         let best = left.max(front).max(right);
         // O que ela procura na própria posição: compara com os sensores para saber o sentido
         // da trilha, não só se há trilha.
         let here = self.sense(a.x, a.y, a.carrying, a.colony);
+        (why.sensors, why.reach, why.here) = ([left, front, right], read.map(|r| r.1), here);
+        why.course = Course::Straight;
         let mut noise = p.noise;
         if best < TRAIL_MIN {
             // Nada para seguir: explora com mais giro aleatório até achar trilha ou alvo.
             noise = noise.max(EXPLORE_NOISE);
+            why.course = Course::Explore;
         } else if here > TRAIL_MIN && best < here * DOWNHILL {
             // Na trilha, mas tudo à frente cheira menos: está indo para longe do alvo. Meia-volta.
             a.dir += PI;
+            why.course = Course::TurnBack;
         } else if front < left || front < right {
-            a.dir += if left > right { -p.turn } else { p.turn };
+            (a.dir, why.course) = if left > right {
+                (a.dir - p.turn, Course::Left)
+            } else {
+                (a.dir + p.turn, Course::Right)
+            };
         }
         a.dir += (self.rnd(a.id, 0) * 2.0 - 1.0) * noise;
         if a.carrying && (best < TRAIL_MIN || a.age > STUCK_AGE) {
@@ -638,12 +700,20 @@ impl Sim {
                 );
                 index(x, y).is_some_and(|i| self.cells[i] == Cell::Wall)
             });
+            why.homing = Homing::Blocked;
             if !blocked {
+                why.homing = Homing::Used;
                 a.dir += libm::remainderf(want - a.dir, TAU).clamp(-HOME_PULL, HOME_PULL);
             }
         }
         let (nx, ny) = (a.x + libm::cosf(a.dir), a.y + libm::sinf(a.dir));
-        match self.step_to(&a, nx, ny) {
+        let next = self.step_to(&a, nx, ny);
+        why.step = match next {
+            Some(Some(_)) => Step::Walked,
+            Some(None) => Step::Wall,
+            None => Step::Border,
+        };
+        match next {
             Some(Some(_)) => (a.x, a.y) = (nx, ny),
             // Bateu na borda do mapa com comida: o rumo errado a trouxe até aqui. Reorienta pelo
             // vetor do ninho, zera o erro acumulado e segue, em vez de sortear um rumo e bater de novo.
@@ -666,7 +736,22 @@ impl Sim {
             }
             None => a.dir = self.rnd(a.id, 1) * TAU,
         }
-        a
+        (a, why)
+    }
+
+    /// Formiga `id` agora, como ela planeja sair do próximo tick e por quê. None se já morreu.
+    /// Com colisão ligada, o passo ainda pode mudar para dar passagem.
+    pub fn inspect(&self, id: u32) -> Option<(Ant, Ant, Decision)> {
+        let a = *self.ants.iter().find(|a| a.id == id)?;
+        let (next, why) = self.plan(a);
+        Some((a, next, why))
+    }
+
+    /// Formiga mais perto do ponto, até `r` células.
+    pub fn ant_near(&self, x: f32, y: f32, r: f32) -> Option<u32> {
+        let d = |a: &Ant| (a.x - x).hypot(a.y - y);
+        let near = self.ants.iter().min_by(|a, b| d(a).total_cmp(&d(b)))?;
+        (d(near) <= r).then_some(near.id)
     }
 
     /// Colisão: uma formiga por célula, fora da zona livre do ninho. Troca o destino de quem esbarra.
@@ -746,7 +831,7 @@ impl Sim {
     /// 2: em ordem de formiga, aplica o que disputa recursos (comida, ninho) e deposita feromônio
     /// (máximo, que não depende da ordem). 3: combate e crescimento. 4: feromônio novo e evaporação.
     pub fn step(&mut self) {
-        let mut planned: Vec<Ant> = self.ants.iter().map(|&a| self.plan(a)).collect();
+        let mut planned: Vec<Ant> = self.ants.iter().map(|&a| self.plan(a).0).collect();
         if self.collision {
             self.give_way(&mut planned);
         }

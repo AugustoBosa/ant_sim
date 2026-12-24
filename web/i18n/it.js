@@ -16,8 +16,9 @@ export default {
   'tela.d4': 'Legenda', 'tela.d4d': 'In fondo alla colonna di destra: i percorsi, i combattimenti e la scala.',
   'tela.d5': 'Punteggio', 'tela.d5d': 'Sotto la mappa: cibo consegnato e formiche di ogni colonia.',
   'tela.d6': 'Tema', 'tela.d6d': 'Il pulsante rotondo accanto al nome passa dalla mappa chiara a quella notturna. La scelta resta salvata in questo browser.',
-  'tela.d7': 'Solo la mappa', 'tela.d7d': 'I pulsanti negli angoli della mappa chiudono ciascuna colonna. Quello al centro, o il tasto <b>F</b>, apre a schermo intero; la barra spaziatrice mette in pausa.',
+  'tela.d7': 'Solo la mappa', 'tela.d7d': 'I pulsanti negli angoli della mappa chiudono ciascuna colonna. Quello con i quattro angoli, o il tasto <b>F</b>, apre a schermo intero; la barra spaziatrice mette in pausa.',
   'tela.d8': 'Copia link', 'tela.d8d': 'Accanto al titolo Mapa (<b>Copiar link</b>). Il link apre la stessa mappa con le stesse impostazioni generali. Non include ciò che hai disegnato a mano né le impostazioni di ogni colonia.',
+  'tela.d9': 'Lente', 'tela.d9d': 'Il pulsante della lente, nell’angolo della mappa, o il tasto <b>L</b>. Clicca su una formica per seguirla: la scena ingrandita, fin dove arriva ogni sensore, che cosa legge e la decisione del prossimo tick. <b>+1 tick</b> mette in pausa e avanza un passo alla volta.',
   'tela.cap': 'Dal vivo: 1 colonia e un mucchio di cibo nell’angolo.',
 
   'pincel.h': 'Pennello',
