@@ -38,12 +38,13 @@ export default {
   'col.d3': 'Crescita', 'col.d3d': 'Il cibo consegnato diventa nuove formiche. Senza cibo la riserva finisce e le formiche muoiono; la colonia può estinguersi.',
   'col.d6': 'Il cibo ricresce', 'col.d6d': 'Il cibo torna poco a poco dove è stato messo, fino alla dimensione originale.',
   'col.d7': 'Pioggia', 'col.d7d': 'Ogni 1.500 tick piove per 300 tick. La pioggia lava via i feromoni e le formiche devono rifare le piste. L’avviso sopra la mappa conta i tick che mancano.',
+  'col.d8': 'Soldati', 'col.d8d': 'Ogni morte in combattimento alza l’allarme della colonia. Con l’allarme alto, fino al 30% delle formiche diventa soldato passando dal nido: non prende cibo, pattuglia entro 40 celle dal nido e attacca con il doppio dell’aggressività. Senza combattimenti l’allarme cala e tornano a cercare cibo. Ha effetto solo con due o più colonie e aggressività sopra 0.',
   'col.d5': 'Collisione tra formiche', 'col.d5d': 'Con l’opzione attiva, in ogni cella sta una sola formica. Chi porta cibo ha la precedenza: una formica vuota della stessa colonia si sposta di lato o, senza spazio, si scambia di posto con lei. Le altre si spostano senza cambiare rotta, o aspettano. Vicino al nido (raggio di 10 celle) possono sovrapporsi, così l’ingresso non diventa un muro.',
   'col.d4': 'Ricomincia con questi valori', 'col.d4d': 'Riparte da zero con il seme, le colonie e le formiche scelte. Le altre impostazioni valgono subito, senza ricominciare. Ciò che hai dipinto resta; <b>Limpar desenho</b> lo cancella.',
   'col.cap': 'Dal vivo: 2 colonie si contendono il cibo al centro.',
 
   'comp.h': 'Comportamento',
-  'comp.p': 'Con 2 o più colonie, ognuna parte con un profilo diverso. Clicca sulla colonia per aprire la sua scheda, cambiare profilo o regolare solo i suoi valori. <b>Comparar colônias</b> mostra fianco a fianco il profilo, le impostazioni e il risultato di quelle che scegli. Ogni cursore ha un pulsante <b>?</b> nel simulatore con un diagramma e due simulazioni reali affiancate, una con il valore basso e una con quello alto.',
+  'comp.p': 'Con 2 o più colonie, ognuna parte con un profilo diverso. Clicca sulla colonia per aprire la sua scheda, cambiare profilo o regolare solo i suoi valori. <b>Comparar colônias</b> mostra fianco a fianco il profilo, le impostazioni e il risultato di quelle che scegli. Un grafico mostra il cibo consegnato da ciascuna nel tempo; passa il mouse per leggere i valori. Ogni cursore ha un pulsante <b>?</b> nel simulatore con un diagramma e due simulazioni reali affiancate, una con il valore basso e una con quello alto.',
 
   'placar.h': 'Punteggio e legenda',
   'placar.p1': 'Il tabellone mostra quanto cibo ogni colonia ha portato al nido e, con crescita o duello, quante formiche ha adesso. La legenda accanto alla mappa controlla ciò che viene disegnato sopra:',

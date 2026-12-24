@@ -211,6 +211,18 @@ body:not(.sem-dir):not(.cheia) #pausa-mini { display: none; }
 .rolagem { overflow-x: auto; }
 .comparar { padding-block: 16px; }
 /* Colunas iguais: a mesma barra tem o mesmo tamanho em todas as colônias. */
+/* Gráfico da coleta: nome no fim de cada linha, para a cor não ser a única pista. */
+.grafico { margin: 0 0 8px; }
+.grafico figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; min-height: 20px; }
+.grafico figcaption span { color: var(--ink-2); font-size: 13px; }
+.grafico figcaption .sw { margin: 0 4px 0 8px; }
+.grafico svg { display: block; touch-action: pan-y; }
+.grafico text { font-size: 12px; fill: var(--ink-2); }
+.grafico .nome { font-weight: 600; fill: var(--ink); }
+.grafico polyline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.grafico circle { stroke: var(--paper); stroke-width: 2; }
+.grafico .grade { stroke: var(--rule); }
+.grafico .mira { stroke: var(--ink-2); stroke-dasharray: 3 3; }
 .comparar table { --rot: 210px; --col: 100px; table-layout: fixed; min-width: calc(var(--rot) + var(--n) * var(--col)); }
 .comparar thead td { width: var(--rot); }
 .comparar tr > :first-child { position: sticky; left: 0; background: var(--paper); }
@@ -357,3 +369,5 @@ body:has(.guide) { min-height: 100vh; display: flex; flex-direction: column; }
   .pair { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Cinco regras em duas linhas: a coluna não pode rolar. */
+.checks { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 6px; }

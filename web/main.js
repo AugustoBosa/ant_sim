@@ -6,6 +6,7 @@ import { MAPS, startMap } from './mapas.js';
 import { PROFILES, startProfile } from './perfis.js';
 import { drawRain } from './chuva.js';
 import { createDrawing } from './desenho.js';
+import { createHistory, chart, pointAt } from './grafico.js';
 import { read, doing, reading, drawLens, drawFocus } from './lupa.js';
 
 const $ = (id) => document.getElementById(id);
@@ -122,6 +123,7 @@ function start(App) {
   const ctx = canvas.getContext('2d');
   // Ninhos movidos pelo usuário (ou vindos da URL): sobrevivem a "Reiniciar" e à troca de colônias.
   const kept = [0, 1, 2, 3].map((c) => (preset[`n${c}x`] !== undefined && preset[`n${c}y`] !== undefined ? [preset[`n${c}x`], preset[`n${c}y`]] : null));
+  let history; // comida entregue por colônia ao longo do tempo
   let app, seed = 0, paused = false, frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0, first = [], born = 0; // first: tick da 1ª entrega de cada colônia; born: formigas no início
   let marks = []; // combates recentes: [célula, instante]
   const drawing = createDrawing(); // o que o usuário pintou: refeito a cada "Reiniciar"
@@ -209,10 +211,21 @@ function start(App) {
   // Comparar: escolhe as colônias e mostra perfil, ajustes e resultados delas lado a lado.
   $('escolha').innerHTML = NAMES.map((_, c) => `<label class="check"><input type="checkbox" value="${c}" checked><i class="sw ${SW[c]}"></i>${title(c)}</label>`).join('');
   const picks = [...$('escolha').querySelectorAll('input')];
-  for (const b of document.querySelectorAll('[data-comparar]')) b.onclick = () => { compare(); $('comparar').showModal(); };
+  for (const b of document.querySelectorAll('[data-comparar]')) b.onclick = () => { $('comparar').showModal(); compare(); };
   $('escolha').onchange = compare;
+  let mouse = null; // posição do mouse no gráfico
+  $('linhas').onpointermove = $('linhas').onpointerdown = (e) => { mouse = e.clientX - $('linhas').getBoundingClientRect().left; compare(); };
+  $('linhas').onpointerleave = () => { mouse = null; compare(); };
+  function plot(on) {
+    const width = $('linhas').clientWidth;
+    if (!width) return;
+    const at = mouse === null ? null : pointAt(history, mouse, width);
+    $('linhas').innerHTML = chart(history, on, { width, names: NAMES.map((_, c) => title(c)), color: (c) => `var(--${['blue', 'brown', 'teal', 'ochre'][c]})`, fmt, at });
+    $('ponto').innerHTML = at === null ? '' : `tick ${fmt(at * history.every)}` + on.map((c) => `<i class="sw ${SW[c]}"></i>${fmt(history.lines[c][at])}`).join('');
+  }
   function compare() {
     const on = picks.filter((p) => p.checked && Number(p.value) < count()).map((p) => Number(p.value));
+    $('grafico').hidden = on.length < 2;
     if (on.length < 2) { $('comparacao').innerHTML = '<p>Escolha pelo menos duas colônias.</p>'; return; }
     // Linha igual em todas fica apagada: o destaque é o que difere.
     const line = (label, cells, extra = () => '') => `<tr${new Set(cells).size > 1 ? '' : ' class="igual"'}><th scope="row">${label}</th>${cells.map((v, i) => `<td>${v}${extra(on[i])}</td>`).join('')}</tr>`;
@@ -226,8 +239,10 @@ function start(App) {
       + group('Resultado até agora', [
         line('Comida entregue', on.map((c) => fmt(app.collected_by(c)))),
         line('Formigas', on.map((c) => fmt(app.ants_of(c)))),
+        ...($('soldados').checked ? [line('Soldados', on.map((c) => fmt(app.soldiers_of(c))))] : []),
         line('1ª entrega (tick)', on.map((c) => (first[c] ? fmt(first[c]) : '—'))),
       ]) + '</table>';
+    plot(on);
   }
 
   function showParams() {
@@ -263,6 +278,7 @@ function start(App) {
     app = map ? startMap(App, map, seed, ants, kept) : App.with_colonies(seed, ants, k);
     for (let c = 0; c < k; c++) applyParams(c);
     first = [];
+    history = createHistory(k);
     born = app.ants_of(0);
     marks = [];
     $('combates').hidden = k < 2;
@@ -270,6 +286,7 @@ function start(App) {
     app.set_collision($('colisao').checked);
     app.set_regrow($('renasce').checked);
     app.set_rain($('chuva').checked);
+    app.set_soldiers($('soldados').checked);
     app.set_dark(isDark());
     app.set_view(view());
     if (!map) {
@@ -392,6 +409,7 @@ function start(App) {
   $('colisao').onchange = (e) => app.set_collision(e.target.checked);
   $('renasce').onchange = (e) => app.set_regrow(e.target.checked);
   $('chuva').onchange = (e) => app.set_rain(e.target.checked);
+  $('soldados').onchange = (e) => app.set_soldiers(e.target.checked);
   $('formigas').addEventListener('input', (e) => app.set_ants(Number(e.target.value)));
   for (const el of params) el.addEventListener('input', () => setParam(el));
   addEventListener('theme', (e) => { app.set_dark(e.detail); n = 0; });
@@ -406,8 +424,9 @@ function start(App) {
     // Com crescimento, duelo (onde há combate) ou mortes nos espinhos, mostra quantas formigas cada colônia tem agora.
     const counts = $('crescimento').checked || two() || ants < born;
     const name = two() ? NAMES[c] : 'coletada';
+    const guards = $('soldados').checked && two() ? ` · ${fmt(app.soldiers_of(c))} soldado${app.soldiers_of(c) === 1 ? '' : 's'}` : '';
     const race = two() && first[c] ? ` · 1ª entrega: tick ${fmt(first[c])}` : '';
-    $('s' + c).textContent = (counts ? `${name} · ${ants ? `${fmt(ants)} formiga${ants > 1 ? 's' : ''}` : 'extinta'}` : name) + race;
+    $('s' + c).textContent = (counts ? `${name} · ${ants ? `${fmt(ants)} formiga${ants > 1 ? 's' : ''}` : 'extinta'}` : name) + guards + race;
   };
 
   // Sobreimpressão, vias e números da legenda. Mudam devagar: 2x por segundo.
@@ -471,6 +490,7 @@ function start(App) {
     const after = plan && read(app.inspect(watched));
     yielded = !!after && (after.x !== plan.next[0] || after.y !== plan.next[1]);
     for (let c = 0; c < count(); c++) if (!first[c] && app.collected_by(c)) first[c] = app.tick();
+    history.add(app.tick(), (c) => app.collected_by(c));
     if (layers.fights) for (const i of app.fights()) marks.push([i, now]);
   }
 

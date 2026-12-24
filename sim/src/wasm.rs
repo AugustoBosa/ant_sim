@@ -248,6 +248,14 @@ impl App {
         self.sim.set_regrow(on);
     }
 
+    pub fn set_soldiers(&mut self, on: bool) {
+        self.sim.set_soldiers(on);
+    }
+
+    pub fn soldiers_of(&self, colony: u32) -> u32 {
+        self.sim.soldiers_of(colony as usize) as u32
+    }
+
     pub fn set_rain(&mut self, on: bool) {
         self.sim.set_rain(on);
     }
@@ -274,7 +282,7 @@ impl App {
     /// Lupa: a formiga `id` e o que ela vai fazer no próximo tick. Vazio se ela morreu. Na ordem:
     /// x, y, rumo, carrega, idade, colônia, erro do rumo, ângulo dos sensores, leituras (3), alcances (3),
     /// cheiro onde está, rumo escolhido (`Course`), vetor do ninho (`Homing`), passo (`Step`), próximo x e y,
-    /// se a correnteza empurra, tipo de chão.
+    /// se a correnteza empurra, tipo de chão, se é soldado.
     pub fn inspect(&self, id: u32) -> Vec<f32> {
         let Some((a, next, why)) = self.sim.inspect(id) else {
             return Vec::new();
@@ -290,6 +298,7 @@ impl App {
             let i = a.y as usize * W + a.x as usize;
             self.sim.footing(i) as f32
         }]);
+        out.push(a.soldier as u8 as f32);
         out
     }
 

@@ -38,12 +38,13 @@ export default {
   'col.d3': 'Crecimiento', 'col.d3d': 'La comida entregada se convierte en hormigas nuevas. Sin comida, la reserva se agota y las hormigas mueren; la colonia puede extinguirse.',
   'col.d6': 'La comida renace', 'col.d6d': 'La comida vuelve poco a poco donde se puso, hasta su tamaño original.',
   'col.d7': 'Lluvia', 'col.d7d': 'Cada 1.500 ticks llueve durante 300 ticks. La lluvia lava las feromonas y las hormigas deben rehacer los rastros. El aviso sobre el mapa cuenta los ticks que faltan.',
+  'col.d8': 'Soldados', 'col.d8d': 'Cada muerte en combate aumenta la alarma de la colonia. Con la alarma alta, hasta el 30 % de las hormigas se vuelven soldados al pasar por el nido: no cogen comida, patrullan a un máximo de 40 celdas de él y atacan con el doble de agresividad. Sin combate, la alarma baja y vuelven a buscar comida. Solo tiene efecto con dos o más colonias y agresividad mayor que 0.',
   'col.d5': 'Colisión entre hormigas', 'col.d5d': 'Con la opción activada, solo cabe una hormiga por celda. La que lleva comida tiene prioridad: la vacía de su colonia se aparta o, sin espacio, cambia de lugar con ella. Las demás se desvían sin cambiar de rumbo o esperan. Cerca del nido (radio de 10 celdas) pueden superponerse, para que la entrada no sea una muralla.',
   'col.d4': 'Reiniciar con estos valores', 'col.d4d': 'Empieza de cero con la semilla, las colonias y las hormigas elegidas. Los demás ajustes se aplican al momento, sin reiniciar. Lo que pintaste se conserva; <b>Limpar desenho</b> lo borra.',
   'col.cap': 'En vivo: 2 colonias disputando la comida del centro.',
 
   'comp.h': 'Comportamiento',
-  'comp.p': 'Con 2 o más colonias, cada una empieza con un perfil distinto. Haz clic en la colonia para abrir su tarjeta, cambiar el perfil o ajustar solo sus valores. <b>Comparar colônias</b> muestra lado a lado el perfil, los ajustes y el resultado de las que elijas. Cada control deslizante tiene un botón <b>?</b> en el simulador con un diagrama y dos simulaciones reales lado a lado, una con el valor bajo y otra con el alto.',
+  'comp.p': 'Con 2 o más colonias, cada una empieza con un perfil distinto. Haz clic en la colonia para abrir su tarjeta, cambiar el perfil o ajustar solo sus valores. <b>Comparar colônias</b> muestra lado a lado el perfil, los ajustes y el resultado de las que elijas. Un gráfico muestra la comida que entregó cada una a lo largo del tiempo; pasa el ratón para leer los valores. Cada control deslizante tiene un botón <b>?</b> en el simulador con un diagrama y dos simulaciones reales lado a lado, una con el valor bajo y otra con el alto.',
 
   'placar.h': 'Marcador y leyenda',
   'placar.p1': 'El marcador muestra cuánta comida llevó cada colonia al nido y, con crecimiento o duelo, cuántas hormigas tiene ahora. La leyenda junto al mapa controla lo que se dibuja encima:',

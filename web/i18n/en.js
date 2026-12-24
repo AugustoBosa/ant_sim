@@ -38,12 +38,13 @@ export default {
   'col.d3': 'Growth', 'col.d3d': 'Delivered food becomes new ants. Without food, the reserve runs out and ants die; the colony can go extinct.',
   'col.d6': 'Food regrows', 'col.d6d': 'Food slowly comes back where it was placed, up to its original size.',
   'col.d7': 'Rain', 'col.d7d': 'Every 1,500 ticks it rains for 300 ticks. Rain washes pheromones away, and the ants have to rebuild their trails. The notice above the map counts the ticks left.',
+  'col.d8': 'Soldiers', 'col.d8d': 'Each combat death raises the colony’s alarm. When the alarm is high, up to 30% of the ants become soldiers as they pass through the nest: they carry no food, patrol within 40 cells of it and attack with twice the aggression. Without combat the alarm fades and they go back to foraging. It only has an effect with two or more colonies and aggression above 0.',
   'col.d5': 'Ant collision', 'col.d5d': 'With this on, only one ant fits in each cell. Ants carrying food have priority: an empty nestmate steps aside or, with no room, swaps places with it. The others sidestep without changing course, or wait. Near the nest (10-cell radius) they may overlap, so the entrance never becomes a wall.',
   'col.d4': 'Restart with these values', 'col.d4d': 'Starts over with the chosen seed, colonies and ants. The other settings apply at once, without restarting. What you painted stays; <b>Limpar desenho</b> clears it.',
   'col.cap': 'Live: 2 colonies competing for the food in the center.',
 
   'comp.h': 'Behavior',
-  'comp.p': 'With 2 or more colonies, each one starts with a different profile. Click a colony to open its card, change its profile or tune only its values. <b>Comparar colônias</b> shows the profile, settings and results of the colonies you pick, side by side. Each slider has a <b>?</b> button in the simulator with a diagram and two real simulations side by side, one with the low value and one with the high value.',
+  'comp.p': 'With 2 or more colonies, each one starts with a different profile. Click a colony to open its card, change its profile or tune only its values. <b>Comparar colônias</b> shows the profile, settings and results of the colonies you pick, side by side. A chart shows the food each one delivered over time; hover to read the values. Each slider has a <b>?</b> button in the simulator with a diagram and two real simulations side by side, one with the low value and one with the high value.',
 
   'placar.h': 'Scoreboard and legend',
   'placar.p1': 'The scoreboard shows how much food each colony brought to the nest and, with growth or a duel, how many ants it has now. The legend next to the map controls what is drawn on top of it:',

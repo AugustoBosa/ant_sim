@@ -103,7 +103,7 @@ Controles com raio de 6px. Sobreimpressão: só a linha tracejada do percurso, t
 - **Pincel**: oito botões-rádio em duas linhas, com ícone desenhado; o ativo vira `overprint`.
 - **Segmentado** (Todos/Comida/Casa/Nenhum): o ativo fica preto.
 - **Card da colônia**: popover sobre a coluna da direita (284px; no celular, preso embaixo), com perfil e sliders de uma colônia. Abre pela lista em Comportamento ou pelo botão no placar.
-- **Comparar colônias**: `<dialog>` com caixas para escolher as colônias e uma tabela: uma coluna por colônia, barra na cor dela em cada ajuste. Linha igual em todas fica em `ink-2`.
+- **Comparar colônias**: `<dialog>` com caixas para escolher as colônias e uma tabela: uma coluna por colônia, barra na cor dela em cada ajuste. Linha igual em todas fica em `ink-2`. Acima, o gráfico da coleta: linhas de 2px na cor da colônia, com o nome no fim de cada uma, porque verde-água e ocre são próximas demais para depender só da cor.
 - **Slider**: `accent-color: overprint`, valor no `<output>` ao lado do rótulo.
 - **Ajuda (?)**: botão redondo roxo ao lado do valor de cada slider; abre um `popover` nativo com texto, diagrama animado do mecanismo e duas mini-simulações reais (valor baixo × alto).
 - **Colunas do simulador**: 312px de cada lado, sem rolagem a partir de 680px de altura. Esquerda monta o mundo (mapa, pincel, colônias, regras); direita é a execução (Pausar/velocidade, feromônios, comportamento, percursos, combates, escala). No celular ficam abaixo do mapa.

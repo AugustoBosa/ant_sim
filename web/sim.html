@@ -52,8 +52,9 @@
       <div class="checks">
       <label class="check" title="Comida entregue vira formigas novas; sem comida, a reserva acaba e as formigas morrem."><input id="crescimento" type="checkbox"> Crescimento</label>
       <label class="check" title="Uma formiga por célula. A vazia abre caminho para a que leva comida."><input id="colisao" type="checkbox"> Colisão</label>
-      <label class="check" title="A comida volta aos poucos onde foi posta."><input id="renasce" type="checkbox"> Comida renasce</label>
       <label class="check" title="Cai a cada 1.500 ticks e lava as trilhas."><input id="chuva" type="checkbox"> Chuva</label>
+      <label class="check" title="A comida volta aos poucos onde foi posta."><input id="renasce" type="checkbox"> Comida renasce</label>
+      <label class="check" title="Mortes em combate chamam soldados para defender o ninho. Precisa de 2 ou mais colônias e Agressividade acima de 0."><input id="soldados" type="checkbox"> Soldados</label>
       </div>
       <button id="reiniciar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/><path d="M2 2v3.5h3.5"/></svg>Reiniciar com estes valores</button>
     </section>
@@ -147,6 +148,7 @@
 <dialog class="pop comparar" id="comparar" aria-labelledby="comparar-t">
   <header><h3 id="comparar-t">Comparar colônias</h3><form method="dialog"><button class="close" aria-label="Fechar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button></form></header>
   <div class="escolha" id="escolha" role="group" aria-label="Colônias na comparação"></div>
+  <figure class="grafico num" id="grafico"><figcaption><b>Comida entregue ao longo dos ticks</b><span id="ponto" aria-live="off"></span></figcaption><div id="linhas"></div></figure>
   <div class="rolagem num" id="comparacao"></div>
 </dialog>
 

@@ -52,6 +52,16 @@ const GRASS_MIN: f32 = 2.0;
 const THORN_DEATH: f32 = 0.002;
 /// A correnteza empurra uma célula a cada tantos ticks.
 const CURRENT_EVERY: u64 = 2;
+/// Soldado: distância do ninho (células) e tempo fora (ticks) que o fazem voltar.
+const PATROL_DIST: f32 = 40.0;
+const PATROL_TICKS: u32 = 300;
+/// Quanto a agressividade de um soldado vale mais que a da colônia.
+const SOLDIER_AGGRESSION: f32 = 2.0;
+/// Com o alarme no máximo, esta fração da colônia vira soldado.
+const SOLDIER_SHARE: f32 = 0.3;
+/// Alarme: quanto sobe por morte em combate e quanto sobra a cada tick.
+const ALARM_STEP: f32 = 0.1;
+const ALARM_KEEP: f32 = 0.998;
 /// Com o renascimento ligado, cada célula de comida ganha uma porção a cada tantos ticks.
 const REGROW_TICKS: u64 = 600;
 /// Chuva: começa a cada RAIN_EVERY ticks, dura RAIN_TICKS e deixa RAIN_KEEP do feromônio por tick.
@@ -98,6 +108,8 @@ pub struct Ant {
     pub id: u32,
     /// Erro (rad) do rumo que ela acha que leva ao ninho. Cresce a cada passo, zera no ninho.
     pub drift: f32,
+    /// Soldado: não pega comida, patrulha perto do ninho e ataca mais. Só muda no próprio ninho.
+    pub soldier: bool,
 }
 
 /// Como a formiga escolheu o rumo neste tick.
@@ -249,6 +261,8 @@ struct Colony {
     collected: u32,
     /// Comida entregue e ainda não gasta. Só é usada com crescimento ligado.
     store: f32,
+    /// Alarme (0 a 1): sobe a cada morte em combate e cai aos poucos. Chama soldados.
+    alarm: f32,
     /// O que o ninho cobriu ao ser movido (célula, conteúdo): volta ao mapa quando ele sai dali.
     under: Vec<(usize, Cell)>,
 }
@@ -270,6 +284,7 @@ pub struct Sim {
     collision: bool,
     regrow: bool,
     rain: bool,
+    soldiers: bool,
     /// Células onde houve morte em combate no último tick. Só para o desenho.
     fights: Vec<u32>,
 }
@@ -305,6 +320,7 @@ impl Sim {
                     collected: 0,
                     // Começa com a reserva-alvo: folga contra a fome, sem nascimentos de saída.
                     store: ants.min(MAX_ANTS) as f32 * DEFAULT_PARAMS.upkeep * RESERVE_TICKS,
+                    alarm: 0.0,
                     under: Vec::new(),
                 })
                 .collect(),
@@ -320,6 +336,7 @@ impl Sim {
             collision: false,
             regrow: false,
             rain: false,
+            soldiers: false,
             fights: Vec::new(),
         };
         sim.set_ants(ants);
@@ -389,6 +406,28 @@ impl Sim {
         self.rain = on;
     }
 
+    /// Liga ou desliga os soldados. Desligados, toda formiga volta a buscar comida.
+    pub fn set_soldiers(&mut self, on: bool) {
+        self.soldiers = on;
+        if !on {
+            self.ants.iter_mut().for_each(|a| a.soldier = false);
+        }
+    }
+
+    pub fn soldiers_of(&self, colony: usize) -> usize {
+        self.ants
+            .iter()
+            .filter(|a| a.soldier && a.colony as usize == colony)
+            .count()
+    }
+
+    /// No ninho, a formiga vira soldado se o alarme da colônia passa do limiar dela, fixo e sorteado
+    /// pela seed (limiar de resposta, Bonabeau et al. 1996).
+    fn enlists(&self, a: &Ant) -> bool {
+        let limit = (hash32(self.seed ^ hash32(a.id ^ hash32(1))) >> 8) as f32 / 16_777_216.0;
+        self.colonies[a.colony as usize].alarm * SOLDIER_SHARE > limit
+    }
+
     /// Células onde houve morte em combate no último tick.
     pub fn fights(&self) -> &[u32] {
         &self.fights
@@ -448,6 +487,7 @@ impl Sim {
             colony: colony as u8,
             id: self.next_id,
             drift: 0.0,
+            soldier: false,
         });
         self.next_id += 1;
     }
@@ -602,8 +642,10 @@ impl Sim {
         }
     }
 
-    /// Força do que a formiga procura em volta de um ponto. Parede vale -1.
-    fn sense(&self, x: f32, y: f32, carrying: bool, colony: u8) -> f32 {
+    /// Força do que a formiga procura em volta de um ponto. Parede vale -1. O soldado ignora
+    /// a comida e a trilha dela.
+    fn sense(&self, x: f32, y: f32, a: &Ant) -> f32 {
+        let (carrying, colony) = (a.carrying, a.colony);
         match index(x, y) {
             Some(i) if self.cells[i] != Cell::Wall => {}
             _ => return -1.0,
@@ -622,13 +664,15 @@ impl Sim {
                 }
                 let target = match self.cells[i] {
                     Cell::Nest(n) => carrying && n == colony,
-                    Cell::Food(_) => !carrying,
+                    Cell::Food(_) => !carrying && !a.soldier,
                     _ => false,
                 };
                 if target {
                     return f32::INFINITY;
                 }
-                best = best.max(field[i]);
+                if !a.soldier {
+                    best = best.max(field[i]);
+                }
             }
         }
         best
@@ -671,7 +715,7 @@ impl Sim {
             }
             prev = (x, y);
         }
-        (self.sense(prev.0, prev.1, a.carrying, a.colony), dist)
+        (self.sense(prev.0, prev.1, a), dist)
     }
 
     /// Fase 1 (só lê o mundo): decide direção e passo de uma formiga. Não muda comida, feromônio
@@ -696,7 +740,7 @@ impl Sim {
         let best = left.max(front).max(right);
         // O que ela procura na própria posição: compara com os sensores para saber o sentido
         // da trilha, não só se há trilha.
-        let here = self.sense(a.x, a.y, a.carrying, a.colony);
+        let here = self.sense(a.x, a.y, &a);
         (why.sensors, why.reach, why.here) = ([left, front, right], read.map(|r| r.1), here);
         why.course = Course::Straight;
         let mut noise = p.noise;
@@ -716,7 +760,11 @@ impl Sim {
             };
         }
         a.dir += (self.rnd(a.id, 0) * 2.0 - 1.0) * noise;
-        if a.carrying && (best < TRAIL_MIN || a.age > STUCK_AGE) {
+        let off_patrol = a.soldier && {
+            let (hx, hy) = self.colonies[a.colony as usize].nest;
+            a.age > PATROL_TICKS || (hx - a.x).hypot(hy - a.y) > PATROL_DIST
+        };
+        if off_patrol || a.carrying && (best < TRAIL_MIN || a.age > STUCK_AGE) {
             // Sem feromônio de casa à vista, usa o vetor do ninho (integração de caminho, como as
             // formigas reais). O feromônio tem prioridade: o vetor vale só sem trilha à vista, ou
             // quando a viagem passa de STUCK_AGE ticks (trilha em círculo ou sem saída).
@@ -879,7 +927,7 @@ impl Sim {
             let p = self.colonies[a.colony as usize].params;
             let i = a.y as usize * W + a.x as usize;
             match self.cells[i] {
-                Cell::Food(left) if !a.carrying => {
+                Cell::Food(left) if !a.carrying && !a.soldier => {
                     self.cells[i] = if left > 1 {
                         Cell::Food(left - 1)
                     } else {
@@ -898,6 +946,9 @@ impl Sim {
                     }
                     a.age = 0;
                     a.drift = 0.0;
+                    if self.soldiers {
+                        a.soldier = self.enlists(&a);
+                    }
                 }
                 _ => {}
             }
@@ -915,6 +966,9 @@ impl Sim {
             a.age = a.age.saturating_add(1);
             a.drift += (self.rnd(a.id, 2) * 2.0 - 1.0) * p.drift;
             self.ants[n] = a;
+        }
+        for c in &mut self.colonies {
+            c.alarm *= ALARM_KEEP;
         }
         if self.ground.contains(&THORNS) {
             self.prick();
@@ -995,10 +1049,13 @@ impl Sim {
             let Some(o) = enemy.map(|o| o as usize) else {
                 continue;
             };
-            let aggr = |c: u8| self.colonies[c as usize].params.aggression;
-            let loser = if self.rnd(a.id, 3) < aggr(a.colony) {
+            let aggr = |a: &Ant| {
+                let base = self.colonies[a.colony as usize].params.aggression;
+                base * if a.soldier { SOLDIER_AGGRESSION } else { 1.0 }
+            };
+            let loser = if self.rnd(a.id, 3) < aggr(&a) {
                 o
-            } else if self.rnd(a.id, 4) < aggr(self.ants[o].colony) {
+            } else if self.rnd(a.id, 4) < aggr(&self.ants[o]) {
                 n
             } else {
                 continue;
@@ -1006,6 +1063,8 @@ impl Sim {
             dead[loser] = true;
             let l = self.ants[loser];
             let li = l.y as usize * W + l.x as usize;
+            let alarm = &mut self.colonies[l.colony as usize].alarm;
+            *alarm = (*alarm + ALARM_STEP).min(1.0);
             self.fights.push(li as u32);
             if occupant[li] == loser as u32 {
                 occupant[li] = FREE;
@@ -1174,6 +1233,9 @@ impl Sim {
             mix(a.colony as u64);
             mix(a.id as u64);
             mix(a.drift.to_bits() as u64);
+            if self.soldiers {
+                mix(a.soldier as u64);
+            }
         }
         for i in 0..W * H {
             for c in &self.colonies {
