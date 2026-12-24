@@ -36,7 +36,7 @@ export default {
   'col.cap': 'Live: 2 colonies competing for the food in the center.',
 
   'comp.h': 'Behavior',
-  'comp.p': 'With 2 or more colonies, each one starts with a different profile. Click a colony to open its card, change its profile or tune only its values. Each slider has a <b>?</b> button in the simulator with a diagram and two real simulations side by side, one with the low value and one with the high value.',
+  'comp.p': 'With 2 or more colonies, each one starts with a different profile. Click a colony to open its card, change its profile or tune only its values. <b>Comparar colônias</b> shows the profile, settings and results of the colonies you pick, side by side. Each slider has a <b>?</b> button in the simulator with a diagram and two real simulations side by side, one with the low value and one with the high value.',
 
   'placar.h': 'Scoreboard and legend',
   'placar.p1': 'The scoreboard shows how much food each colony brought to the nest and, with growth or a duel, how many ants it has now. The legend next to the map controls what is drawn on top of it:',

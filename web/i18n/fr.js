@@ -36,7 +36,7 @@ export default {
   'col.cap': 'En direct : 2 colonies se disputent la nourriture du centre.',
 
   'comp.h': 'Comportement',
-  'comp.p': 'Avec 2 colonies ou plus, chacune commence avec un profil différent. Cliquez sur la colonie pour ouvrir sa fiche, changer de profil ou régler seulement ses valeurs. Chaque curseur a un bouton <b>?</b> dans le simulateur avec un schéma et deux vraies simulations côte à côte, l’une avec la valeur basse et l’autre avec la valeur haute.',
+  'comp.p': 'Avec 2 colonies ou plus, chacune commence avec un profil différent. Cliquez sur la colonie pour ouvrir sa fiche, changer de profil ou régler seulement ses valeurs. <b>Comparar colônias</b> affiche côte à côte le profil, les réglages et le résultat de celles que vous choisissez. Chaque curseur a un bouton <b>?</b> dans le simulateur avec un schéma et deux vraies simulations côte à côte, l’une avec la valeur basse et l’autre avec la valeur haute.',
 
   'placar.h': 'Scores et légende',
   'placar.p1': 'Le tableau affiche la nourriture que chaque colonie a rapportée au nid et, avec croissance ou duel, combien de fourmis elle compte maintenant. La légende à côté de la carte commande ce qui est dessiné dessus :',

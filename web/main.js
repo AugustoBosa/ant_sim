@@ -118,10 +118,35 @@ function start(App) {
   $('card-fechar').onclick = () => openCard(-1);
   $('card').addEventListener('keydown', (e) => { if (e.key === 'Escape') openCard(-1); });
 
+  // Comparar: escolhe as colônias e mostra perfil, ajustes e resultados delas lado a lado.
+  $('escolha').innerHTML = NAMES.map((_, c) => `<label class="check"><input type="checkbox" value="${c}" checked><i class="sw ${SW[c]}"></i>${title(c)}</label>`).join('');
+  const picks = [...$('escolha').querySelectorAll('input')];
+  for (const b of document.querySelectorAll('[data-comparar]')) b.onclick = () => { compare(); $('comparar').showModal(); };
+  $('escolha').onchange = compare;
+  function compare() {
+    const on = picks.filter((p) => p.checked && Number(p.value) < count()).map((p) => Number(p.value));
+    if (on.length < 2) { $('comparacao').innerHTML = '<p>Escolha pelo menos duas colônias.</p>'; return; }
+    // Linha igual em todas fica apagada: o destaque é o que difere.
+    const line = (label, cells, extra = () => '') => `<tr${new Set(cells).size > 1 ? '' : ' class="igual"'}><th scope="row">${label}</th>${cells.map((v, i) => `<td>${v}${extra(on[i])}</td>`).join('')}</tr>`;
+    const group = (name, rows) => `<tbody><tr><th colspan="${on.length + 1}" scope="rowgroup">${name}</th></tr>${rows.join('')}</tbody>`;
+    $('comparacao').innerHTML = `<table style="--n:${on.length}"><thead><tr><td></td>${on.map((c) => `<th scope="col"><i class="sw ${SW[c]}"></i> ${title(c)}</th>`).join('')}</tr></thead>`
+      + group('Comportamento', [
+        line('Perfil', on.map((c) => PROFILES[profileOf(vals[c])]?.name ?? 'Personalizada')),
+        ...params.map((el) => line(document.querySelector(`label[for="${el.id}"]`).textContent, on.map((c) => fmt(vals[c][el.id], Number(el.dataset.digits || 0))),
+          (c) => `<i class="barra"><i class="sw ${SW[c]}" style="width:${100 * (vals[c][el.id] - el.min) / (el.max - el.min)}%"></i></i>`)),
+      ])
+      + group('Resultado até agora', [
+        line('Comida entregue', on.map((c) => fmt(app.collected_by(c)))),
+        line('Formigas', on.map((c) => fmt(app.ants_of(c)))),
+        line('1ª entrega (tick)', on.map((c) => (first[c] ? fmt(first[c]) : '—'))),
+      ]) + '</table>';
+  }
+
   function showParams() {
     // Só move quando muda de lugar: recolocar a cada ajuste soltaria o slider no meio do arraste.
-    if (two() !== $('card').contains($('ajustes'))) { if (two()) $('card').append($('ajustes')); else $('lista').after($('ajustes')); }
-    $('lista').hidden = !two();
+    if (two() !== $('card').contains($('ajustes'))) { if (two()) $('card').append($('ajustes')); else $('lista').parentElement.append($('ajustes')); }
+    $('lista').hidden = $('lista').nextElementSibling.hidden = !two();
+    picks.forEach((p, c) => { p.parentElement.hidden = c >= count(); });
     [...$('lista').children].forEach((b, c) => {
       b.hidden = c >= count();
       b.lastChild.textContent = PROFILES[profileOf(vals[c])]?.name ?? 'Personalizada';
@@ -316,7 +341,7 @@ function start(App) {
     frames++;
     if (now - last >= 1000) { fps = frames; frames = 0; last = now; }
     // Ninhos e percurso mudam devagar: recalcula a cada meio segundo (n = 0 força já).
-    if (now >= n) { legend(); n = now + 500; }
+    if (now >= n) { legend(); if ($('comparar').open) compare(); n = now + 500; }
     for (let c = 0; c < count(); c++) team(c);
     const wet = app.raining();
     canvas.parentElement.classList.toggle('chuva', wet);

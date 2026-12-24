@@ -36,7 +36,7 @@ export default {
   'col.cap': 'Dal vivo: 2 colonie si contendono il cibo al centro.',
 
   'comp.h': 'Comportamento',
-  'comp.p': 'Con 2 o più colonie, ognuna parte con un profilo diverso. Clicca sulla colonia per aprire la sua scheda, cambiare profilo o regolare solo i suoi valori. Ogni cursore ha un pulsante <b>?</b> nel simulatore con un diagramma e due simulazioni reali affiancate, una con il valore basso e una con quello alto.',
+  'comp.p': 'Con 2 o più colonie, ognuna parte con un profilo diverso. Clicca sulla colonia per aprire la sua scheda, cambiare profilo o regolare solo i suoi valori. <b>Comparar colônias</b> mostra fianco a fianco il profilo, le impostazioni e il risultato di quelle che scegli. Ogni cursore ha un pulsante <b>?</b> nel simulatore con un diagramma e due simulazioni reali affiancate, una con il valore basso e una con quello alto.',
 
   'placar.h': 'Punteggio e legenda',
   'placar.p1': 'Il tabellone mostra quanto cibo ogni colonia ha portato al nido e, con crescita o duello, quante formiche ha adesso. La legenda accanto alla mappa controlla ciò che viene disegnato sopra:',

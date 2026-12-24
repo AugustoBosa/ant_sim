@@ -36,7 +36,7 @@ export default {
   'col.cap': 'En vivo: 2 colonias disputando la comida del centro.',
 
   'comp.h': 'Comportamiento',
-  'comp.p': 'Con 2 o más colonias, cada una empieza con un perfil distinto. Haz clic en la colonia para abrir su tarjeta, cambiar el perfil o ajustar solo sus valores. Cada control deslizante tiene un botón <b>?</b> en el simulador con un diagrama y dos simulaciones reales lado a lado, una con el valor bajo y otra con el alto.',
+  'comp.p': 'Con 2 o más colonias, cada una empieza con un perfil distinto. Haz clic en la colonia para abrir su tarjeta, cambiar el perfil o ajustar solo sus valores. <b>Comparar colônias</b> muestra lado a lado el perfil, los ajustes y el resultado de las que elijas. Cada control deslizante tiene un botón <b>?</b> en el simulador con un diagrama y dos simulaciones reales lado a lado, una con el valor bajo y otra con el alto.',
 
   'placar.h': 'Marcador y leyenda',
   'placar.p1': 'El marcador muestra cuánta comida llevó cada colonia al nido y, con crecimiento o duelo, cuántas hormigas tiene ahora. La leyenda junto al mapa controla lo que se dibuja encima:',

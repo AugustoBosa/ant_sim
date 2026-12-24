@@ -159,6 +159,20 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 312px minmax(0, 
 .card header { display: flex; align-items: center; gap: 10px; }
 .card h2 { font: 700 24px/1 var(--cond); flex: 1; }
 .card .close { border: 0; background: transparent; padding: 4px; color: var(--ink-2); }
+.comparar { width: min(780px, calc(100vw - 32px)); }
+.escolha { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; }
+.rolagem { overflow-x: auto; }
+.comparar { padding-block: 16px; }
+/* Colunas iguais: a mesma barra tem o mesmo tamanho em todas as colônias. */
+.comparar table { --rot: 210px; --col: 100px; table-layout: fixed; min-width: calc(var(--rot) + var(--n) * var(--col)); }
+.comparar thead td { width: var(--rot); }
+.comparar tr > :first-child { position: sticky; left: 0; background: var(--paper); }
+.comparar th, .comparar td { padding: 4px 10px; }
+.comparar td { font-weight: 600; }
+.comparar tbody th[scope=rowgroup] { padding-top: 12px; font: 600 14px var(--cond); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-2); }
+.comparar .igual > * { font-weight: 400; color: var(--ink-2); }
+.barra { display: block; height: 4px; margin-top: 2px; border-radius: 1px; background: var(--row); text-align: left; }
+.barra .sw { display: block; height: 4px; border-radius: 1px; }
 .team { display: flex; align-items: center; gap: 10px; }
 .team .sw { width: 28px; height: 6px; border-radius: 1px; }
 .team b { display: block; font: 700 26px/1 var(--cond); }
@@ -258,6 +272,9 @@ body:has(.guide) { min-height: 100vh; display: flex; flex-direction: column; }
 
 @media (max-width: 900px) {
   .card { inset: auto 8px 8px 8px; width: auto; max-height: 62vh; }
+  .comparar { padding-inline: 14px; }
+  .comparar table { --rot: 104px; --col: 82px; font-size: 13px; }
+  .comparar th, .comparar td { padding: 4px 5px; }
   body.sim { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
   .rail { grid-row: 4; }
   .panel { overflow: visible; }

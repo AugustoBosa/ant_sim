@@ -83,6 +83,7 @@
   <section class="layer">
     <h3>Comportamento</h3>
     <div class="colonies" id="lista" hidden></div>
+    <button data-comparar hidden>Comparar colônias</button>
     <div class="ajustes" id="ajustes">
     <div class="field" data-help="evaporation"><label for="evaporation">Persistência do feromônio</label><output for="evaporation" class="num">0,995</output><input id="evaporation" data-param="evaporation" data-digits="3" type="range" min="0.97" max="1" step="0.001" value="0.995"></div>
     <div class="field" data-help="deposit"><label for="deposit">Queda do depósito</label><output for="deposit" class="num">0,005</output><input id="deposit" data-param="deposit" data-digits="3" type="range" min="0" max="0.03" step="0.001" value="0.005"></div>
@@ -108,7 +109,14 @@
   <header><i class="sw" id="card-cor"></i><h2 id="card-nome"></h2><button class="close" id="card-fechar" aria-label="Fechar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button></header>
   <div class="field"><label for="perfil">Perfil</label><select id="perfil"></select></div>
   <p class="hint" id="perfil-hint"></p>
+  <button data-comparar>Comparar colônias</button>
 </aside>
+
+<dialog class="pop comparar" id="comparar" aria-labelledby="comparar-t">
+  <header><h3 id="comparar-t">Comparar colônias</h3><form method="dialog"><button class="close" aria-label="Fechar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button></form></header>
+  <div class="escolha" id="escolha" role="group" aria-label="Colônias na comparação"></div>
+  <div class="rolagem num" id="comparacao"></div>
+</dialog>
 
 <footer class="score num" aria-live="off">
   <div class="team" id="team0"><i class="sw a"></i><div><b id="v0">0</b><small id="s0">coletada</small></div><button class="cfg" id="cfg0" aria-label="Configurar a colônia azul" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1.5 5h6M12 5h2.5M1.5 11H4M8.5 11h6"/><circle cx="9.7" cy="5" r="2"/><circle cx="6.2" cy="11" r="2"/></svg></button></div>

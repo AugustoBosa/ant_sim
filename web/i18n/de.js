@@ -36,7 +36,7 @@ export default {
   'col.cap': 'Live: 2 Kolonien kämpfen um das Futter in der Mitte.',
 
   'comp.h': 'Verhalten',
-  'comp.p': 'Ab 2 Kolonien startet jede mit einem anderen Profil. Klicke auf eine Kolonie, um ihre Karte zu öffnen, das Profil zu wechseln oder nur ihre Werte anzupassen. Jeder Regler hat im Simulator einen <b>?</b>-Knopf mit einem Diagramm und zwei echten Simulationen nebeneinander, eine mit dem niedrigen und eine mit dem hohen Wert.',
+  'comp.p': 'Ab 2 Kolonien startet jede mit einem anderen Profil. Klicke auf eine Kolonie, um ihre Karte zu öffnen, das Profil zu wechseln oder nur ihre Werte anzupassen. <b>Comparar colônias</b> zeigt Profil, Einstellungen und Ergebnis der gewählten Kolonien nebeneinander. Jeder Regler hat im Simulator einen <b>?</b>-Knopf mit einem Diagramm und zwei echten Simulationen nebeneinander, eine mit dem niedrigen und eine mit dem hohen Wert.',
 
   'placar.h': 'Punktestand und Legende',
   'placar.p1': 'Die Anzeige zeigt, wie viel Futter jede Kolonie ins Nest gebracht hat und, mit Wachstum oder Duell, wie viele Ameisen sie jetzt hat. Die Legende neben der Karte steuert, was darüber gezeichnet wird:',
