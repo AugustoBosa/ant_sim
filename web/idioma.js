@@ -9,6 +9,7 @@ import fr from './i18n/fr.js';
 import de from './i18n/de.js';
 import it from './i18n/it.js';
 import app from './i18n/app.js';
+import { recall, remember } from './memoria.js';
 
 // Bandeiras em SVG 3×2 (sem dependência).
 const stripes = (dir, colors) => colors.map((c, i) => dir === 'v'
@@ -107,14 +108,12 @@ export function mountLang() {
   box.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-lang]');
     if (!b) return;
-    try { localStorage.setItem(KEY, b.dataset.lang); } catch { /* sem storage: vale até recarregar */ }
+    remember(KEY, b.dataset.lang);
     apply(b.dataset.lang);
     box.open = false;
     box.querySelector('summary').focus();
   });
-  let saved;
-  try { saved = localStorage.getItem(KEY); } catch { /* segue o navegador */ }
-  const { lang: start, unsupported } = detect(saved, navigator.languages?.length ? navigator.languages : [navigator.language]);
+  const { lang: start, unsupported } = detect(recall(KEY), navigator.languages?.length ? navigator.languages : [navigator.language]);
   if (unsupported) { box.classList.add('pulse'); setTimeout(() => box.classList.remove('pulse'), 8000); }
   apply(start);
 }

@@ -5,7 +5,7 @@ import { MAPS } from './mapas.js';
 // o resto é ignorado.
 export const PARAMS = ['evaporation', 'deposit', 'sensor_angle', 'sensor_dist', 'turn', 'aggression', 'noise', 'drift'];
 // n0x, n0y ... n3y: posição do ninho de cada colônia (células).
-export const NEST_KEYS = [0, 1, 2, 3].flatMap((c) => [`n${c}x`, `n${c}y`]);
+const NEST_KEYS = [0, 1, 2, 3].flatMap((c) => [`n${c}x`, `n${c}y`]);
 // Opções de ligar e desligar.
 export const SWITCHES = ['crescimento', 'colisao', 'renasce', 'chuva', 'soldados'];
 // gpu=1 liga o modo GPU.

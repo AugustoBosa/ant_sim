@@ -1,18 +1,10 @@
 // Homepage: mapa ao vivo (duelo, seed 1) com a sobreimpressão, e os diagramas de "como funciona".
 import { isDark } from './site.js';
 import { course, overprint } from './percurso.js';
-import { HELP, animate } from './ajuda.js';
+import { animateVisible } from './ajuda.js';
 import { prefs, still } from './acesso.js';
 
-for (const cv of document.querySelectorAll('[data-diagram]')) {
-  const h = HELP[cv.dataset.diagram];
-  // Só anima o que está visível.
-  let on = false;
-  new IntersectionObserver(([e]) => {
-    const was = on; on = e.isIntersecting;
-    if (on && !was) animate(cv, h.diagram, () => on);
-  }).observe(cv);
-}
+animateVisible();
 
 try {
   const { default: init, App } = await import('./pkg/ant_sim.js');

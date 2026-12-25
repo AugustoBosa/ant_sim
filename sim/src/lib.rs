@@ -257,6 +257,15 @@ fn index(x: f32, y: f32) -> Option<usize> {
     (x >= 0.0 && y >= 0.0 && x < W as f32 && y < H as f32).then(|| y as usize * W + x as usize)
 }
 
+/// Células do disco de um ninho com centro em (cx, cy).
+fn nest_cells(cx: i32, cy: i32) -> impl Iterator<Item = usize> {
+    let r = NEST_RADIUS;
+    (-r..=r)
+        .flat_map(move |dy| (-r..=r).map(move |dx| (dx, dy)))
+        .filter(move |(dx, dy)| dx * dx + dy * dy <= r * r)
+        .map(move |(dx, dy)| (cy + dy) as usize * W + (cx + dx) as usize)
+}
+
 /// Uma colônia: ninho, parâmetros, feromônios próprios e placar.
 struct Colony {
     nest: (f32, f32),
@@ -311,13 +320,7 @@ impl Sim {
         let nests = NESTS[colonies.clamp(1, MAX_COLONIES) - 1];
         let mut cells = vec![Cell::Empty; W * H];
         for (c, &(cx, cy)) in nests.iter().enumerate() {
-            for dy in -NEST_RADIUS..=NEST_RADIUS {
-                for dx in -NEST_RADIUS..=NEST_RADIUS {
-                    if dx * dx + dy * dy <= NEST_RADIUS * NEST_RADIUS {
-                        cells[(cy + dy) as usize * W + (cx + dx) as usize] = Cell::Nest(c as u8);
-                    }
-                }
-            }
+            nest_cells(cx, cy).for_each(|i| cells[i] = Cell::Nest(c as u8));
         }
         let mut sim = Sim {
             colonies: nests
@@ -361,19 +364,15 @@ impl Sim {
     /// para nenhuma colônia agir sempre primeiro.
     pub fn set_ants(&mut self, n: usize) {
         let n = n.min(MAX_ANTS);
-        for c in 0..self.colonies.len() {
-            while self.ants_of(c) > n {
-                // A comida de uma formiga removida conta como entregue.
-                if self.remove_ant(c) {
-                    self.colonies[c].collected += 1;
-                }
-            }
+        let mut lack = vec![0; self.colonies.len()];
+        for (c, l) in lack.iter_mut().enumerate() {
+            self.trim(c, n);
+            *l = n - self.ants_of(c);
         }
-        while (0..self.colonies.len()).any(|c| self.ants_of(c) < n) {
-            for c in 0..self.colonies.len() {
-                if self.ants_of(c) < n {
-                    self.spawn(c);
-                }
+        while lack.iter().any(|&l| l > 0) {
+            for (c, l) in lack.iter_mut().enumerate().filter(|(_, l)| **l > 0) {
+                self.spawn(c);
+                *l -= 1;
             }
         }
         // Uma reserva feita para mais formigas não pode virar nascimentos de graça.
@@ -388,12 +387,8 @@ impl Sim {
             return;
         }
         let n = n.min(MAX_ANTS);
-        while self.ants_of(colony) > n {
-            if self.remove_ant(colony) {
-                self.colonies[colony].collected += 1;
-            }
-        }
-        while self.ants_of(colony) < n {
+        self.trim(colony, n);
+        for _ in self.ants_of(colony)..n {
             self.spawn(colony);
         }
         let c = &mut self.colonies[colony];
@@ -558,6 +553,15 @@ impl Sim {
         self.next_id += 1;
     }
 
+    /// Tira formigas da colônia até sobrarem `n`. A comida de uma formiga removida conta como entregue.
+    fn trim(&mut self, colony: usize, n: usize) {
+        for _ in n..self.ants_of(colony) {
+            if self.remove_ant(colony) {
+                self.colonies[colony].collected += 1;
+            }
+        }
+    }
+
     /// Remove a última formiga da colônia. Devolve se ela carregava comida.
     fn remove_ant(&mut self, colony: usize) -> bool {
         match self.ants.iter().rposition(|a| a.colony as usize == colony) {
@@ -610,14 +614,9 @@ impl Sim {
             self.cells[i] = cell;
         }
         let mut under = Vec::new();
-        for dy in -NEST_RADIUS..=NEST_RADIUS {
-            for dx in -NEST_RADIUS..=NEST_RADIUS {
-                if dx * dx + dy * dy <= NEST_RADIUS * NEST_RADIUS {
-                    let i = (y + dy) as usize * W + (x + dx) as usize;
-                    under.push((i, self.cells[i]));
-                    self.cells[i] = Cell::Nest(colony as u8);
-                }
-            }
+        for i in nest_cells(x, y) {
+            under.push((i, self.cells[i]));
+            self.cells[i] = Cell::Nest(colony as u8);
         }
         let col = &mut self.colonies[colony];
         col.nest = (x as f32, y as f32);
@@ -1217,12 +1216,9 @@ impl Sim {
             }
             self.cells[i] = match v {
                 1 => Cell::Wall,
-                3..=255 => Cell::Food((v - 3) as u16),
+                4.. => Cell::Food((v - 3) as u16),
                 _ => Cell::Empty,
             };
-            if self.cells[i] == Cell::Food(0) {
-                self.cells[i] = Cell::Empty;
-            }
             self.source[i] = matches!(self.cells[i], Cell::Food(_));
         }
     }
@@ -1275,11 +1271,6 @@ impl Sim {
 
     pub fn colonies(&self) -> usize {
         self.colonies.len()
-    }
-
-    /// Reserva de comida da colônia (só muda com crescimento ligado).
-    pub fn store_of(&self, colony: usize) -> f32 {
-        self.colonies.get(colony).map_or(0.0, |c| c.store)
     }
 
     /// Formigas da colônia carregando comida agora.

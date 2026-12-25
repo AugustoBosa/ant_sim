@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { corners, heightAt, terrain, view, camera } from '../web/maquete.js';
-import { buildRelief, W, H } from '../web/mapas.js';
+import { buildRelief } from '../web/mapas.js';
+import { W, H } from '../web/percurso.js';
 
 const flat = new Uint8Array(W * H);
 

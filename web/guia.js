@@ -1,6 +1,6 @@
 // Guia: uma aba por assunto (o hash escolhe), visual ao vivo em cada aba e troca de idioma.
 import { isDark } from './site.js';
-import { HELP, animate } from './ajuda.js';
+import { HELP, animateVisible } from './ajuda.js';
 import { course, overprint } from './percurso.js';
 import { translate } from './idioma.js';
 import { prefs, still } from './acesso.js';
@@ -13,21 +13,15 @@ for (const box of document.querySelectorAll('[data-help-list]')) {
     <canvas class="diagram" data-diagram="${k}" aria-hidden="true"></canvas>
     <h3 data-t="help.${k}.title">${HELP[k].title}</h3><p data-t="help.${k}.text">${HELP[k].text}</p></article>`).join('')}</div>`;
 }
-// Só anima o diagrama visível (os das abas escondidas não cruzam a tela).
-for (const cv of document.querySelectorAll('[data-diagram]')) {
-  let on = false;
-  new IntersectionObserver(([e]) => {
-    const was = on; on = e.isIntersecting;
-    if (on && !was) animate(cv, HELP[cv.dataset.diagram].diagram, () => on);
-  }).observe(cv);
-}
+animateVisible();
 
 // Cenas ao vivo: simulação real (WASM), sempre a mesma seed e o mesmo desenho.
 // make → apps; warm = ticks antes do primeiro quadro; every(apps, frame) = ação extra por quadro.
 // Sem `every`, a cena recomeça quando a comida acaba.
 const SPOTS = [[215, 30], [45, 112], [210, 115], [50, 32], [128, 125], [128, 18]];
+const corner = (App) => { const a = new App(1, 600); a.paint(215, 30, 7, FOOD); return [a]; };
 const SCENES = {
-  tela: { make: (App) => { const a = new App(1, 600); a.paint(215, 30, 7, FOOD); return [a]; }, warm: 300 },
+  tela: { make: corner, warm: 300 },
   pincel: {
     make: (App) => [new App(2, 600)], warm: 0,
     every([a], f) { if (f % 240 === 0) { const [x, y] = SPOTS[(f / 240) % SPOTS.length]; a.paint(x, y, 6, FOOD); } },
@@ -37,7 +31,7 @@ const SCENES = {
     make: (App) => { const a = new App(3, 700); a.paint(205, 32, 6, FOOD); a.paint(48, 108, 5, FOOD); a.paint(212, 116, 4, FOOD); return [a]; },
     warm: 400, overlay: true,
   },
-  t1: { make: (App) => { const a = new App(1, 600); a.paint(215, 30, 7, FOOD); return [a]; }, warm: 0 },
+  t1: { make: corner, warm: 0 },
   t2: {
     make: (App) => {
       const a = new App(1, 1200);

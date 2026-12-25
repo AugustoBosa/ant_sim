@@ -1,6 +1,7 @@
 // Desenho da chuva sobre o mapa: gotas que caem e respingos onde tocam o chão. Só visual: não lê nem
 // muda a simulação. As posições vêm de um hash, então o mesmo instante dá sempre a mesma imagem.
-const DROPS = 150, FALL = 0.55; // fração do ciclo de cada gota que é queda; o resto é o respingo
+const DROPS = 150;
+export const FALL = 0.55; // fração do ciclo de cada gota que é queda; o resto é o respingo
 
 const hash = (n) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 2 ** 32; };
 

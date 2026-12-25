@@ -1,5 +1,6 @@
 // Mapas prontos do simulador (?mapa=ponte). Desenho puro: o mesmo id dá sempre o mesmo mapa.
-export const W = 256, H = 144;
+import { W, H } from './percurso.js';
+
 const MUD = 1, SAND = 2, GRASS = 3, THORNS = 4; // tipos de chão, no formato de App.set_ground
 const EMPTY = 0, WALL = 1, FOOD = 23; // formato de App.set_map: 3 + unidades por célula (20, como o pincel)
 
@@ -111,6 +112,13 @@ const EQUAL = { evaporation: 0.995, deposit: 0.005, sensor_angle: 0.6, sensor_di
 // Trilha que dura e formiga que quase não vagueia: sem isto, a trilha dos caminhos longos evapora antes de firmar.
 const LONG = { formigas: 1500, evaporation: 0.999, deposit: 0.002, turn: 0.5, noise: 0.05 };
 
+/** Um bloco com dois caminhos até a comida: o curto, reto, e o longo, que desce até a linha `y`. */
+const detour = (y) => (m) => {
+  rect(m, 70, 0, 185, 143);
+  for (const [x0, y0, x1, y1] of [[70, 50, 185, 67], [70, 50, 87, y], [168, 50, 185, y], [70, y - 17, 185, y]]) rect(m, x0, y0, x1, y1, EMPTY);
+  disc(m, 212, 72, 8);
+};
+
 /** Dois corredores iguais, em cima e embaixo de um bloco, levam à comida. */
 const twoWays = (m) => {
   rect(m, 60, 0, 195, 143);
@@ -123,14 +131,7 @@ export const MAPS = {
   ponte: {
     name: 'Ponte dupla', nests: [[28, 72]], set: { formigas: 1500 },
     hint: 'Um caminho curto e um longo levam à mesma comida. No começo elas usam os dois; veja a trilha se concentrar no curto.',
-    draw(m) {
-      rect(m, 70, 0, 185, 143);
-      rect(m, 70, 50, 185, 67, EMPTY);
-      rect(m, 70, 50, 87, 136, EMPTY);
-      rect(m, 168, 50, 185, 136, EMPTY);
-      rect(m, 70, 119, 185, 136, EMPTY);
-      disc(m, 212, 72, 8);
-    },
+    draw: detour(136),
   },
   labirinto: {
     name: 'Labirinto simples', nests: [[26, 24]], set: { formigas: 1500 },
@@ -220,14 +221,7 @@ export const MAPS = {
   atalho: {
     name: 'Atalho de lama', nests: [[28, 72]], set: { formigas: 1500 },
     hint: 'O caminho curto tem lama, que atrasa a formiga três vezes; o longo é seco. Veja por qual a trilha se firma.',
-    draw(m) {
-      rect(m, 70, 0, 185, 143);
-      rect(m, 70, 50, 185, 67, EMPTY);
-      rect(m, 70, 50, 87, 124, EMPTY);
-      rect(m, 168, 50, 185, 124, EMPTY);
-      rect(m, 70, 107, 185, 124, EMPTY);
-      disc(m, 212, 72, 8);
-    },
+    draw: detour(124),
     ground(m) { rect(m, 88, 50, 167, 67, MUD); },
   },
   areia: {
@@ -364,7 +358,7 @@ export function buildMap(id) {
 }
 
 /** Chão do mapa (0 é o comum), no formato de App.set_ground. */
-export function buildGround(id) {
+function buildGround(id) {
   const m = new Uint8Array(W * H);
   MAPS[id].ground?.(m);
   return m;

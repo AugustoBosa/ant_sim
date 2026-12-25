@@ -1,7 +1,8 @@
 // Testes dos mapas prontos (só o desenho, sem WASM): node --test tests-web/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAPS, buildMap, W, H } from '../web/mapas.js';
+import { MAPS, buildMap } from '../web/mapas.js';
+import { W, H } from '../web/percurso.js';
 
 /** Células que uma formiga alcança a partir do ninho: 8 vizinhos, sem cruzar entre duas paredes. */
 function reach(map, [x0, y0]) {

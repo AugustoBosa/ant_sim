@@ -4,11 +4,13 @@
 // disputam comida e o `sin`/`cos`/`exp` da placa mudam os detalhes. Tudo que não é simular (pincéis, ninhos,
 // lupa, vias, chuva) é do Rust: ver `createSim`.
 // Códigos de célula, como em `App::cells`: 0 vazio, 1 parede, 3 + n comida, 0x10000 + c ninho da colônia c.
-const W = 256, H = 144, SCALE = 4, MAX_COLONIES = 4;
+import { W, H } from './percurso.js';
+
+const SCALE = 4, MAX_COLONIES = 4;
 /** Máximo de formigas somando as colônias. Cabe em 20 bits (ver NEAR_SHADER). */
 export const SLOTS = 1_000_000;
 /** Vagas lidas para a maquete 3D. As colônias se alternam nas vagas: é uma amostra justa. */
-export const SAMPLE = 20_000;
+const SAMPLE = 20_000;
 const FOOD_CODE = 23, DEAD = 255, RESERVE_TICKS = 3000, MAX_FOOD_CODE = 255, COUNTERS = 2048;
 // `Ant.carrying` são bits: 0 leva comida, 1 é soldado, 2 paridade do último tick em que andou (ver `main`).
 // `counters` (u32, 4 por item): 0 coletada, 4 contagem do tick, 8 nascimentos pedidos, 12 mortes por fome
@@ -40,6 +42,10 @@ fn hash32(x0: u32) -> u32 {
   var x = x0;
   x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu;
   return x ^ (x >> 16u);
+}
+fn rnd(id: u32, k: u32) -> f32 {
+  let h = hash32(P.seed ^ hash32(P.tick ^ hash32(id ^ hash32(k + 0x5bd1e995u))));
+  return f32(h >> 8u) / 16777216.0;
 }
 const PI = 3.14159265358979;
 const TAU = 6.28318530717959;
@@ -82,10 +88,6 @@ var<private> blocked: bool;
 @group(0) @binding(7) var<storage, read_write> counters: array<atomic<u32>>;
 @group(0) @binding(9) var<storage, read_write> occ: array<atomic<u32>>;
 
-fn rnd(id: u32, k: u32) -> f32 {
-  let h = hash32(P.seed ^ hash32(P.tick ^ hash32(id ^ hash32(k + 0x5bd1e995u))));
-  return f32(h >> 8u) / 16777216.0;
-}
 fn idx(x: f32, y: f32) -> i32 {
   if (x < 0.0 || y < 0.0 || x >= f32(P.w) || y >= f32(P.h)) { return -1; }
   return i32(y) * i32(P.w) + i32(x);
@@ -417,10 +419,6 @@ struct Fighter { x: f32, y: f32, dir: f32, carrying: u32, age: u32, id: u32, dri
 @group(0) @binding(7) var<storage, read_write> counters: array<atomic<u32>>;
 @group(0) @binding(9) var<storage, read_write> occ: array<atomic<u32>>;
 
-fn rnd(id: u32, k: u32) -> f32 {
-  let h = hash32(P.seed ^ hash32(P.tick ^ hash32(id ^ hash32(k + 0x5bd1e995u))));
-  return f32(h >> 8u) / 16777216.0;
-}
 fn aggression(n: u32, colony: u32) -> f32 { return cols[colony].aggr * select(1.0, 2.0, (ants[n].carrying & 2u) != 0u); }
 fn cell_of(n: u32) -> u32 { return u32(ants[n].y) * P.w + u32(ants[n].x); }
 @compute @workgroup_size(64)
@@ -689,7 +687,6 @@ export async function loadGpu(canvas, App) {
   return {
     lost: device.lost,
     with_colonies: (seed, ants, colonies) => createSim({ device, ctx, passes, App }, seed, ants, colonies),
-    free: () => device.destroy(),
   };
 }
 

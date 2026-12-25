@@ -1,8 +1,8 @@
-import { course, overprint, viaLength, viaImage, dist } from './percurso.js';
+import { course, overprint, viaLength, viaImage, dist, W, H } from './percurso.js';
 import { isDark } from './site.js';
 import { readPreset, presetUrl, diff, PARAMS, SWITCHES } from './preset.js';
-import { mountHelp } from './ajuda.js';
-import { MAPS, startMap, W, H } from './mapas.js';
+import { mountHelp, token } from './ajuda.js';
+import { MAPS, startMap } from './mapas.js';
 import { PROFILES, startProfile } from './perfis.js';
 import { drawRain } from './chuva.js';
 import { createDrawing } from './desenho.js';
@@ -13,6 +13,7 @@ import { locale, tr, translate } from './idioma.js';
 import { loadGpu, SLOTS } from './gpu.js';
 import { createGuard, LEAST, measure } from './capacidade.js';
 import { prefs, still } from './acesso.js';
+import { recall, remember } from './memoria.js';
 
 const $ = (id) => document.getElementById(id);
 const params = [...document.querySelectorAll('[data-param]')];
@@ -43,16 +44,17 @@ const suggested = () => (gpu ? 100000 / Number($('colonias').value) : MAPS[$('ma
 const autoAnts = () => Math.min(suggested(), fitsEach());
 function saveFits(m, n) {
   fits[m] = n;
-  try { sessionStorage.setItem(`ant_sim.capacidade.${m}`, n); } catch { /* sem storage: mede de novo na próxima página */ }
+  remember(`ant_sim.capacidade.${m}`, n, 'sessionStorage');
 }
 /** Mede o aparelho com a `Engine` do modo `m` (ou usa a medida desta visita). */
 async function findFits(m, Engine) {
-  try { fits[m] ??= Number(sessionStorage.getItem(`ant_sim.capacidade.${m}`)) || undefined; } catch { /* idem */ }
+  fits[m] ??= Number(recall(`ant_sim.capacidade.${m}`, 'sessionStorage')) || undefined;
   if (fits[m]) return;
+  const k = m === 'gpu' ? 1 : 4; // no modo normal cada colônia vai só até 5.000
   let sim;
   try {
     saveFits(m, await measure(async (n, fresh) => {
-      if (fresh) { sim?.free(); sim = Engine.with_colonies(1, n, 1); sim.step(20); await sim.sync?.(); }
+      if (fresh) { sim?.free(); sim = Engine.with_colonies(1, n / k, k); sim.step(20); await sim.sync?.(); }
       const start = performance.now();
       sim.step(1);
       if (sim.sync) { sim.draw(); await sim.sync(); } else sim.render();
@@ -120,20 +122,20 @@ for (const el of document.querySelectorAll('input[type=range]')) {
 const announce = (text) => { $('anuncio').textContent = text + ($('anuncio').textContent === text ? ' ' : ''); };
 
 // Legenda do rodapé liga/desliga cada camada da sobreimpressão; a escolha fica salva.
-const layers = { legs: true, fights: true, ...JSON.parse(localStorage.getItem('camadas') || '{}') };
+const layers = { legs: true, fights: true, ...JSON.parse(recall('camadas')) };
 for (const b of document.querySelectorAll('[data-layer]')) {
   b.setAttribute('aria-pressed', layers[b.dataset.layer]);
   b.onclick = () => {
     layers[b.dataset.layer] = !layers[b.dataset.layer];
     b.setAttribute('aria-pressed', layers[b.dataset.layer]);
-    localStorage.setItem('camadas', JSON.stringify(layers));
+    remember('camadas', JSON.stringify(layers));
     dispatchEvent(new Event('camadas'));
   };
 }
 
 // Colunas recolhidas: a escolha fica salva. Em tela cheia as duas somem, mas os botões ainda as abrem.
 const bars = { esq: ['Recolher a coluna da esquerda', 'Mostrar a coluna da esquerda'], dir: ['Recolher a coluna da direita', 'Mostrar a coluna da direita'] };
-const saved = JSON.parse(localStorage.getItem('barras') || '{}');
+const saved = JSON.parse(recall('barras')) ?? {};
 function showBar(k, on) {
   document.body.classList.toggle(`sem-${k}`, !on);
   const b = $(`ver-${k}`);
@@ -149,7 +151,7 @@ for (const k in bars) {
     showBar(k, on);
     if (isFull()) return;
     saved[k] = on;
-    localStorage.setItem('barras', JSON.stringify(saved));
+    remember('barras', JSON.stringify(saved));
   };
 }
 function setFull(on) {
@@ -177,7 +179,7 @@ addEventListener('idioma', relabel);
 relabel();
 
 addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('comparar').open || e.target.matches('select, input[type=number]')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('comparar').open || e.target.matches('select')) return;
   if (e.key.toLowerCase() === 'f') $('cheia').click();
   if (e.key.toLowerCase() === 'l') $('ver-lupa').click();
   if (e.key === '3') $('ver-3d').click();
@@ -274,8 +276,8 @@ function start(App) {
   $('um-tick').onclick = () => { if (!paused) $('pausa').click(); advance(1, performance.now()); };
   function lens() {
     if (!lensOn()) return;
-    const a = watched === null ? null : read(app.inspect(watched)), css = getComputedStyle(document.documentElement), color = (k) => css.getPropertyValue(k).trim();
-    const colors = { focus: color('--purple'), wall: color('--fight'), paper: color('--row'), body: color('--ink') };
+    const a = watched === null ? null : read(app.inspect(watched));
+    const colors = { focus: token('--purple'), wall: token('--fight'), paper: token('--row'), body: token('--ink') };
     drawFocus($('foco').getContext('2d'), a, colors);
     $('lupa-nome').textContent = watched === null ? tr('Lupa') : tr('Formiga {n}', { n: watched + 1 });
     for (const id of ['lupa-meta', 'leituras', 'arvore', 'um-tick']) $(id).hidden = !a;
@@ -414,7 +416,7 @@ function start(App) {
     setAnts($('auto').checked ? autoAnts() : Math.min(ants, mostAnts()));
     reset();
   }
-  $('gpu').onclick = async () => { await useGpu(!gpu); announce(tr(gpu ? 'Modo GPU ligado. Simulação reiniciada.' : 'Modo GPU desligado. Simulação reiniciada.')); };
+  $('gpu').onclick = async () => { const was = gpu; await useGpu(!was); if (gpu !== was) announce(tr(gpu ? 'Modo GPU ligado. Simulação reiniciada.' : 'Modo GPU desligado. Simulação reiniciada.')); };
 
   function setParam(el) {
     const c = Math.max(opened, 0);
@@ -426,9 +428,7 @@ function start(App) {
   let lastX, lastY;
   function paint(e, from) {
     if (!from) app.begin_stroke();
-    const box = canvas.getBoundingClientRect();
-    const x = Math.floor((e.clientX - box.left) * canvas.width / box.width);
-    const y = Math.floor((e.clientY - box.top) * canvas.height / box.height);
+    const [x, y] = cell(e).map(Math.floor);
     const [x0, y0] = from ? [lastX, lastY] : [x, y], land = (brush() === 0 || shapes(brush())) && app.heights();
     // Preenche a linha desde o último ponto, para um arraste rápido não deixar buracos.
     const steps = Math.max(Math.abs(x - x0), Math.abs(y - y0), 1);
@@ -459,17 +459,19 @@ function start(App) {
     n = 0;
   };
   canvas.addEventListener('pointerdown', (e) => {
+    if (e.button || !e.isPrimary) return; // botão direito ou segundo dedo
     if (lensOn()) { pick(...cell(e), 8); return; }
     canvas.setPointerCapture(e.pointerId);
     grab = nestAt(e);
     if (grab >= 0) { canvas.style.cursor = 'grabbing'; moveNest(e); } else paint(e, false);
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (!e.isPrimary) return;
     if (lensOn()) { canvas.style.cursor = 'zoom-in'; return; }
     if (e.buttons & 1) { if (grab >= 0) moveNest(e); else paint(e, true); }
     else canvas.style.cursor = nestAt(e) >= 0 ? 'grab' : '';
   });
-  canvas.addEventListener('pointerup', () => { grab = -1; canvas.style.cursor = ''; });
+  for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, (e) => { if (e.isPrimary) { grab = -1; canvas.style.cursor = ''; } });
   // Teclado: com o mapa em foco, as setas movem uma mira e o Enter faz o que o clique faria ali.
   const aim = [W / 2, H / 2];
   let line = false; // Shift + setas seguidas são uma pincelada só
@@ -596,11 +598,11 @@ function start(App) {
     const at = app.nests();
     const id = c.nests.map((n) => [...Array(at.length / 2).keys()].reduce((a, b) => (Math.hypot(n.x - at[2 * b], n.y - at[2 * b + 1]) < Math.hypot(n.x - at[2 * a], n.y - at[2 * a + 1]) ? b : a)));
     $('over').innerHTML = overprint(c, layers);
-    const routes = layers.legs ? app.routes() : null;
-    vias.clearRect(0, 0, 256, 144);
-    if (routes) vias.putImageData(new ImageData(viaImage(routes, rgb(getComputedStyle(document.documentElement).getPropertyValue('--purple').trim())), 256, 144), 0, 0);
+    const routes = app.routes();
+    vias.clearRect(0, 0, W, H);
+    if (layers.legs) vias.putImageData(new ImageData(viaImage(routes, rgb(token('--purple'))), W, H), 0, 0);
     $('st-legs').innerHTML = c.legs.length ? c.legs.map(([nest, f], i) => {
-      const v = viaLength(routes ?? app.routes(), nest, f);
+      const v = viaLength(routes, nest, f);
       return row(`${swatch(id[i])}${tr('reta')} <b>${fmt(dist(nest, f))}</b>`,
         v ? tr('via {n} · força {f}', { n: fmt(v.len), f: fmt(v.strength, 2) }) : tr('sem via ainda'));
     }).join('') : `<p><span>${tr('Sem percurso: pinte comida.')}</span></p>`;
@@ -614,7 +616,7 @@ function start(App) {
     if (clean && !marks.length) return;
     clean = !marks.length;
     lutas.clearRect(0, 0, 1024, 576);
-    lutas.strokeStyle = lutas.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fight');
+    lutas.strokeStyle = lutas.fillStyle = token('--fight');
     lutas.lineWidth = 3;
     for (const [i, t] of marks) {
       const age = (now - t) / FIGHT_MS, x = (i % 256 + 0.5) * 4, y = (Math.floor(i / 256) + 0.5) * 4;
@@ -644,7 +646,7 @@ function start(App) {
   const flat = new OffscreenCanvas(W, H), paper = new OffscreenCanvas(W * 4, H * 4);
   function drawModel() {
     flat.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(app.render_ground()), W, H), 0, 0);
-    const c = paper.getContext('2d'), css = getComputedStyle(document.documentElement), color = (k) => rgb(css.getPropertyValue(k).trim()).map((v) => v / 255);
+    const c = paper.getContext('2d'), color = (k) => rgb(token(k)).map((v) => v / 255);
     c.imageSmoothingEnabled = false;
     for (const layer of [flat, $('vias'), $('lutas'), $('foco')]) c.drawImage(layer, 0, 0, paper.width, paper.height);
     model.draw({

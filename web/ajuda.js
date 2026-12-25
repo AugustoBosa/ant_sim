@@ -3,7 +3,8 @@
 import { locale, t, tr } from './idioma.js';
 import { prefs, still } from './acesso.js';
 
-const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+/** Lê uma cor do CSS (tokens do tema atual), para canvas. */
+export const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const TAU = Math.PI * 2;
 
 // Formiga esquemática: três segmentos e antenas, apontando para `a`.
@@ -183,22 +184,33 @@ export const HELP = {
   },
 };
 
-export const inkColors = () => ({
-  ink: css('--ink'), ink2: css('--ink-2'), rule: css('--rule'), paper: css('--paper'),
-  blue: css('--blue'), brown: css('--brown'), green: css('--green'), purple: css('--purple'),
+const inkColors = () => ({
+  ink: token('--ink'), ink2: token('--ink-2'), rule: token('--rule'), paper: token('--paper'),
+  blue: token('--blue'), brown: token('--brown'), green: token('--green'), purple: token('--purple'),
 });
 
 // Anima um diagrama num canvas enquanto `alive()` for verdadeiro.
-export function animate(canvas, draw, alive) {
+function animate(canvas, draw, alive) {
   const c = canvas.getContext('2d'), t0 = performance.now();
   (function frame(now) {
     if (!alive()) return;
     const dpr = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
-    if (canvas.width !== w * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+    if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
     draw(c, w, h, still() ? 2 : (now - t0) / 1000, inkColors());
     requestAnimationFrame(frame);
   })(t0);
+}
+
+/** Anima os diagramas `[data-diagram]` da página, cada um só enquanto está visível. */
+export function animateVisible() {
+  for (const cv of document.querySelectorAll('[data-diagram]')) {
+    let on = false;
+    new IntersectionObserver(([e]) => {
+      const was = on; on = e.isIntersecting;
+      if (on && !was) animate(cv, HELP[cv.dataset.diagram].diagram, () => on);
+    }).observe(cv);
+  }
 }
 
 const fmt = (v, d = 0) => Number(v).toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -208,8 +220,6 @@ function mini(App, cfg, value) {
   const a = cfg.duel ? App.with_colonies(1, 300, 2) : new App(1, cfg.param === 'ants' ? value : 400);
   if (cfg.duel) a.paint(128, 72, 8, 2); else a.paint(192, 36, 6, 2);
   if (cfg.param !== 'ants') a.set_param(cfg.param, value);
-  a.set_dark(document.documentElement.dataset.theme === 'dark');
-  a.set_cvd(prefs.cores);
   a.step(250);
   return a;
 }
@@ -223,18 +233,18 @@ export function mountHelp(App) {
     const btn = document.createElement('button');
     Object.assign(btn, { className: 'help', textContent: '?', type: 'button' });
     btn.setAttribute('popovertarget', id);
-        field.querySelector('output').after(btn);
+    field.querySelector('output').after(btn);
 
     const pop = document.createElement('div');
     Object.assign(pop, { id, className: 'pop' });
     pop.setAttribute('popover', '');
     pop.setAttribute('role', 'dialog');
     const fill = () => {
-    const title = t(`help.${key}.title`, h.title), unit = h.unit && tr(h.unit);
-    btn.setAttribute('aria-label', `${tr('Ajuda')}: ${title}`);
-    pop.setAttribute('aria-label', title);
-    const range = `${fmt(h.low, h.digits)} × ${fmt(h.high, h.digits)}${unit ? ` ${unit}` : ''}`;
-    pop.innerHTML = `<header><h3>${title}</h3><button class="close" popovertarget="${id}" popovertargetaction="hide" aria-label="${tr('Fechar')}"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 3 10 10M13 3 3 13"/></svg></button></header>
+      const title = t(`help.${key}.title`, h.title), unit = h.unit && tr(h.unit);
+      btn.setAttribute('aria-label', `${tr('Ajuda')}: ${title}`);
+      pop.setAttribute('aria-label', title);
+      const range = `${fmt(h.low, h.digits)} × ${fmt(h.high, h.digits)}${unit ? ` ${unit}` : ''}`;
+      pop.innerHTML = `<header><h3>${title}</h3><button class="close" popovertarget="${id}" popovertargetaction="hide" aria-label="${tr('Fechar')}"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 3 10 10M13 3 3 13"/></svg></button></header>
       <p>${t(`help.${key}.text`, h.text)}</p>
       <h4>${tr('Como funciona')}</h4><canvas class="diagram" aria-label="${tr('Diagrama animado')}: ${title}"></canvas>
       ${h.compare ? `<h4>${tr('Na simulação real')}: ${range}</h4><div class="pair">
@@ -259,6 +269,7 @@ export function mountHelp(App) {
         apps.forEach((a, i) => {
           if (!still()) a.step(2);
           a.set_dark(document.documentElement.dataset.theme === 'dark');
+          a.set_cvd(prefs.cores);
           ctxs[i].putImageData(new ImageData(new Uint8ClampedArray(a.render()), 256, 144), 0, 0);
         });
         requestAnimationFrame(frame);

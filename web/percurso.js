@@ -19,7 +19,7 @@ function blobs(map, test, min, value = () => 0) {
         if (j !== false && !seen[j] && test(map[j])) { seen[j] = 1; stack.push(j); }
       }
     }
-    if (n >= min) out.push({ x: sx / n + 0.5, y: sy / n + 0.5, r: Math.max(x1 - x0, y1 - y0) / 2 + 3, n, left: sum });
+    if (n >= min) out.push({ x: sx / n + 0.5, y: sy / n + 0.5, r: Math.max(x1 - x0, y1 - y0) / 2 + 3, left: sum });
   }
   return out;
 }

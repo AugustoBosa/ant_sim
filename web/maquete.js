@@ -1,7 +1,8 @@
 // Maquete 3D do mapa, em WebGL2 puro. Só desenha: lê o mapa, o relevo e as formigas, não muda a simulação.
 // Uma célula vale 1 nos três eixos; x vai para a direita, z para baixo no mapa e y para cima.
-import { drops } from './chuva.js';
-import { W, H } from './mapas.js';
+import { drops, FALL } from './chuva.js';
+import { tr } from './idioma.js';
+import { W, H } from './percurso.js';
 
 const WALL = 4, BASE = 5, STEPS = 8; // altura da parede, base abaixo do ponto mais baixo e unidades de altura por célula
 const FOV = 0.6, TAU = 2 * Math.PI;
@@ -102,7 +103,7 @@ const EACH = 10; // números por objeto
 /** Liga a maquete a um canvas. Lança erro se o navegador não tem WebGL2. */
 export function createModel(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: true });
-  if (!gl) throw new Error('este navegador não tem WebGL2');
+  if (!gl) throw new Error(tr('este navegador não tem WebGL2'));
   const program = (src) => {
     const p = gl.createProgram();
     src.forEach((code, k) => { const s = gl.createShader(k ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(p, s); });
@@ -169,7 +170,7 @@ export function createModel(canvas) {
         body.push(x, z, y, dir, s, s, s, ...colors.ants[k & 3]);
         if (k & 4) load.push(x + Math.cos(dir) * 1.4, z + 0.25, y + Math.sin(dir) * 1.4, 0, 1, 1, 1, ...colors.food);
       }
-      if (rain) for (const d of drops(clock)) if (d.phase < 0.55) food.push(d.x * W, (1 - d.phase / 0.55) * 70, d.y * H, 0, 0.35, 5 * rain, 0.35, ...colors.rain);
+      if (rain) for (const d of drops(clock)) if (d.phase < FALL) food.push(d.x * W, (1 - d.phase / FALL) * 70, d.y * H, 0, 0.35, 5 * rain, 0.35, ...colors.rain);
       gl.viewport(0, 0, w, h);
       gl.clearColor(...colors.sky, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

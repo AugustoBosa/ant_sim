@@ -1,4 +1,4 @@
-import { W, H } from './mapas.js';
+import { W, H } from './percurso.js';
 
 // O que o usuário pintou, por célula, para refazer depois de "Reiniciar". Guarda o resultado das
 // pinceladas, não cada uma: o tamanho é fixo por mais que se desenhe.

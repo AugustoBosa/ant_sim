@@ -169,12 +169,7 @@ pub struct App {
 impl App {
     #[wasm_bindgen(constructor)]
     pub fn new(seed: u32, ants: u32) -> App {
-        App {
-            sim: Sim::new(seed as u64, ants as usize),
-            dark: false,
-            cvd: false,
-            view: 0,
-        }
+        App::with_colonies(seed, ants, 1)
     }
 
     /// Troca a paleta do render entre o mapa claro e o noturno; não afeta a simulação.
@@ -282,14 +277,6 @@ impl App {
 
     pub fn routes(&self) -> Vec<u8> {
         self.sim.routes()
-    }
-
-    pub fn store_of(&self, colony: u32) -> f32 {
-        self.sim.store_of(colony as usize)
-    }
-
-    pub fn carrying_of(&self, colony: u32) -> u32 {
-        self.sim.carrying_of(colony as usize) as u32
     }
 
     pub fn set_map(&mut self, map: &[u8]) {
@@ -503,10 +490,6 @@ impl App {
             drift: f32::from_bits(drift),
             soldier: flags & 2 != 0,
         });
-    }
-
-    pub fn curve(&mut self, ticks: u32, every: u32) -> Vec<u32> {
-        self.sim.curve(ticks, every)
     }
 
     /// Imagem RGBA de W x H.
