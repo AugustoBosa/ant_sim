@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
 </head>
@@ -17,7 +18,7 @@
     <h1><a href="./">ant_sim</a></h1>
     <button class="theme" data-theme-toggle aria-label="Mapa noturno"><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 12.5A7 7 0 0 1 7.5 4a7 7 0 1 0 8.5 8.5z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4"/></svg></button>
   </div>
-  <nav class="nav" aria-label="Páginas"><a href="./">Início</a><a href="sim.html" aria-current="page">Simulação</a><a href="guia.html">Guia</a></nav>
+  <nav class="nav" aria-label="Páginas"><a href="./">Início</a><a href="sim.html" aria-current="page">Simulação</a><a href="guia.html">Guia</a><a href="gpu.html" title="Laboratório GPU">GPU</a></nav>
   <p class="status num" id="info" aria-live="off">carregando…</p>
   <div class="panel" id="p-sim">
     <section>
@@ -36,6 +37,7 @@
         <label title="O sensor alcança a metade"><input type="radio" name="pincel" value="5"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 18V9M11 18V4M17 18V9M8 18v-5M14 18v-5"/></svg>Mato</label>
         <label title="A formiga pode morrer ali"><input type="radio" name="pincel" value="6"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 4 5 5m0-5L3 9m11-5 5 5m0-5-5 5M8.5 13l5 5m0-5-5 5"/></svg>Espinho</label>
         <label title="Subir é lento, descer é rápido"><input type="radio" name="pincel" value="7"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 17c5 0 5-11 9-11s4 11 9 11"/></svg>Morro</label>
+        <label title="Rebaixa morros e cava vales"><input type="radio" name="pincel" value="8"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5c5 0 5 11 9 11s4-11 9-11"/></svg>Vale</label>
       </div>
       <div class="field linha" data-help="raio"><label for="raio">Tamanho</label><input id="raio" type="range" min="0" max="10" value="3"><output for="raio" class="num">3</output></div>
     </section>
@@ -96,6 +98,10 @@
     <svg id="over" class="over" viewBox="0 0 256 144" aria-hidden="true"></svg>
   </div>
   <p class="aviso baixo" id="aviso-3d" hidden>Arraste gira · roda ou pinça aproxima · Shift ou dois dedos deslocam · para pintar, volte ao 2D</p>
+  <div class="seg abas" role="radiogroup" aria-label="Configurações">
+    <label><input type="radio" name="aba" id="aba-mundo" checked>Mapa e pincel</label>
+    <label><input type="radio" name="aba" id="aba-ajustes">Comportamento</label>
+  </div>
   <p id="erro" role="alert"></p>
   <p class="sr" id="anuncio" role="status"></p>
 </main>

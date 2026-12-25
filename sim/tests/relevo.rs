@@ -2,9 +2,9 @@
 use ant_sim::*;
 
 /// Rampa que sobe `per_cell` unidades de altura por célula para a direita, de x = 60 em diante.
-fn ramp(per_cell: usize) -> Vec<u8> {
+fn ramp(per_cell: usize) -> Vec<i16> {
     (0..W * H)
-        .map(|i| ((i % W).saturating_sub(60) * per_cell).min(200) as u8)
+        .map(|i| ((i % W).saturating_sub(60) * per_cell).min(200) as i16)
         .collect()
 }
 
@@ -79,4 +79,34 @@ fn relevo_e_deterministico_e_entra_no_hash() {
     };
     assert_eq!(run(true), run(true));
     assert_ne!(run(true), run(false));
+}
+
+#[test]
+fn vale_e_o_contrario_do_morro() {
+    let mut s = Sim::new(1, 0);
+    let paint = |s: &mut Sim, brush| {
+        s.begin_stroke();
+        s.paint(200, 40, 5, brush);
+    };
+    let at = |s: &Sim, x: usize| s.heights()[40 * W + x];
+    // Sobre um morro igual, desfaz; de novo no mesmo lugar, cava abaixo do chão.
+    paint(&mut s, Brush::Hill);
+    let top = at(&s, 200);
+    paint(&mut s, Brush::Valley);
+    assert!(s.heights().iter().all(|&h| h == 0));
+    paint(&mut s, Brush::Valley);
+    assert_eq!(at(&s, 200), -top);
+    // Arrastar não acumula: vale o relevo do começo da pincelada.
+    s.paint(200, 40, 5, Brush::Valley);
+    assert_eq!(at(&s, 200), -top);
+    // Um morro dentro do vale sobe a partir do fundo, sem degrau na beirada.
+    paint(&mut s, Brush::Hill);
+    assert!(s.heights().iter().all(|&h| h == 0));
+    // Muitas pinceladas param no limite, e a borracha devolve o chão plano.
+    for _ in 0..20 {
+        paint(&mut s, Brush::Valley);
+    }
+    assert_eq!(at(&s, 200), -200);
+    s.paint(200, 40, 20, Brush::Erase);
+    assert!(s.heights().iter().all(|&h| h == 0));
 }

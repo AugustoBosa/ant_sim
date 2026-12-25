@@ -15,6 +15,13 @@ test('malha: chão plano, base na borda e parede com quatro lados', () => {
   assert.equal(terrain(map, v).length, plain + 6 * 6 * 8);
 });
 
+test('vale: a base da maquete fica abaixo do fundo', () => {
+  const deep = new Int16Array(W * H).fill(-200), mesh = terrain(flat, corners(deep, []));
+  let low = 0;
+  for (let i = 1; i < mesh.length; i += 8) low = Math.min(low, mesh[i]);
+  assert.equal(low, -30);
+});
+
 test('altura: acompanha o relevo e a cúpula do ninho', () => {
   const v = corners(buildRelief('morro'), [196, 72]);
   assert.ok(Math.abs(heightAt(v, 60.5, 72.5) - 22) < 0.2);

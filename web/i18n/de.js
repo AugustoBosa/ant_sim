@@ -32,6 +32,7 @@ export default {
   'pincel.d6': 'Hohes Gras', 'pincel.d6d': 'Auf einer Graszelle reicht der Sensor nur halb so weit (mindestens 2 Zellen). Die Ameise braucht länger, um Spur und Futter zu finden.',
   'pincel.d7': 'Dornen', 'pincel.d7d': 'In jedem Tick darauf stirbt die Ameise mit 0,2 % Wahrscheinlichkeit. Eine tote Ameise wird zu Futter, zusammen mit dem, das sie trug.',
   'pincel.d9': 'Hügel', 'pincel.d9d': 'Hebt das Gelände an. Bergauf geht es langsam (halbe oder ein Drittel der Geschwindigkeit, je nach Steigung), bergab schnell. Wiederholtes Malen macht den Hügel nicht höher; der Radierer ebnet ihn ein. Auf der flachen Karte zeigen Höhenlinien die Höhe.',
+  'pincel.d10': 'Tal', 'pincel.d10d': 'Das Gegenteil des Hügels. Senkt Hügel ab und gräbt auf ebenem Boden ein Tal. Jeder neue Strich gräbt etwas tiefer; ein Strich gleicher Größe macht einen Hügel rückgängig. Hinunter geht es schnell, hinaus langsam. Auf der flachen Karte sind Täler dunkler.',
   'pincel.d3': 'Radierer', 'pincel.d3d': 'Löscht Futter, Wände und jedes Gelände. Nester löscht er nicht.',
   'pincel.cap': 'Live: alle paar Sekunden erscheint ein neuer Futterhaufen, und die Ameisen finden ihn.',
 

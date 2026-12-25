@@ -115,6 +115,24 @@ const DARK_CVD: Palette = Palette {
     ..DARK
 };
 
+fn colors(dark: bool, cvd: bool) -> &'static Palette {
+    match (dark, cvd) {
+        (false, false) => &LIGHT,
+        (true, false) => &DARK,
+        (false, true) => &LIGHT_CVD,
+        (true, true) => &DARK_CVD,
+    }
+}
+
+/// Força do rastro de casa quando aparece junto com o de comida.
+fn home_weight(dark: bool) -> f32 {
+    if dark {
+        0.6
+    } else {
+        0.35
+    }
+}
+
 fn mix(base: [f32; 3], to: [f32; 3], a: f32) -> [f32; 3] {
     let a = a.clamp(0.0, 1.0);
     [0, 1, 2].map(|k| base[k] + (to[k] - base[k]) * a)
@@ -187,16 +205,22 @@ impl App {
         }
     }
 
-    /// Pincel: 0 borracha, 1 parede, 2 comida, 3 lama, 4 areia, 5 mato, 6 espinhos, 7 morro.
+    /// Pincel: 0 borracha, 1 parede, 2 comida, 3 lama, 4 areia, 5 mato, 6 espinhos, 7 morro, 8 vale.
     pub fn paint(&mut self, x: i32, y: i32, r: i32, brush: u8) {
         let brush = match brush {
             1 => Brush::Wall,
             2 => Brush::Food,
             3..=6 => Brush::Ground(brush - 2),
             7 => Brush::Hill,
+            8 => Brush::Valley,
             _ => Brush::Erase,
         };
         self.sim.paint(x, y, r, brush);
+    }
+
+    /// Começa uma pincelada: chamar ao apertar o botão, antes de `paint`. Só importa para morro e vale.
+    pub fn begin_stroke(&mut self) {
+        self.sim.begin_stroke();
     }
 
     pub fn set_param(&mut self, name: &str, value: f32) {
@@ -330,12 +354,12 @@ impl App {
         out
     }
 
-    /// Relevo, no mesmo formato W x H, em 1/8 de célula.
-    pub fn heights(&self) -> Vec<u8> {
+    /// Relevo, no mesmo formato W x H, em 1/8 de célula. Negativo é vale.
+    pub fn heights(&self) -> Vec<i16> {
         self.sim.heights().to_vec()
     }
 
-    pub fn set_heights(&mut self, heights: &[u8]) {
+    pub fn set_heights(&mut self, heights: &[i16]) {
         self.sim.set_heights(heights);
     }
 
@@ -348,7 +372,7 @@ impl App {
     }
 
     /// Chão com o relevo: sombra nas encostas viradas para longe da luz (alto, à esquerda) e uma
-    /// curva de nível a cada 3 células de altura.
+    /// curva de nível a cada 3 células de altura. Abaixo do nível, o chão também escurece.
     fn relief(&self, base: [f32; 3], i: usize, p: &Palette) -> [f32; 3] {
         let h = self.sim.heights();
         let at = |j: usize| h[j] as i32;
@@ -356,14 +380,34 @@ impl App {
             at(i - (!i.is_multiple_of(W)) as usize),
             at(if i < W { i } else { i - W }),
         );
-        if at(i) + left + up == 0 {
+        if (at(i), left, up) == (0, 0, 0) {
             return base;
         }
-        let level = |v: i32| v / (3 * STEPS as i32);
+        let level = |v: i32| v.div_euclid(3 * STEPS as i32);
         if level(at(i)) != level(left) || level(at(i)) != level(up) {
             return p.relief[0];
         }
+        let base = mix(base, p.relief[1], -at(i) as f32 / 800.0);
         mix(base, p.relief[1], (left + up - 2 * at(i)) as f32 / 40.0)
+    }
+
+    /// Cores do mapa para o laboratório GPU, 4 números cada (r, g, b de 0 a 255 e 0). Na ordem: papel (o
+    /// 4º número é a força do rastro de casa), chão (4 x fundo e traço), relevo (2), parede, comida, carga,
+    /// ninhos (4), rastros (4), formigas (4) e os dois rastros de uma colônia só.
+    pub fn palette(dark: bool, cvd: bool) -> Vec<f32> {
+        let p = colors(dark, cvd);
+        let bytes = |c: &[u8; 3]| c.map(|v| v as f32);
+        let mut all = vec![p.paper];
+        all.extend(p.ground.iter().flatten());
+        all.extend(p.relief);
+        all.extend([&p.wall, &p.food, &p.carry].map(bytes));
+        all.extend(p.nest.iter().map(bytes));
+        all.extend(p.trail);
+        all.extend(p.ant.iter().map(bytes));
+        all.extend(p.solo);
+        let mut out: Vec<f32> = all.iter().flat_map(|c| [c[0], c[1], c[2], 0.0]).collect();
+        out[3] = home_weight(dark);
+        out
     }
 
     pub fn curve(&mut self, ticks: u32, every: u32) -> Vec<u32> {
@@ -389,18 +433,12 @@ impl App {
             2 => (0.0, 1.0),
             _ => (0.0, 0.0),
         };
-        let p = match (self.dark, self.cvd) {
-            (false, false) => &LIGHT,
-            (true, false) => &DARK,
-            (false, true) => &LIGHT_CVD,
-            (true, true) => &DARK_CVD,
-        };
+        let p = colors(self.dark, self.cvd);
         // O rastro de casa cobre quase todo o mapa. Junto com o de comida fica mais fraco, para não
         // escondê-lo; sozinho usa a força toda. No papel escuro o mesmo peso aparece menos.
         let home_w = match (self.view, self.dark) {
             (2, _) => 2.0,
-            (_, true) => 0.6,
-            _ => 0.35,
+            (_, dark) => home_weight(dark),
         } * show_home;
         let mut px = Vec::with_capacity(W * H * 4);
         for i in 0..W * H {

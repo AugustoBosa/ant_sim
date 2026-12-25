@@ -100,13 +100,13 @@ Controles com raio de 6px. Sobreimpressão: só a linha tracejada do percurso, t
 
 ## Components
 - **Botão**: borda preta 1.5px sobre papel; primário em `overprint`. Desabilitado = 55% de opacidade.
-- **Pincel**: oito botões-rádio em duas linhas, com ícone desenhado; o ativo vira `overprint`.
+- **Pincel**: nove botões-rádio em duas linhas, com ícone desenhado; o ativo vira `overprint`.
 - **Segmentado** (Todos/Comida/Casa/Nenhum): o ativo fica preto.
 - **Card da colônia**: popover sobre a coluna da direita (284px; no celular, preso embaixo), com perfil e sliders de uma colônia. Abre pela lista em Comportamento ou pelo botão no placar.
 - **Comparar colônias**: `<dialog>` com caixas para escolher as colônias e uma tabela: uma coluna por colônia, barra na cor dela em cada ajuste. Linha igual em todas fica em `ink-2`. Acima, o gráfico da coleta: linhas de 2px na cor da colônia, com o nome no fim de cada uma, porque verde-água e ocre são próximas demais para depender só da cor.
 - **Slider**: `accent-color: overprint`, valor no `<output>` ao lado do rótulo.
 - **Ajuda (?)**: botão redondo roxo ao lado do valor de cada slider; abre um `popover` nativo com texto, diagrama animado do mecanismo e duas mini-simulações reais (valor baixo × alto).
-- **Colunas do simulador**: 312px de cada lado, sem rolagem a partir de 680px de altura. Esquerda monta o mundo (mapa, pincel, colônias, regras); direita é a execução (Pausar/velocidade, feromônios, comportamento, percursos, combates, escala). No celular ficam abaixo do mapa.
+- **Colunas do simulador**: 312px de cada lado, sem rolagem a partir de 680px de altura. Esquerda monta o mundo (mapa, pincel, colônias, regras); direita é a execução (Pausar/velocidade, feromônios, comportamento, percursos, combates, escala). No celular (até 900px) o cabeçalho vai no topo, o mapa fica preso à tela (até 45% da altura) e as colunas viram duas abas embaixo dele, uma por vez; deitado, as abas rolam ao lado do mapa.
 - **Cantos do mapa**: botões de 34px com ícone recolhem as colunas e abrem a tela cheia; ligado fica preto. Sem as duas colunas, vão para os lados e o mapa ganha altura.
 - **Chuva**: gotas e respingos na cor da água e chão mais escuro, num canvas sobre o mapa; aviso com a contagem acima dele. Parada na pausa e com movimento reduzido.
 - **Ação de seção** (Copiar link, Limpar desenho): texto sublinhado ao lado do título, sem ocupar altura.
@@ -117,7 +117,7 @@ Controles com raio de 6px. Sobreimpressão: só a linha tracejada do percurso, t
 - **Idioma e Acessibilidade**: dois `<details class="menu">` lado a lado, com bandeira e sigla e com o ícone de pessoa. Na barra do topo no início e no guia; no canto do mapa no simulador, onde continuam visíveis com as colunas recolhidas e em tela cheia.
 - **Modo daltônico** (`data-cores`): colônias `#0825ac #662d03 #36a1a1 #959519` e comida `#307c58` no claro; `#446da2 #9a5740 #36a0a6 #a39001` e `#4ee517` no escuro. As mesmas cores ficam em `sim/src/wasm.rs`, e `tests-web/acesso.test.mjs` confere a igualdade e a distância entre elas nas quatro visões. `data-contraste` e `data-movimento` seguem o sistema até a pessoa escolher.
 - **Perguntas frequentes**: seções em uma coluna, separadas por uma linha fina, sem cards.
-- **Relevo**: curva de nível marrom a cada 3 células de altura e sombra nas encostas viradas para longe da luz (alto, à esquerda).
+- **Relevo**: curva de nível marrom a cada 3 células de altura e sombra nas encostas viradas para longe da luz (alto, à esquerda). Abaixo do nível do chão, o fundo escurece com a profundidade.
 - **Maquete 3D**: a pintura do chão é a do mapa plano; fundo em `--row`, base em `--dash`, formigas na cor da colônia, soldado 1,5 vez maior. Os controles ficam escritos embaixo do mapa.
 - **Legenda**: Feromônios é um segmentado (Todos/Comida/Casa/Nenhum). Percursos é um botão `aria-pressed` com borda roxa; embaixo dele, a reta, a via e a força de cada percurso. Desligado fica riscado.
 - **Percurso**: reta ninho→comida tracejada; vias (células com `min(casa, comida)` alto, de `App.routes()`) em roxo translúcido num canvas sobre o mapa. Ambos são sobreimpressão.

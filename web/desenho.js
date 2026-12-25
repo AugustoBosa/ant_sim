@@ -2,10 +2,11 @@ import { W, H } from './mapas.js';
 
 // O que o usuário pintou, por célula, para refazer depois de "Reiniciar". Guarda o resultado das
 // pinceladas, não cada uma: o tamanho é fixo por mais que se desenhe.
-const ERASE = 0, WALL = 1, FOOD = 2, NONE = 255; // de 3 em diante: lama e outros tipos de chão
+const ERASE = 0, WALL = 1, FOOD = 2, NONE = 255, KEEP = -32768; // KEEP: a altura é a do mapa
+// de 3 em diante: lama e outros tipos de chão
 
 export function createDrawing() {
-  const top = new Uint8Array(W * H).fill(NONE), ground = new Uint8Array(W * H), height = new Int16Array(W * H).fill(-1); // height: -1 é o do mapa
+  const top = new Uint8Array(W * H).fill(NONE), ground = new Uint8Array(W * H), height = new Int16Array(W * H).fill(KEEP);
   const each = (paint, test, brush) => { for (let i = 0; i < W * H; i++) if (test(i)) paint(i % W, Math.floor(i / W), 0, brush); };
   return {
     empty: true,
@@ -33,7 +34,7 @@ export function createDrawing() {
     /** Registra o relevo que mudou entre `before` e `after` (App.heights). */
     raise(before, after) { this.empty = false; after.forEach((h, i) => { if (h !== before[i]) height[i] = h; }); },
     /** O relevo `h` do mapa com o que foi pintado por cima. */
-    relief: (h) => h.map((v, i) => (height[i] < 0 ? v : height[i])),
-    clear() { height.fill(-1); top.fill(NONE); ground.fill(0); this.empty = true; },
+    relief: (h) => h.map((v, i) => (height[i] === KEEP ? v : height[i])),
+    clear() { height.fill(KEEP); top.fill(NONE); ground.fill(0); this.empty = true; },
   };
 }

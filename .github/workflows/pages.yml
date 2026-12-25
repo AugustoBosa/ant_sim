@@ -15,6 +15,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Roda ao lado do build; o deploy espera os dois.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --manifest-path sim/Cargo.toml --check
+      - run: cargo clippy --manifest-path sim/Cargo.toml --all-targets -- -D warnings
+      - run: cargo test --manifest-path sim/Cargo.toml
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -23,7 +33,6 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: wasm-pack
-      - run: cargo test --manifest-path sim/Cargo.toml
       - run: wasm-pack build sim --target web --out-dir ../web/pkg
       - run: node --test tests-web/*.test.mjs
       - run: rm -f web/pkg/.gitignore
@@ -34,7 +43,7 @@ jobs:
           path: web
 
   deploy:
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

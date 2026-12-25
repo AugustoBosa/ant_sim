@@ -147,7 +147,7 @@ function start(App) {
   const drawing = createDrawing(); // o que o usuário pintou: refeito a cada "Reiniciar"
 
   const draw = (x, y, r, brush) => app.paint(x, y, r, brush);
-  const HILL = 7;
+  const HILL = 7, VALLEY = 8, shapes = (b) => b === HILL || b === VALLEY;
   const brush = () => Number(document.querySelector('[name=pincel]:checked').value);
   const view = () => Number(document.querySelector('[name=feromonio]:checked').value);
   const count = () => Number($('colonias').value);
@@ -174,10 +174,12 @@ function start(App) {
     $('lista').append(b);
     for (const el of [b, $('cfg' + c)]) { el.dataset.card = c; el.onclick = () => openCard(opened === c ? -1 : c); }
   }
+  /** No celular, rola até o mapa ficar preso no topo: o card abre logo abaixo dele. */
+  const showMap = () => scrollTo(0, Math.max(scrollY, $('sim').offsetTop));
   /** Abre o card da colônia `c`; -1 fecha. */
   function openCard(c) {
     const back = opened;
-    if (c >= 0) openLens(false);
+    if (c >= 0) { openLens(false); showMap(); }
     opened = c;
     $('card').togglePopover(c >= 0);
     showParams();
@@ -192,7 +194,7 @@ function start(App) {
   const lensOn = () => $('lupa').matches(':popover-open');
   function openLens(on) {
     if (on === lensOn()) return;
-    if (on) openCard(-1);
+    if (on) { openCard(-1); showMap(); }
     $('lupa').togglePopover(on);
     $('ver-lupa').setAttribute('aria-pressed', on);
     canvas.style.cursor = '';
@@ -332,16 +334,17 @@ function start(App) {
 
   let lastX, lastY;
   function paint(e, from) {
+    if (!from) app.begin_stroke();
     const box = canvas.getBoundingClientRect();
     const x = Math.floor((e.clientX - box.left) * canvas.width / box.width);
     const y = Math.floor((e.clientY - box.top) * canvas.height / box.height);
-    const [x0, y0] = from ? [lastX, lastY] : [x, y], land = [0, HILL].includes(brush()) && app.heights();
+    const [x0, y0] = from ? [lastX, lastY] : [x, y], land = (brush() === 0 || shapes(brush())) && app.heights();
     // Preenche a linha desde o último ponto, para um arraste rápido não deixar buracos.
     const steps = Math.max(Math.abs(x - x0), Math.abs(y - y0), 1);
     for (let i = 1; i <= steps; i++) {
       const at = [Math.round(x0 + (x - x0) * i / steps), Math.round(y0 + (y - y0) * i / steps), Number($('raio').value), brush()];
       draw(...at);
-      if (brush() !== HILL) drawing.mark(...at);
+      if (!shapes(brush())) drawing.mark(...at);
     }
     if (land) drawing.raise(land, app.heights());
     $('limpar').disabled = false;
@@ -378,6 +381,7 @@ function start(App) {
   canvas.addEventListener('pointerup', () => { grab = -1; canvas.style.cursor = ''; });
   // Teclado: com o mapa em foco, as setas movem uma mira e o Enter faz o que o clique faria ali.
   const aim = [W / 2, H / 2];
+  let line = false; // Shift + setas seguidas são uma pincelada só
   const atAim = () => { const b = canvas.getBoundingClientRect(); return { clientX: b.left + (aim[0] + 0.5) * b.width / W, clientY: b.top + (aim[1] + 0.5) * b.height / H }; };
   const showAim = () => { $('mira').style.left = `${100 * (aim[0] + 0.5) / W}%`; $('mira').style.top = `${100 * (aim[1] + 0.5) / H}%`; };
   const summary = () => [...Array(count()).keys()].map((c) => tr('{nome}: {entregue} de comida entregue, {vivas} formigas.', { nome: two() ? title(c) : tr('Colônia'), entregue: fmt(app.collected_by(c)), vivas: fmt(app.ants_of(c)) })).join(' ');
@@ -389,11 +393,14 @@ function start(App) {
     const [dx, dy] = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key] ?? [0, 0];
     if (dx || dy) {
       e.preventDefault();
-      if (e.shiftKey && grab < 0 && !lensOn()) paint(atAim(), false); // começo da linha
+      const paints = e.shiftKey && grab < 0 && !lensOn();
+      if (paints && !line) paint(atAim(), false);
+      line = paints;
       aim[0] = Math.min(W - 1, Math.max(0, aim[0] + dx)); aim[1] = Math.min(H - 1, Math.max(0, aim[1] + dy));
       showAim();
-      if (grab >= 0) moveNest(atAim()); else if (e.shiftKey && !lensOn()) paint(atAim(), true);
+      if (grab >= 0) moveNest(atAim()); else if (paints) paint(atAim(), true);
     } else if (e.key === 'Enter' && !e.repeat) {
+      line = false;
       if (lensOn()) { watched = app.ant_near(...aim, 300) ?? watched; yielded = false; const a = read(app.inspect(watched ?? 0)); if (a) announce(doing(a)); return; }
       if (grab >= 0) { grab = -1; announce(tr('Ninho solto.')); return; }
       grab = nestAt(atAim());

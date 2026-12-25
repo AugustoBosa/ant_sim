@@ -3,7 +3,7 @@
 import { drops } from './chuva.js';
 import { W, H } from './mapas.js';
 
-const WALL = 4, BASE = -5, STEPS = 8; // altura da parede, fundo da maquete e unidades de altura por célula
+const WALL = 4, BASE = 5, STEPS = 8; // altura da parede, base abaixo do ponto mais baixo e unidades de altura por célula
 const FOV = 0.6, TAU = 2 * Math.PI;
 
 /** Altura do chão nos cantos das células ((W + 1) x (H + 1)): média das células em volta, mais a cúpula dos ninhos. */
@@ -26,7 +26,7 @@ export function heightAt(v, x, y) {
 
 /** Malha do terreno: por vértice, posição (3), normal (3) e ponto na pintura do mapa (2; negativo é a base). */
 export function terrain(map, v) {
-  const out = [], at = (x, y) => v[y * (W + 1) + x], wall = (x, y) => map[y * W + x] === 1;
+  const out = [], bottom = v.reduce((a, b) => Math.min(a, b), 0) - BASE, at = (x, y) => v[y * (W + 1) + x], wall = (x, y) => map[y * W + x] === 1;
   const quad = (p, n, uv) => { for (const k of [0, 1, 2, 0, 2, 3]) out.push(...p[k], ...(n[k] ?? n[0]), ...(uv[k] ?? uv[0])); };
   const up = (x, y) => [at(Math.max(0, x - 1), y) - at(Math.min(W, x + 1), y), 2, at(x, Math.max(0, y - 1)) - at(x, Math.min(H, y + 1))];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -38,7 +38,7 @@ export function terrain(map, v) {
       const [bx, by] = ends[(k + 1) % 4], [dx, dy] = [[-1, 0], [0, 1], [1, 0], [0, -1]][k], nx = x + dx, ny = y + dy;
       const edge = nx < 0 || ny < 0 || nx >= W || ny >= H, side = (top, low, uv) => quad([[ax, at(ax, ay) + top, ay], [ax, low ?? at(ax, ay), ay], [bx, low ?? at(bx, by), by], [bx, at(bx, by) + top, by]], [[dx, 0, dy]], [uv]);
       if (lift && (edge || !wall(nx, ny))) side(lift, null, mid);
-      if (edge) side(0, BASE, [-1, -1]);
+      if (edge) side(0, bottom, [-1, -1]);
     });
   }
   return new Float32Array(out);

@@ -4,6 +4,7 @@ export default {
   // Comum
   'Início': ['Home', 'Inicio', 'Accueil', 'Start', 'Home'],
   'Simulação': ['Simulation', 'Simulación', 'Simulation', 'Simulation', 'Simulazione'],
+  'GPU': ['GPU', 'GPU', 'GPU', 'GPU', 'GPU'],
   'Guia': ['Guide', 'Guía', 'Guide', 'Anleitung', 'Guida'],
   'Páginas': ['Pages', 'Páginas', 'Pages', 'Seiten', 'Pagine'],
   'Mapa noturno': ['Night map', 'Mapa nocturno', 'Carte de nuit', 'Nachtkarte', 'Mappa notturna'],
@@ -90,6 +91,8 @@ export default {
   'A trilha some mais depressa': ['Trails fade faster', 'El rastro desaparece más rápido', 'La piste s’efface plus vite', 'Die Spur verfliegt schneller', 'La traccia svanisce prima'],
   'O sensor alcança a metade': ['Sensors reach half as far', 'El sensor alcanza la mitad', 'Le capteur porte deux fois moins loin', 'Der Sensor reicht nur halb so weit', 'Il sensore arriva a metà'],
   'A formiga pode morrer ali': ['Ants may die there', 'La hormiga puede morir ahí', 'La fourmi peut y mourir', 'Die Ameise kann dort sterben', 'La formica può morirci'],
+  'Vale': ['Valley', 'Valle', 'Vallée', 'Tal', 'Valle'],
+  'Rebaixa morros e cava vales': ['Lowers hills and digs valleys', 'Rebaja cerros y excava valles', 'Abaisse les collines et creuse des vallées', 'Senkt Hügel ab und gräbt Täler', 'Abbassa le colline e scava valli'],
   'Subir é lento, descer é rápido': ['Slow to climb, fast to go down', 'Subir es lento, bajar es rápido', 'Monter est lent, descendre est rapide', 'Aufwärts langsam, abwärts schnell', 'Salire è lento, scendere è veloce'],
   'Tamanho': ['Size', 'Tamaño', 'Taille', 'Größe', 'Misura'],
   'Colônias': ['Colonies', 'Colonias', 'Colonies', 'Kolonien', 'Colonie'],
@@ -258,7 +261,7 @@ export default {
   'deu passagem': ['gave way', 'cedió el paso', 'a cédé le passage', 'machte Platz', 'ha ceduto il passo'],
   'desce: 2 passos': ['downhill: 2 steps', 'baja: 2 pasos', 'descend : 2 pas', 'bergab: 2 Schritte', 'scende: 2 passi'],
   'Na lama: espera este tick.': ['On mud: waits this tick.', 'En el barro: espera este tick.', 'Dans la boue : attend ce tick.', 'Im Schlamm: wartet diesen Tick.', 'Nel fango: aspetta questo tick.'],
-  'Sobe o morro: espera este tick.': ['Climbing the hill: waits this tick.', 'Sube el cerro: espera este tick.', 'Monte la colline : attend ce tick.', 'Klettert den Hügel hoch: wartet diesen Tick.', 'Sale la collina: aspetta questo tick.'],
+  'Na subida: espera este tick.': ['Climbing: waits this tick.', 'En la subida: espera este tick.', 'En montée : attend ce tick.', 'Bergauf: wartet diesen Tick.', 'In salita: aspetta questo tick.'],
   'Soldado: volta para perto do ninho.': ['Soldier: heads back near the nest.', 'Soldado: vuelve cerca del nido.', 'Soldat : revient près du nid.', 'Soldat: kehrt in Nestnähe zurück.', 'Soldato: torna vicino al nido.'],
   'Soldado: patrulha perto do ninho.': ['Soldier: patrols near the nest.', 'Soldado: patrulla cerca del nido.', 'Soldat : patrouille près du nid.', 'Soldat: patrouilliert in Nestnähe.', 'Soldato: pattuglia vicino al nido.'],
   'Leva comida e já vê o ninho.': ['Carries food and already sees the nest.', 'Lleva comida y ya ve el nido.', 'Porte de la nourriture et voit déjà le nid.', 'Trägt Futter und sieht schon das Nest.', 'Porta cibo e vede già il nido.'],
@@ -348,4 +351,17 @@ export default {
   'As duas têm os mesmos ajustes, mas a azul mora no alto e sobe devagar com a comida. Veja a da planície levar mais.': ['Both have the same settings, but blue lives at the top and climbs slowly with its food. Watch the one on the plain bring more.', 'Las dos tienen los mismos ajustes, pero la azul vive en lo alto y sube despacio con la comida. Mira cómo la de la llanura lleva más.', 'Mêmes réglages, mais la bleue vit en haut et monte lentement chargée. Voyez celle de la plaine en rapporter plus.', 'Beide haben dieselben Einstellungen, aber Blau wohnt oben und steigt mit Futter langsam. Sieh, wie die in der Ebene mehr bringt.', 'Entrambe hanno le stesse impostazioni, ma la blu vive in alto e sale piano con il cibo. Guarda quella in pianura portarne di più.'],
   'Quatro cantos': ['Four corners', 'Cuatro esquinas', 'Quatre coins', 'Vier Ecken', 'Quattro angoli'],
   'Uma colônia em cada canto e a comida no centro, à mesma distância. Sem briga: suba a Agressividade de uma delas e compare.': ['One colony in each corner and the food in the center, at the same distance. No fighting: raise the Aggression of one and compare.', 'Una colonia en cada esquina y la comida en el centro, a la misma distancia. Sin peleas: sube la Agresividad de una y compara.', 'Une colonie dans chaque coin et la nourriture au centre, à la même distance. Sans combat : montez l’Agressivité de l’une et comparez.', 'In jeder Ecke eine Kolonie und das Futter in der Mitte, gleich weit entfernt. Kein Kampf: Erhöhe die Aggressivität einer Kolonie und vergleiche.', 'Una colonia in ogni angolo e il cibo al centro, alla stessa distanza. Senza lotta: alza l’Aggressività di una e confronta.'],
+  // Abas do simulador no celular
+  'Configurações': ['Settings', 'Ajustes', 'Réglages', 'Einstellungen', 'Impostazioni'],
+  'Mapa e pincel': ['Map and brush', 'Mapa y pincel', 'Carte et pinceau', 'Karte und Pinsel', 'Mappa e pennello'],
+  // Laboratório GPU
+  'Reiniciar': ['Restart', 'Reiniciar', 'Redémarrer', 'Neu starten', 'Riavvia'],
+  'Laboratório GPU': ['GPU lab', 'Laboratorio GPU', 'Laboratoire GPU', 'GPU-Labor', 'Laboratorio GPU'],
+  'ant_sim — laboratório GPU': ['ant_sim — GPU lab', 'ant_sim — laboratorio GPU', 'ant_sim — laboratoire GPU', 'ant_sim — GPU-Labor', 'ant_sim — laboratorio GPU'],
+  'As mesmas regras do simulador calculadas na placa de vídeo, para ver de mil a um milhão de formigas. O resultado muda um pouco a cada execução. Aqui não há soldados, lupa, maquete 3D nem mapas prontos: para isso, use o simulador.': ['The same rules as the simulator, computed on the graphics card, to watch from a thousand to a million ants. Results vary slightly on every run. There are no soldiers, magnifier, 3D model or ready-made maps here: use the simulator for those.', 'Las mismas reglas del simulador calculadas en la tarjeta gráfica, para ver de mil a un millón de hormigas. El resultado cambia un poco en cada ejecución. Aquí no hay soldados, lupa, maqueta 3D ni mapas listos: para eso, usa el simulador.', 'Les mêmes règles que le simulateur, calculées sur la carte graphique, pour observer de mille à un million de fourmis. Le résultat varie un peu à chaque exécution. Ici, pas de soldats, de loupe, de maquette 3D ni de cartes prêtes : pour cela, utilisez le simulateur.', 'Dieselben Regeln wie im Simulator, auf der Grafikkarte berechnet, für tausend bis eine Million Ameisen. Das Ergebnis ist bei jedem Lauf etwas anders. Soldaten, Lupe, 3D-Modell und fertige Karten gibt es hier nicht: Nutze dafür den Simulator.', 'Le stesse regole del simulatore calcolate sulla scheda video, per osservare da mille a un milione di formiche. Il risultato cambia un po’ a ogni esecuzione. Qui non ci sono soldati, lente, plastico 3D né mappe pronte: per quelli usa il simulatore.'],
+  'Este navegador não tem WebGPU.': ['This browser does not support WebGPU.', 'Este navegador no tiene WebGPU.', 'Ce navigateur ne prend pas en charge WebGPU.', 'Dieser Browser unterstützt WebGPU nicht.', 'Questo browser non supporta WebGPU.'],
+  'O simulador principal continua funcionando normalmente.': ['The main simulator still works normally.', 'El simulador principal sigue funcionando con normalidad.', 'Le simulateur principal fonctionne toujours normalement.', 'Der Hauptsimulator funktioniert weiterhin normal.', 'Il simulatore principale continua a funzionare normalmente.'],
+  'Comparar com a CPU': ['Compare with the CPU', 'Comparar con la CPU', 'Comparer avec le CPU', 'Mit der CPU vergleichen', 'Confronta con la CPU'],
+  'Rodando...': ['Running...', 'Ejecutando...', 'En cours...', 'Läuft...', 'In esecuzione...'],
+  'Comida entregue em {n} ticks': ['Food delivered in {n} ticks', 'Comida entregada en {n} ticks', 'Nourriture livrée en {n} ticks', 'Gelieferte Nahrung in {n} Ticks', 'Cibo consegnato in {n} tick'],
 };

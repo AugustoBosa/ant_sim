@@ -91,13 +91,14 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 312px minmax(0, 
 .hint { font-size: 13px; color: var(--ink-2); margin: -6px 0 0; }
 .hint:empty { display: none; }
 
-.brushes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.brushes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .brushes label { border: 1.5px solid var(--ink); border-radius: 6px; padding: 3px 1px 2px; display: flex; flex-direction: column; align-items: center; gap: 0; cursor: pointer; font: 600 14px var(--cond); line-height: 18px; transition: background-color 120ms ease-out; }
 .brushes label:hover { background: var(--open-2); }
 .brushes svg { width: 20px; height: 20px; }
 .brushes input, .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .brushes label:has(input:checked) { background: var(--purple); border-color: var(--purple); color: var(--on-accent); }
 .brushes label:has(input:focus-visible), .seg label:has(input:focus-visible) { outline: 3px solid var(--purple); outline-offset: 2px; }
+.seg.abas { display: none; } /* só no celular */
 .seg { display: flex; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; }
 .seg label { flex: 1; display: flex; gap: 6px; align-items: center; justify-content: center; padding: 5px 4px; cursor: pointer; font-weight: 500; }
 .seg label:hover { background: var(--open-2); }
@@ -353,26 +354,43 @@ body:has(.guide) { min-height: 100vh; display: flex; flex-direction: column; }
 @keyframes pane-in { from { opacity: 0; transform: translateY(6px); } }
 
 @media (max-width: 900px) {
-  .card { inset: auto 8px 8px 8px; width: auto; max-height: 62vh; }
+  /* Altura do mapa: cabe na largura e nunca passa de 45% da tela. O card aberto fica abaixo dele. */
+  body.sim { --mapa: min(56.25vw, 45vh); }
+  .card { inset: auto 8px 8px 8px; width: auto; max-height: calc(100vh - var(--mapa) - 70px); max-height: calc(100dvh - var(--mapa) - 70px); }
   .comparar { padding-inline: 14px; }
   .comparar table { --rot: 104px; --col: 82px; font-size: 13px; }
   .comparar th, .comparar td { padding: 4px 5px; }
   body.sim { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
-  .rail { grid-row: 4; }
-  .panel { overflow: visible; }
-  .sim .map { grid-row: 1; }
-  .map { padding: 12px; }
-  .canto { position: static; justify-self: end; margin-bottom: 8px; }
-  .canto.esq { position: absolute; top: 12px; left: 12px; }
-  #ver-esq, #ver-dir, body:not(.cheia) #pausa-mini { display: none; }
+  /* Cabeçalho no topo; o mapa fica preso à tela enquanto as configurações rolam por baixo dele. */
+  .rail { display: contents; }
+  .brand, .rail .nav { background: var(--open); }
+  .brand { grid-row: 1; padding: 10px 16px 0; }
+  .rail .nav { grid-row: 2; padding: 0 10px 6px; }
+  .status { grid-row: 5; padding: 8px 16px; }
+  .panel { grid-row: 6; overflow: visible; padding: 0 16px 8px; }
+  .sim .map { grid-row: 3; position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 2px solid var(--ink); }
+  .map { padding: 8px 12px; }
+  .canto { position: static; justify-self: end; margin-bottom: 6px; }
+  .canto.esq { position: absolute; top: 8px; left: 12px; }
+  .canto button, .canto .menu summary { height: 40px; min-width: 40px; }
+  .canto .lang summary span { display: none; }
+  #ver-esq, #ver-dir { display: none; }
+  body.sim:not(.cheia) #pausa-mini { display: inline-flex; }
+  .sim .abas { display: flex; width: 100%; margin-top: 8px; }
+  .abas label { padding: 8px 4px; }
+  .cheia .abas, body:has(#aba-mundo:checked) .legenda, body:has(#aba-ajustes:checked) .panel { display: none; }
+  /* Alvo maior para o dedo; na vertical, o arraste rola a página. */
+  .sim input[type=range] { height: 28px; touch-action: pan-y; }
   .sim .map { overflow: visible; }
   .cheia .rail, .cheia .legenda { display: none; }
   .aviso { position: static; order: 1; justify-self: start; margin-top: 6px; transform: none; }
   .aviso.baixo { position: static; margin-top: 6px; white-space: normal; text-align: center; }
   .frame, .sheet .frame { width: 100%; }
-  .legenda { grid-column: 1; grid-row: 2; overflow: visible; border-left: 0; border-top: 2px solid var(--ink); padding: 12px; }
+  .sim .frame { width: min(100%, calc(45vh * 16 / 9)); }
+  .cheia .frame { width: min(100%, calc((100vh - 70px) * 16 / 9)); }
+  .legenda { grid-column: 1; grid-row: 6; overflow: visible; border-left: 0; padding: 12px 16px; }
   .stats { flex-direction: row; flex-wrap: wrap; gap: 6px 18px; }
-  .score { grid-column: 1; grid-row: 3; gap: 16px; padding: 10px 16px; }
+  .score { grid-column: 1; grid-row: 4; border-top: 0; border-bottom: 1px solid var(--rule); gap: 8px 16px; padding: 8px 16px; }
   table { font-size: 14px; }
   th, td { padding: 6px 6px; }
   .top { padding: 10px 16px; gap: 8px; flex-wrap: wrap; }
@@ -394,6 +412,16 @@ body:has(.guide) { min-height: 100vh; display: flex; flex-direction: column; }
   .live { position: static; order: -1; margin-top: 0; }
   .split > div { order: 1; }
   .pair { grid-template-columns: 1fr; }
+}
+/* Celular deitado: mapa preso à esquerda, configurações rolando à direita. */
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+  body.sim { --mapa: 0px; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: repeat(5, auto) 1fr; }
+  .sim .map { grid-area: 1 / 1 / 7 / 2; align-self: start; height: 100vh; height: 100dvh; align-content: start; border-bottom: 0; border-right: 2px solid var(--ink); }
+  .brand, .rail .nav, .status, .panel, .legenda, .score { grid-column: 2; }
+  .sim .frame { width: min(100%, calc((100vh - 120px) * 16 / 9)); }
+  body.sim.cheia { grid-template-columns: 1fr; }
+  .cheia .score { display: none; }
+  .card { left: auto; width: 292px; }
 }
 [data-movimento] *, [data-movimento] *::before { transition: none !important; animation: none !important; }
 @media (forced-colors: active) { .sw, .barra .sw, .leituras i, .brushes label:has(input:checked), .seg label:has(input:checked), .canto button[aria-pressed=true] { forced-color-adjust: none; } }

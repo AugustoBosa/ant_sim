@@ -32,6 +32,7 @@ export default {
   'pincel.d6': 'Tall grass', 'pincel.d6d': 'On a grass cell the sensor reaches half as far (at least 2 cells). Ants take longer to find trails and food.',
   'pincel.d7': 'Thorns', 'pincel.d7d': 'On every tick spent there, an ant has a 0.2% chance of dying. A dead ant becomes food, along with any it carried.',
   'pincel.d9': 'Hill', 'pincel.d9d': 'Raises the terrain. Climbing is slow (half or a third of the speed, depending on the slope) and going down is fast. Painting the same spot again does not make the hill taller; the eraser flattens it. On the flat map, contour lines show the height.',
+  'pincel.d10': 'Valley', 'pincel.d10d': 'The opposite of the hill. It lowers hills and, on flat ground, digs a valley. Each new stroke digs a little deeper; one stroke of the same size undoes a hill. Going down is fast and getting out is slow. On the flat map, valleys look darker.',
   'pincel.d3': 'Eraser', 'pincel.d3d': 'Erases food, walls and any terrain. It does not erase nests.',
   'pincel.cap': 'Live: a new pile of food appears every few seconds, and the ants find it.',
 

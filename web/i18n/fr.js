@@ -32,6 +32,7 @@ export default {
   'pincel.d6': 'Hautes herbes', 'pincel.d6d': 'Sur une case d’herbe, le capteur porte moitié moins loin (2 cases au minimum). La fourmi met plus de temps à trouver piste et nourriture.',
   'pincel.d7': 'Épines', 'pincel.d7d': 'À chaque tick passé dessus, la fourmi a 0,2 % de risque de mourir. Celle qui meurt devient de la nourriture, avec celle qu’elle portait.',
   'pincel.d9': 'Colline', 'pincel.d9d': 'Élève le terrain. Monter est lent (la moitié ou un tiers de la vitesse, selon la pente) et descendre est rapide. Repasser au même endroit n’agrandit pas la colline ; la gomme l’aplanit. Sur la carte plane, les courbes de niveau montrent la hauteur.',
+  'pincel.d10': 'Vallée', 'pincel.d10d': 'Le contraire de la colline. Abaisse les collines et, sur terrain plat, creuse une vallée. Chaque nouveau trait creuse un peu plus ; un trait de même taille efface une colline. Descendre est rapide et ressortir est lent. Sur la carte plane, les vallées sont plus sombres.',
   'pincel.d3': 'Gomme', 'pincel.d3d': 'Efface la nourriture, les murs et tout terrain. N’efface pas les nids.',
   'pincel.cap': 'En direct : un nouveau tas de nourriture apparaît toutes les quelques secondes, et les fourmis le trouvent.',
 

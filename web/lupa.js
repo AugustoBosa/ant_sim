@@ -19,7 +19,7 @@ export function read(v) {
 
 /** O que ela está fazendo, em uma frase. */
 export function doing(a) {
-  if (a.course === 'stuck') return a.ground === 'na lama' ? tr('Na lama: espera este tick.') : tr('Sobe o morro: espera este tick.');
+  if (a.course === 'stuck') return a.ground === 'na lama' ? tr('Na lama: espera este tick.') : tr('Na subida: espera este tick.');
   if (a.soldier) return a.homing === 'used' ? tr('Soldado: volta para perto do ninho.') : tr('Soldado: patrulha perto do ninho.');
   const seen = a.sensors.some((s) => s.value === Infinity);
   if (a.carrying) {

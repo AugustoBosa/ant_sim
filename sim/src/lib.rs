@@ -99,6 +99,9 @@ pub enum Brush {
     Ground(u8),
     /// Morro arredondado, mais largo que o pincel. Só levanta: repetir no mesmo lugar não o aumenta.
     Hill,
+    /// Contrário do morro: rebaixa o que havia no começo da pincelada (ver `begin_stroke`). Tira altura de
+    /// um morro e, no chão plano, cava um vale.
+    Valley,
 }
 
 #[derive(Clone, Copy)]
@@ -277,8 +280,10 @@ pub struct Sim {
     cells: Vec<Cell>,
     /// Tipo de chão de cada célula, por baixo da comida.
     ground: Vec<u8>,
-    /// Altura de cada célula, em 1/`STEPS` de célula.
-    height: Vec<u8>,
+    /// Altura de cada célula, em 1/`STEPS` de célula. O chão plano é 0; um vale é negativo.
+    height: Vec<i16>,
+    /// `height` no começo da pincelada: arrastar o pincel não acumula altura.
+    stroke: Vec<i16>,
     /// Onde a comida foi posta: é ali que ela renasce.
     source: Vec<bool>,
     ants: Vec<Ant>,
@@ -334,6 +339,7 @@ impl Sim {
             cells,
             ground: vec![0; W * H],
             height: vec![0; W * H],
+            stroke: vec![0; W * H],
             source: vec![false; W * H],
             ants: Vec::new(),
             rng: Rng(seed),
@@ -468,26 +474,39 @@ impl Sim {
         }
     }
 
-    pub fn heights(&self) -> &[u8] {
+    pub fn heights(&self) -> &[i16] {
         &self.height
     }
 
     /// Troca o relevo do mapa. Ignora tamanho errado.
-    pub fn set_heights(&mut self, height: &[u8]) {
+    pub fn set_heights(&mut self, height: &[i16]) {
         if height.len() == W * H {
-            self.height = height.to_vec();
+            let max = HEIGHT_MAX as i16;
+            self.height = height.iter().map(|h| (*h).clamp(-max, max)).collect();
+            self.begin_stroke();
         }
     }
 
-    fn raise(&mut self, x: i32, y: i32, r: i32) {
+    /// Começa uma pincelada: morro e vale contam a altura a partir do relevo de agora.
+    pub fn begin_stroke(&mut self) {
+        self.stroke.clone_from(&self.height);
+    }
+
+    /// Morro (`up`) ou vale arredondado, com a mesma forma.
+    fn sculpt(&mut self, x: i32, y: i32, r: i32, up: bool) {
         let radius = 4.0 + 2.0 * r as f32;
         for py in 0..H {
             for px in 0..W {
                 let d = (px as f32 - x as f32).hypot(py as f32 - y as f32) / radius;
                 if d < 1.0 {
                     let h = radius * 0.375 * (1.0 + libm::cosf(d * PI)) * STEPS;
-                    let i = py * W + px;
-                    self.height[i] = self.height[i].max(h.min(HEIGHT_MAX) as u8);
+                    let (i, h) = (py * W + px, h.min(HEIGHT_MAX) as i16);
+                    let (now, start) = (self.height[i], self.stroke[i]);
+                    self.height[i] = if up {
+                        now.max(start.min(0) + h)
+                    } else {
+                        now.min((start - h).max(-(HEIGHT_MAX as i16)))
+                    };
                 }
             }
         }
@@ -610,8 +629,8 @@ impl Sim {
 
     pub fn paint(&mut self, x: i32, y: i32, r: i32, brush: Brush) {
         let r = r.clamp(0, 20);
-        if brush == Brush::Hill {
-            return self.raise(x, y, r);
+        if matches!(brush, Brush::Hill | Brush::Valley) {
+            return self.sculpt(x, y, r, brush == Brush::Hill);
         }
         for dy in -r..=r {
             for dx in -r..=r {
@@ -624,7 +643,7 @@ impl Sim {
                 }
                 let i = py as usize * W + px as usize;
                 if brush == Brush::Erase {
-                    self.height[i] = 0;
+                    (self.height[i], self.stroke[i]) = (0, 0);
                 }
                 if matches!(self.cells[i], Cell::Nest(_)) {
                     continue;
@@ -640,10 +659,10 @@ impl Sim {
                     }
                     Brush::Food => self.source[i] = true,
                     Brush::Erase => (self.ground[i], self.source[i]) = (0, false),
-                    Brush::Wall | Brush::Hill => {}
+                    Brush::Wall | Brush::Hill | Brush::Valley => {}
                 }
                 self.cells[i] = match brush {
-                    Brush::Erase | Brush::Ground(_) | Brush::Hill => Cell::Empty,
+                    Brush::Erase | Brush::Ground(_) | Brush::Hill | Brush::Valley => Cell::Empty,
                     Brush::Food => Cell::Food(FOOD_PER_CELL),
                     Brush::Wall => {
                         let occupied = self
@@ -1184,6 +1203,7 @@ impl Sim {
         }
         self.ground.fill(0);
         self.height.fill(0);
+        self.stroke.fill(0);
         self.source.fill(false);
         for (i, &v) in map.iter().enumerate() {
             if matches!(self.cells[i], Cell::Nest(_)) {
@@ -1317,8 +1337,8 @@ impl Sim {
                 Cell::Food(n) => 3 + n as u64,
             });
             let g = self.ground[i] as u64;
-            if self.height[i] > 0 {
-                mix((i as u64) << 8 | self.height[i] as u64);
+            if self.height[i] != 0 {
+                mix((i as u64) << 16 | self.height[i] as u16 as u64);
             }
             mix((g & 1) | (self.source[i] as u64) << 1 | (g >> 1) << 2);
         }

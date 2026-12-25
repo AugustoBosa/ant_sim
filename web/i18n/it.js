@@ -32,6 +32,7 @@ export default {
   'pincel.d6': 'Erba alta', 'pincel.d6d': 'Su una cella d’erba il sensore arriva a metà distanza (almeno 2 celle). La formica impiega di più a trovare pista e cibo.',
   'pincel.d7': 'Spine', 'pincel.d7d': 'A ogni tick lì sopra, la formica ha lo 0,2% di probabilità di morire. Chi muore diventa cibo, insieme a quello che portava.',
   'pincel.d9': 'Collina', 'pincel.d9d': 'Alza il terreno. Salire è lento (metà o un terzo della velocità, secondo la pendenza) e scendere è rapido. Ripassare nello stesso punto non alza la collina; la gomma la spiana. Sulla mappa piatta le curve di livello mostrano l’altezza.',
+  'pincel.d10': 'Valle', 'pincel.d10d': 'Il contrario della collina. Abbassa le colline e, sul terreno piano, scava una valle. Ogni nuovo tratto scava un po’ di più; un tratto della stessa dimensione annulla una collina. Scendere è rapido e uscire è lento. Sulla mappa piatta le valli appaiono più scure.',
   'pincel.d3': 'Gomma', 'pincel.d3d': 'Cancella cibo, muri e qualsiasi terreno. Non cancella i nidi.',
   'pincel.cap': 'Dal vivo: ogni pochi secondi compare un nuovo mucchio di cibo, e le formiche lo trovano.',
 

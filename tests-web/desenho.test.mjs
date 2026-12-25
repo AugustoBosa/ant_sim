@@ -43,11 +43,11 @@ test('chuva: gotas espalhadas pelo mapa e iguais no mesmo instante', () => {
 });
 
 test('relevo pintado volta depois de Reiniciar, por cima do relevo do mapa', () => {
-  const d = createDrawing(), before = new Uint8Array(256 * 144).fill(10), after = before.slice();
-  after[5] = 80; after[6] = 0; // um morro e um trecho aplainado
+  const d = createDrawing(), before = new Int16Array(256 * 144).fill(10), after = before.slice();
+  after[5] = 80; after[6] = 0; after[7] = -1; // um morro, um trecho aplainado e um vale
   d.raise(before, after);
   assert.equal(d.empty, false);
-  assert.deepEqual([...d.relief(before.slice()).slice(4, 8)], [10, 80, 0, 10]);
+  assert.deepEqual([...d.relief(before.slice()).slice(4, 8)], [10, 80, 0, -1]);
   d.clear();
   assert.deepEqual(d.relief(before), before);
 });

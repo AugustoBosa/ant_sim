@@ -32,6 +32,7 @@ export default {
   'pincel.d6': 'Hierba alta', 'pincel.d6d': 'En una celda con hierba, el sensor alcanza la mitad (2 celdas como mínimo). La hormiga tarda más en hallar rastro y comida.',
   'pincel.d7': 'Espinas', 'pincel.d7d': 'En cada tick sobre ellas, la hormiga tiene un 0,2% de probabilidad de morir. La que muere se convierte en comida, junto con la que llevaba.',
   'pincel.d9': 'Cerro', 'pincel.d9d': 'Eleva el terreno. Subir es lento (la mitad o un tercio de la velocidad, según la pendiente) y bajar es rápido. Repetir en el mismo sitio no aumenta el cerro; la goma lo aplana. En el mapa plano, las curvas de nivel muestran la altura.',
+  'pincel.d10': 'Valle', 'pincel.d10d': 'Lo contrario del cerro. Rebaja cerros y, en terreno plano, excava un valle. Cada trazo nuevo excava un poco más; un trazo del mismo tamaño deshace un cerro. Bajar es rápido y salir es lento. En el mapa plano, los valles se ven más oscuros.',
   'pincel.d3': 'Goma', 'pincel.d3d': 'Borra comida, paredes y cualquier terreno. No borra los nidos.',
   'pincel.cap': 'En vivo: cada pocos segundos aparece un montón de comida nuevo, y las hormigas lo encuentran.',
 
