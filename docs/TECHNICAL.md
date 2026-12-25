@@ -54,6 +54,14 @@ Every push to `main` checks formatting and clippy, runs the Rust and JS tests, b
 
 Stack: Rust compiled to WebAssembly (`wasm-bindgen`), plain JavaScript, canvas, no framework and no server.
 
+## Project status
+
+Finished on December 25, 2026. The site stays online. Ideas for the future, with no schedule:
+
+- Test on real phones (so far, only emulated screens).
+- Bring GPU mode collisions closer to normal mode (colonies currently deliver 75% to 93% there).
+- Review of the translations by native speakers.
+
 ## License
 
 [MIT](../LICENSE)

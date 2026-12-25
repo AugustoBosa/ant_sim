@@ -54,6 +54,14 @@ Cada push na `main` confere formatação e clippy, roda os testes Rust e JS, com
 
 Stack: Rust compilado para WebAssembly (`wasm-bindgen`), JavaScript puro, canvas, sem framework e sem servidor.
 
+## Situação do projeto
+
+Concluído em 25/12/2026. O site continua no ar. Ideias para o futuro, sem previsão:
+
+- Testar em celulares de verdade (até aqui, só em telas emuladas).
+- Aproximar a colisão do modo GPU da do modo normal (hoje as colônias entregam de 75% a 93%).
+- Revisão das traduções por falantes nativos.
+
 ## Licença
 
 [MIT](../LICENSE)
