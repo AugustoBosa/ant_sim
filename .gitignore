@@ -6,8 +6,17 @@ __pycache__/
 .claude/settings.local.json
 sim/target/
 web/pkg/
-Docs/
+/docs/*
+!/docs/TECHNICAL*.md
+!/docs/img/
 .claude/
 graphify-out/
 .impeccable/
 web/mocks/
+
+# interno (não publicar)
+CLAUDE.md
+AGENTS.md
+DESIGN.md
+PRODUCT.md
+.graphifyignore
