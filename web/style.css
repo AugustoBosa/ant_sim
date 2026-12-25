@@ -83,7 +83,8 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 312px minmax(0, 
 .field:not(:has(input[type=range])) { grid-template-columns: 1fr auto; }
 .duo { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
 .duo .field { grid-template-columns: auto minmax(0, 1fr); }
-.duo input { min-width: 0; width: 100%; }
+#gpu[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+#gpu:disabled { cursor: progress; }
 .duo select { width: auto; }
 .checks { display: grid; grid-template-columns: auto auto; gap: 10px 12px; }
 .checks .check { gap: 8px; }
@@ -202,6 +203,7 @@ body:not(.sem-dir):not(.cheia) #pausa-mini { display: none; }
 .over path { fill: none; stroke: var(--purple); stroke-width: 0.9; stroke-linejoin: round; }
 .over path.leg { stroke-dasharray: 2.5 1.8; }
 .frame .vias { position: absolute; inset: 0; outline: 0; pointer-events: none; }
+.frame .vias[hidden] { display: none; }
 .tools .primary { padding-inline: 10px; }
 .tools { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 .vel { display: flex; align-items: center; gap: 6px; font-weight: 500; }
@@ -424,6 +426,6 @@ body:has(.guide) { min-height: 100vh; display: flex; flex-direction: column; }
   .card { left: auto; width: 292px; }
 }
 [data-movimento] *, [data-movimento] *::before { transition: none !important; animation: none !important; }
-@media (forced-colors: active) { .sw, .barra .sw, .leituras i, .brushes label:has(input:checked), .seg label:has(input:checked), .canto button[aria-pressed=true] { forced-color-adjust: none; } }
+@media (forced-colors: active) { .sw, .barra .sw, .leituras i, .brushes label:has(input:checked), .seg label:has(input:checked), .canto button[aria-pressed=true], #gpu[aria-pressed=true] { forced-color-adjust: none; } }
 /* Cinco regras em duas linhas: a coluna não pode rolar. */
 .checks { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 6px; }

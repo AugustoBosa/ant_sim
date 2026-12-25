@@ -15,7 +15,7 @@
 <body>
 <header class="top">
   <a class="logo" href="./">ant_sim</a>
-  <nav class="nav" aria-label="Páginas"><a href="./" data-t="nav.home">Início</a><a href="sim.html" data-t="nav.sim">Simulação</a><a href="guia.html" aria-current="page" data-t="nav.guide">Guia</a><a href="gpu.html">GPU</a></nav>
+  <nav class="nav" aria-label="Páginas"><a href="./" data-t="nav.home">Início</a><a href="sim.html" data-t="nav.sim">Simulação</a><a href="guia.html" aria-current="page" data-t="nav.guide">Guia</a></nav>
   <details class="menu lang">
     <summary></summary>
     <ul></ul>
@@ -96,14 +96,14 @@
       <div class="split">
         <div>
           <dl>
-            <div><dt data-t="col.d1">Seed</dt><dd data-t="col.d1d">O número que alimenta o sorteio. Mesma seed com os mesmos ajustes e o mesmo desenho dá sempre o mesmo resultado.</dd></div>
             <div><dt data-t="col.d2">Colônias</dt><dd data-t="col.d2d">De 1 a 4. Com 1, o ninho fica no centro; com mais, as colônias (azul, laranja, verde-água e ocre) disputam a mesma comida.</dd></div>
+            <div><dt data-t="col.d1">Usar GPU</dt><dd data-t="col.d1d">Roda a simulação na placa de vídeo, com até 1 milhão de formigas no total. Todos os ajustes e ferramentas funcionam do mesmo jeito. Ligar ou desligar recomeça a simulação. Precisa de um navegador com WebGPU.</dd></div>
             <div><dt data-t="col.d5">Colisão entre formigas</dt><dd data-t="col.d5d">Com a opção ligada, só cabe uma formiga por célula. Quem leva comida tem prioridade: a vazia da mesma colônia abre caminho para o lado ou, sem espaço, troca de lugar com ela. As demais desviam sem mudar de rumo ou esperam. Perto do ninho (raio de 10 células) elas podem se sobrepor, para a entrada não virar uma muralha.</dd></div>
             <div><dt data-t="col.d3">Crescimento</dt><dd data-t="col.d3d">Comida entregue vira formigas novas. Sem comida, a reserva acaba e as formigas morrem; a colônia pode ser extinta. Cada formiga morta vira uma porção de comida no chão, que qualquer colônia pode recolher.</dd></div>
             <div><dt data-t="col.d6">Comida renasce</dt><dd data-t="col.d6d">A comida volta aos poucos onde foi posta, até o tamanho original.</dd></div>
             <div><dt data-t="col.d7">Chuva</dt><dd data-t="col.d7d">A cada 1.500 ticks chove por 300 ticks. A chuva lava os feromônios, e as formigas precisam refazer as trilhas. O aviso acima do mapa conta quantos ticks faltam.</dd></div>
             <div><dt data-t="col.d8">Soldados</dt><dd data-t="col.d8d">Cada morte em combate aumenta o alarme da colônia. Com o alarme alto, até 30% das formigas viram soldados ao passar pelo ninho: não pegam comida, patrulham a até 40 células dele e atacam com o dobro da agressividade. Sem combate, o alarme cai e elas voltam a buscar comida. Só faz efeito com duas ou mais colônias e Agressividade acima de 0.</dd></div>
-            <div><dt data-t="col.d4">Reiniciar com estes valores</dt><dd data-t="col.d4d">Recomeça do zero com a seed, as colônias e as formigas escolhidas. Os outros ajustes valem na hora, sem reiniciar. O que você pintou fica; <b>Limpar desenho</b> apaga.</dd></div>
+            <div><dt data-t="col.d4">Reiniciar com estes valores</dt><dd data-t="col.d4d">Recomeça do zero com as colônias e as formigas escolhidas. Os outros ajustes valem na hora, sem reiniciar. O que você pintou fica; <b>Limpar desenho</b> apaga.</dd></div>
           </dl>
           <div data-help-list="formigas"></div>
         </div>
@@ -146,7 +146,7 @@
             <li data-t="t1.3">Pinte um segundo monte de comida do outro lado do ninho e veja uma segunda trilha surgir.</li>
             <li data-t="t1.4">Apague o primeiro monte com a borracha: a trilha antiga some aos poucos.</li>
           </ol>
-          <a class="btn primary" href="sim.html?colonias=1&amp;seed=1" data-t="open">Abrir no simulador</a>
+          <a class="btn primary" href="sim.html?colonias=1" data-t="open">Abrir no simulador</a>
         </div>
         <figure class="live" data-scene="t1"><canvas width="256" height="144"></canvas><figcaption data-t="t1.cap">Ao vivo: a trilha se forma do zero e recomeça a cada ciclo.</figcaption></figure>
       </div>
@@ -191,7 +191,7 @@
       <h2 data-t="faq.h">Perguntas frequentes</h2>
       <div class="faq">
         <section><h3 data-t="faq.q1">Como as formigas acham comida sem mapa?</h3><p data-t="faq.a1">Cada formiga só cheira o feromônio à frente, vira para onde cheira mais e deixa o seu rastro. Quem acha comida volta deixando feromônio de comida; quem segue esse cheiro chega lá e reforça a trilha. Rotas curtas são reforçadas mais vezes antes de evaporar, por isso vencem.</p></section>
-        <section><h3 data-t="faq.q2">O que é a seed e por que o resultado se repete?</h3><p data-t="faq.a2">Toda a aleatoriedade da simulação vem de um sorteio que começa na seed. Com a mesma seed, os mesmos ajustes e o mesmo desenho, o resultado é idêntico. Assim dá para repetir e comparar.</p></section>
+        <section><h3 data-t="faq.q2">Quantas formigas dá para usar?</h3><p data-t="faq.a2">Até 5.000 por colônia no modo normal. Com <b>Usar GPU</b> ligado, até 1 milhão no total: quanto mais formigas, mais devagar, conforme a sua placa de vídeo. Com tantas formigas a comida acaba depressa: pinte mais ou ligue <b>Comida renasce</b>.</p></section>
         <section><h3 data-t="faq.q3">Por que minha colônia foi extinta?</h3><p data-t="faq.a3">Com crescimento ligado, cada formiga consome a reserva da colônia. Se a comida entregue não cobre esse consumo, as formigas morrem. Brigar muito (agressividade alta) acelera isso.</p></section>
         <section><h3 data-t="faq.q5">O que são a linha e as faixas roxas?</h3><p data-t="faq.a5">A linha tracejada é a reta de cada ninho até a comida mais próxima: serve de referência. As faixas são as vias que as formigas criaram. Para esconder as duas, clique em <b>Percursos</b> na legenda.</p></section>
         <section><h3 data-t="faq.q6">Por que algumas formigas andam em círculos?</h3><p data-t="faq.a6">Sem comida, a formiga só segue o cheiro do feromônio de comida. Se a trilha piora à frente, ela dá meia-volta; se não há trilha nenhuma, ela explora com mais giro aleatório até achar uma. Por isso quem procura comida vagueia bastante. Com comida, ela segue o feromônio de casa: o feromônio sempre tem prioridade. Só quando não cheira nenhum (ou quando a viagem passa de 100 ticks, sinal de que está presa em círculos) ela usa o vetor do ninho, como formigas reais (integração de caminho), até achar trilha de novo. Esse rumo acumula erro quanto mais ela anda; atrás de uma parede ele é ignorado e ela contorna explorando. Para ver o efeito, mude o slider <b>Erro do rumo ao ninho</b>: ele só pesa onde a trilha de casa some.</p></section>
@@ -202,7 +202,7 @@
 </div>
 
 <footer class="page-foot">
-  <span data-t="foot">ant_sim · simulação determinística em Rust + WebAssembly</span>
+  <span data-t="foot">ant_sim · simulação em Rust + WebAssembly</span>
   <a href="https://github.com/AugustoBosa/ant_sim" data-t="foot.gh">Código no GitHub</a>
 </footer>
 <script type="module" src="guia.js"></script>

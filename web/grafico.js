@@ -10,9 +10,9 @@ export function createHistory(colonies) {
   return {
     lines,
     get every() { return every; },
-    /** Chamar a cada tick; `of(c)` é o total entregue pela colônia. */
+    /** Chamar a cada tick (com GPU, a cada poucos); `of(c)` é o total entregue pela colônia. */
     add(tick, of) {
-      if (tick % every) return;
+      if (tick < lines[0].length * every) return;
       lines.forEach((l, c) => l.push(of(c)));
       if (lines[0].length <= MAX) return;
       every *= 2;

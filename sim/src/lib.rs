@@ -397,7 +397,13 @@ impl Sim {
             self.spawn(colony);
         }
         let c = &mut self.colonies[colony];
-        c.store = c.store.min(n as f32 * c.params.upkeep * RESERVE_TICKS);
+        let target = n as f32 * c.params.upkeep * RESERVE_TICKS;
+        // Antes do primeiro tick a colônia está nascendo: começa com a reserva-alvo, como em `with_colonies`.
+        c.store = if self.tick == 0 {
+            target
+        } else {
+            c.store.min(target)
+        };
     }
 
     /// Liga ou desliga o crescimento: comida entregue vira formigas, e a fome mata.

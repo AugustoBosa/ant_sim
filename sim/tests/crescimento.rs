@@ -69,3 +69,15 @@ fn determinismo_com_crescimento() {
     assert_eq!(hash(5), hash(5));
     assert_ne!(hash(5), hash(6));
 }
+
+// Os mapas prontos criam a simulação vazia e só depois põem as formigas.
+#[test]
+fn formigas_postas_antes_do_primeiro_tick_nao_passam_fome() {
+    let mut s = Sim::with_colonies(1, 0, 1);
+    s.set_colony_ants(0, 200);
+    s.set_growth(true);
+    for _ in 0..20 {
+        s.step();
+    }
+    assert_eq!(s.ants_of(0), 200);
+}

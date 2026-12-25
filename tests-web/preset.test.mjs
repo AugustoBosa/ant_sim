@@ -13,23 +13,23 @@ test('readPreset: clima', () => {
 });
 
 test('readPreset: números conhecidos, crescimento', () => {
-  assert.deepEqual(readPreset('?seed=7&colonias=2&noise=0.4&crescimento=1'),
-    { seed: 7, colonias: 2, noise: 0.4, crescimento: true });
+  assert.deepEqual(readPreset('?gpu=1&colonias=2&noise=0.4&crescimento=1'),
+    { gpu: 1, colonias: 2, noise: 0.4, crescimento: true });
 });
 
 test('readPreset: ignora chaves desconhecidas e valores não numéricos', () => {
-  assert.deepEqual(readPreset('?seed=abc&foo=1&turn=&crescimento=0'), { crescimento: false });
+  assert.deepEqual(readPreset('?vel=abc&foo=1&seed=3&turn=&crescimento=0'), { crescimento: false });
 });
 
 test('presetUrl: ida e volta', () => {
-  const p = { seed: 3, colonias: 2, crescimento: true };
+  const p = { vel: 3, colonias: 2, crescimento: true };
   assert.deepEqual(readPreset(presetUrl(p).split('?')[1]), p);
 });
 
 test('readPreset: mapa pronto, só com id conhecido', () => {
   assert.deepEqual(readPreset('?mapa=ponte'), { mapa: 'ponte' });
   for (const q of ['?mapa=xyz', '?mapa=', '?mapa=toString']) assert.deepEqual(readPreset(q), {});
-  assert.deepEqual(readPreset(presetUrl({ mapa: 'ponte', seed: 2 }).split('?')[1]), { seed: 2, mapa: 'ponte' });
+  assert.deepEqual(readPreset(presetUrl({ mapa: 'ponte', vel: 2 }).split('?')[1]), { vel: 2, mapa: 'ponte' });
 });
 
 test('readPreset: posição dos ninhos', () => {
@@ -39,7 +39,7 @@ test('readPreset: posição dos ninhos', () => {
 });
 
 test('diff: o link só leva o que muda, inclusive opção desligada', () => {
-  const p = diff({ seed: 1, vel: 2, chuva: false, noise: 0.15, mapa: 'ponte' }, { seed: 1, vel: 0.5, chuva: true, noise: 0.15 });
-  assert.deepEqual(p, { vel: 2, chuva: false, mapa: 'ponte' });
-  assert.deepEqual(readPreset(presetUrl(p).split('?')[1]), p);
+  const p = diff({ gpu: true, vel: 2, chuva: false, noise: 0.15, mapa: 'ponte' }, { gpu: false, vel: 0.5, chuva: true, noise: 0.15 });
+  assert.deepEqual(p, { gpu: true, vel: 2, chuva: false, mapa: 'ponte' });
+  assert.deepEqual(readPreset(presetUrl(p).split('?')[1]), { ...p, gpu: 1 });
 });

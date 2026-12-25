@@ -111,6 +111,7 @@ Controles com raio de 6px. Sobreimpressão: só a linha tracejada do percurso, t
 - **Chuva**: gotas e respingos na cor da água e chão mais escuro, num canvas sobre o mapa; aviso com a contagem acima dele. Parada na pausa e com movimento reduzido.
 - **Ação de seção** (Copiar link, Limpar desenho): texto sublinhado ao lado do título, sem ocupar altura.
 - **Lupa**: card no lugar do card da colônia; formiga e sensores em `overprint`, X em `--fight` onde o sensor bate na parede. Todos os ramos da decisão ficam visíveis, e o escolhido fica preto.
+- **Usar GPU**: botão `aria-pressed` ao lado de Colônias; ligado, fica com fundo tinta e texto claro. O slider de formigas passa a ser logarítmico, até 1 milhão no total.
 - **Combate**: anel e ponto em `--fight` (vermelho) que somem em 0,7 s num canvas sobre o mapa; liga e desliga pelo botão Combates.
 - **Lama**: linhas horizontais, como o brejo dos mapas de orientação.
 - **Outros terrenos**: cada um com fundo claro e traço próprio, para não depender só da cor: pontos na areia, tufos verticais no mato, X nos espinhos.

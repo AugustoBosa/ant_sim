@@ -37,14 +37,14 @@ export default {
   'pincel.cap': 'En direct : un nouveau tas de nourriture apparaît toutes les quelques secondes, et les fourmis le trouvent.',
 
   'col.h': 'Colonies',
-  'col.d1': 'Graine', 'col.d1d': 'Le nombre qui alimente le tirage au sort. La même graine avec les mêmes réglages et le même dessin donne toujours le même résultat.',
+  'col.d1': 'Utiliser le GPU', 'col.d1d': 'Exécute la simulation sur la carte graphique, avec jusqu’à 1 million de fourmis au total. Tous les réglages et outils fonctionnent de la même façon. L’activer ou le désactiver redémarre la simulation. Nécessite un navigateur avec WebGPU.',
   'col.d2': 'Colonies', 'col.d2d': 'De 1 à 4. Avec 1, le nid est au centre ; avec plus, les colonies (bleue, orange, bleu-vert et ocre) se disputent la même nourriture.',
   'col.d3': 'Croissance', 'col.d3d': 'La nourriture livrée devient de nouvelles fourmis. Sans nourriture, la réserve s’épuise et les fourmis meurent ; la colonie peut s’éteindre. Chaque fourmi morte devient une portion de nourriture au sol, que toute colonie peut ramasser.',
   'col.d6': 'La nourriture repousse', 'col.d6d': 'La nourriture revient peu à peu là où elle a été placée, jusqu’à sa taille d’origine.',
   'col.d7': 'Pluie', 'col.d7d': 'Tous les 1 500 ticks, il pleut pendant 300 ticks. La pluie lave les phéromones et les fourmis doivent refaire leurs pistes. L’avis au-dessus de la carte compte les ticks restants.',
   'col.d8': 'Soldats', 'col.d8d': 'Chaque mort au combat fait monter l’alarme de la colonie. Quand elle est haute, jusqu’à 30 % des fourmis deviennent soldats en passant par le nid : elles ne prennent pas de nourriture, patrouillent à 40 cellules au plus du nid et attaquent avec une agressivité doublée. Sans combat, l’alarme retombe et elles repartent chercher de la nourriture. N’a d’effet qu’avec deux colonies ou plus et une agressivité supérieure à 0.',
   'col.d5': 'Collision entre fourmis', 'col.d5d': 'Quand l’option est active, une seule fourmi tient par case. Celle qui porte de la nourriture a la priorité : une fourmi vide de sa colonie s’écarte ou, sans place, échange sa position avec elle. Les autres se décalent sans changer de cap, ou attendent. Près du nid (rayon de 10 cases), elles peuvent se superposer, pour que l’entrée ne devienne pas un mur.',
-  'col.d4': 'Redémarrer avec ces valeurs', 'col.d4d': 'Recommence à zéro avec la graine, les colonies et les fourmis choisies. Les autres réglages s’appliquent tout de suite, sans redémarrer. Ce que vous avez peint reste ; <b>Effacer le dessin</b> l’efface.',
+  'col.d4': 'Redémarrer avec ces valeurs', 'col.d4d': 'Recommence à zéro avec les colonies et les fourmis choisies. Les autres réglages s’appliquent tout de suite, sans redémarrer. Ce que vous avez peint reste ; <b>Effacer le dessin</b> l’efface.',
   'col.cap': 'En direct : 2 colonies se disputent la nourriture du centre.',
 
   'comp.h': 'Comportement',
@@ -80,8 +80,8 @@ export default {
   'faq.h': 'Questions fréquentes',
   'faq.q1': 'Comment les fourmis trouvent-elles la nourriture sans carte ?',
   'faq.a1': 'Chaque fourmi ne sent que la phéromone devant elle, tourne vers là où l’odeur est la plus forte et laisse sa propre trace. Celles qui trouvent de la nourriture reviennent en déposant de la phéromone de nourriture ; celles qui suivent cette odeur y arrivent et renforcent la piste. Les routes courtes sont renforcées plus souvent avant de s’évaporer : c’est pour cela qu’elles gagnent.',
-  'faq.q2': 'Qu’est-ce que la graine et pourquoi le résultat se répète-t-il ?',
-  'faq.a2': 'Tout le hasard de la simulation vient d’un tirage qui commence à la graine. Avec la même graine, les mêmes réglages et le même dessin, le résultat est identique. Cela permet de rejouer et de comparer.',
+  'faq.q2': 'Combien de fourmis puis-je utiliser ?',
+  'faq.a2': 'Jusqu’à 5 000 par colonie en mode normal. Avec <b>Utiliser le GPU</b>, jusqu’à 1 million au total : plus il y a de fourmis, plus c’est lent, selon votre carte graphique. Avec autant de fourmis, la nourriture s’épuise vite : peignez-en plus ou activez <b>Repousse</b>.',
   'faq.q3': 'Pourquoi ma colonie s’est-elle éteinte ?',
   'faq.a3': 'Avec la croissance activée, chaque fourmi consomme la réserve de la colonie. Si la nourriture livrée ne couvre pas cette consommation, les fourmis meurent. Se battre beaucoup (agressivité élevée) accélère cela.',
   'faq.q5': 'Que sont la ligne et les bandes violettes ?',
@@ -91,7 +91,7 @@ export default {
   'faq.q7': 'Est-ce que ça marche sur téléphone ?',
   'faq.a7': 'Oui. La carte accepte le toucher pour peindre, et les contrôles sont en dessous.',
 
-  foot: 'ant_sim · simulation déterministe en Rust + WebAssembly',
+  foot: 'ant_sim · simulation en Rust + WebAssembly',
   'foot.gh': 'Code sur GitHub',
 
   'help.raio.title': 'Taille du pinceau',

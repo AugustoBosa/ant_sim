@@ -99,7 +99,7 @@ function apply(code) {
   dispatchEvent(new Event('idioma')); // quem escreve textos pelo JS os refaz
 }
 
-/** Monta o seletor e aplica o idioma inicial. Página sem seletor (gpu.html) fica em português. */
+/** Monta o seletor e aplica o idioma inicial. */
 export function mountLang() {
   const box = document.querySelector('.lang');
   if (!box) return;

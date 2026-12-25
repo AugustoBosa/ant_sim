@@ -47,7 +47,7 @@ function sensors(c, a, px, py, k, color, wall) {
   }
 }
 
-/** Quadro ampliado, com a formiga no centro. `map` é o canvas do mapa (256 × 144). */
+/** Quadro ampliado, com a formiga no centro. `map` é o canvas do mapa, de qualquer tamanho. */
 export function drawLens(c, map, a, { focus, wall, paper, body }) {
   const { width: w, height: h } = c.canvas;
   c.fillStyle = paper;
@@ -55,7 +55,7 @@ export function drawLens(c, map, a, { focus, wall, paper, body }) {
   // Afasta o bastante para o sensor mais longo caber.
   const k = h / 2 / Math.max(7, ...a.sensors.map((s) => s.reach + 2.5));
   c.imageSmoothingEnabled = false;
-  c.drawImage(map, w / 2 - a.x * k, h / 2 - a.y * k, map.width * k, map.height * k);
+  c.drawImage(map, w / 2 - a.x * k, h / 2 - a.y * k, 256 * k, 144 * k);
   c.lineWidth = 3;
   sensors(c, a, w / 2, h / 2, k, focus, wall);
   c.save();

@@ -152,6 +152,9 @@ fn hatch(g: u8, x: usize, y: usize) -> bool {
     }
 }
 
+/// Código da célula de ninho da colônia 0 nos shaders.
+const NEST_CODE: u32 = 0x10000;
+
 #[wasm_bindgen]
 pub struct App {
     sim: Sim,
@@ -391,7 +394,7 @@ impl App {
         mix(base, p.relief[1], (left + up - 2 * at(i)) as f32 / 40.0)
     }
 
-    /// Cores do mapa para o laboratório GPU, 4 números cada (r, g, b de 0 a 255 e 0). Na ordem: papel (o
+    /// Cores do mapa para o modo GPU, 4 números cada (r, g, b de 0 a 255 e 0). Na ordem: papel (o
     /// 4º número é a força do rastro de casa), chão (4 x fundo e traço), relevo (2), parede, comida, carga,
     /// ninhos (4), rastros (4), formigas (4) e os dois rastros de uma colônia só.
     pub fn palette(dark: bool, cvd: bool) -> Vec<f32> {
@@ -408,6 +411,98 @@ impl App {
         let mut out: Vec<f32> = all.iter().flat_map(|c| [c[0], c[1], c[2], 0.0]).collect();
         out[3] = home_weight(dark);
         out
+    }
+
+    // O modo GPU (web/gpu.js) simula na placa e usa um App sem formigas como espelho: as regras de pincel e
+    // de ninho, a lupa, as vias e a pintura da maquete continuam sendo as daqui. Os métodos até `load_ant` são a ponte.
+
+    /// Células no formato da GPU: 0 vazia, 1 parede, 3 + n comida, NEST_CODE + c ninho da colônia c.
+    pub fn cells(&self) -> Vec<u32> {
+        let code = |c: &Cell| match c {
+            Cell::Empty => 0,
+            Cell::Wall => 1,
+            Cell::Food(n) => 3 + *n as u32,
+            Cell::Nest(c) => NEST_CODE + *c as u32,
+        };
+        self.sim.cells.iter().map(code).collect()
+    }
+
+    /// Terreno no formato da GPU: bits 0 a 2 o chão, bit 3 onde a comida renasce, bits 16 a 31 a altura.
+    pub fn land(&self) -> Vec<u32> {
+        let s = &self.sim;
+        (0..W * H)
+            .map(|i| (s.height[i] as u32) << 16 | (s.source[i] as u32) << 3 | s.ground[i] as u32)
+            .collect()
+    }
+
+    /// Parâmetros de cada colônia, 12 números, na ordem de `Col` nos shaders. O último é do JS.
+    pub fn columns(&self) -> Vec<f32> {
+        let of = |c: &crate::Colony| {
+            let p = c.params;
+            [
+                p.evaporation,
+                p.sensor_angle,
+                p.sensor_dist,
+                p.turn,
+                p.noise,
+                p.drift,
+                c.nest.0,
+                c.nest.1,
+                p.aggression,
+                p.upkeep,
+                p.deposit,
+                0.0,
+            ]
+        };
+        self.sim.colonies.iter().flat_map(of).collect()
+    }
+
+    /// Tick da simulação espelhada (para a chuva e a lupa).
+    pub fn seek(&mut self, tick: u32) {
+        self.sim.tick = tick as u64;
+    }
+
+    /// Recebe as células e os feromônios (todas as colônias em sequência) lidos da GPU. Ignora tamanho errado.
+    pub fn load(&mut self, cells: &[u32], home: &[f32], food: &[f32]) {
+        let n = self.sim.colonies.len() * W * H;
+        if cells.len() != W * H || home.len() != n || food.len() != n {
+            return;
+        }
+        for (cell, &v) in self.sim.cells.iter_mut().zip(cells) {
+            *cell = match v {
+                1 => Cell::Wall,
+                4..NEST_CODE => Cell::Food((v - 3) as u16),
+                NEST_CODE.. => Cell::Nest((v - NEST_CODE) as u8),
+                _ => Cell::Empty,
+            };
+        }
+        for (c, col) in self.sim.colonies.iter_mut().enumerate() {
+            let at = c * W * H..(c + 1) * W * H;
+            col.home.copy_from_slice(&home[at.clone()]);
+            col.food.copy_from_slice(&food[at]);
+        }
+    }
+
+    /// Recebe a formiga da lupa, 8 números como `Ant` nos shaders. Vazio: ela morreu.
+    pub fn load_ant(&mut self, ant: &[u32]) {
+        self.sim.ants.clear();
+        let &[x, y, dir, flags, age, id, drift, colony] = ant else {
+            return;
+        };
+        if colony as usize >= self.sim.colonies.len() {
+            return;
+        }
+        self.sim.ants.push(crate::Ant {
+            x: f32::from_bits(x).clamp(0.0, W as f32 - 0.01),
+            y: f32::from_bits(y).clamp(0.0, H as f32 - 0.01),
+            dir: f32::from_bits(dir),
+            carrying: flags & 1 != 0,
+            age,
+            colony: colony as u8,
+            id,
+            drift: f32::from_bits(drift),
+            soldier: flags & 2 != 0,
+        });
     }
 
     pub fn curve(&mut self, ticks: u32, every: u32) -> Vec<u32> {

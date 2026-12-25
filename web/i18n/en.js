@@ -37,14 +37,14 @@ export default {
   'pincel.cap': 'Live: a new pile of food appears every few seconds, and the ants find it.',
 
   'col.h': 'Colonies',
-  'col.d1': 'Seed', 'col.d1d': 'The number that feeds the random draw. The same seed with the same settings and the same drawing always gives the same result.',
+  'col.d1': 'Use GPU', 'col.d1d': 'Runs the simulation on the graphics card, with up to 1 million ants in total. Every setting and tool works the same way. Turning it on or off restarts the simulation. Needs a browser with WebGPU.',
   'col.d2': 'Colonies', 'col.d2d': 'From 1 to 4. With 1, the nest is in the center; with more, the colonies (blue, orange, teal and ochre) compete for the same food.',
   'col.d3': 'Growth', 'col.d3d': 'Delivered food becomes new ants. Without food, the reserve runs out and ants die; the colony can go extinct. Each dead ant becomes a portion of food on the ground, which any colony can collect.',
   'col.d6': 'Food regrows', 'col.d6d': 'Food slowly comes back where it was placed, up to its original size.',
   'col.d7': 'Rain', 'col.d7d': 'Every 1,500 ticks it rains for 300 ticks. Rain washes pheromones away, and the ants have to rebuild their trails. The notice above the map counts the ticks left.',
   'col.d8': 'Soldiers', 'col.d8d': 'Each combat death raises the colony’s alarm. When the alarm is high, up to 30% of the ants become soldiers as they pass through the nest: they carry no food, patrol within 40 cells of it and attack with twice the aggression. Without combat the alarm fades and they go back to foraging. It only has an effect with two or more colonies and aggression above 0.',
   'col.d5': 'Ant collision', 'col.d5d': 'With this on, only one ant fits in each cell. Ants carrying food have priority: an empty nestmate steps aside or, with no room, swaps places with it. The others sidestep without changing course, or wait. Near the nest (10-cell radius) they may overlap, so the entrance never becomes a wall.',
-  'col.d4': 'Restart with these values', 'col.d4d': 'Starts over with the chosen seed, colonies and ants. The other settings apply at once, without restarting. What you painted stays; <b>Clear drawing</b> clears it.',
+  'col.d4': 'Restart with these values', 'col.d4d': 'Starts over with the chosen colonies and ants. The other settings apply at once, without restarting. What you painted stays; <b>Clear drawing</b> clears it.',
   'col.cap': 'Live: 2 colonies competing for the food in the center.',
 
   'comp.h': 'Behavior',
@@ -80,8 +80,8 @@ export default {
   'faq.h': 'Frequently asked questions',
   'faq.q1': 'How do ants find food without a map?',
   'faq.a1': 'Each ant only smells the pheromone ahead, turns toward where it smells most and leaves its own trace. Ants that find food return laying food pheromone; ants that follow that scent get there and reinforce the trail. Short routes are reinforced more often before they evaporate, which is why they win.',
-  'faq.q2': 'What is the seed and why does the result repeat?',
-  'faq.a2': 'All the randomness in the simulation comes from a random draw that starts at the seed. With the same seed, the same settings and the same drawing, the result is identical. That lets you rerun and compare.',
+  'faq.q2': 'How many ants can I use?',
+  'faq.a2': 'Up to 5,000 per colony in normal mode. With <b>Use GPU</b> on, up to 1 million in total: the more ants, the slower it runs, depending on your graphics card. With this many ants the food runs out fast: paint more or turn on <b>Food regrows</b>.',
   'faq.q3': 'Why did my colony go extinct?',
   'faq.a3': 'With growth on, each ant consumes the colony reserve. If the food delivered does not cover that consumption, ants die. Fighting a lot (high aggression) speeds this up.',
   'faq.q5': 'What are the purple line and bands?',
@@ -91,7 +91,7 @@ export default {
   'faq.q7': 'Does it work on a phone?',
   'faq.a7': 'Yes. The map accepts touch for painting, and the controls go below it.',
 
-  foot: 'ant_sim · deterministic simulation in Rust + WebAssembly',
+  foot: 'ant_sim · simulation in Rust + WebAssembly',
   'foot.gh': 'Code on GitHub',
 
   'help.raio.title': 'Brush size',

@@ -37,14 +37,14 @@ export default {
   'pincel.cap': 'Dal vivo: ogni pochi secondi compare un nuovo mucchio di cibo, e le formiche lo trovano.',
 
   'col.h': 'Colonie',
-  'col.d1': 'Seme', 'col.d1d': 'Il numero che alimenta l’estrazione casuale. Lo stesso seme con le stesse impostazioni e lo stesso disegno dà sempre lo stesso risultato.',
+  'col.d1': 'Usa la GPU', 'col.d1d': 'Esegue la simulazione sulla scheda video, con un massimo di 1 milione di formiche in totale. Tutte le impostazioni e gli strumenti funzionano allo stesso modo. Attivarla o disattivarla riavvia la simulazione. Serve un browser con WebGPU.',
   'col.d2': 'Colonie', 'col.d2d': 'Da 1 a 4. Con 1, il nido è al centro; con di più, le colonie (blu, arancione, verde acqua e ocra) si contendono lo stesso cibo.',
   'col.d3': 'Crescita', 'col.d3d': 'Il cibo consegnato diventa nuove formiche. Senza cibo la riserva finisce e le formiche muoiono; la colonia può estinguersi. Ogni formica morta diventa una porzione di cibo a terra, che qualsiasi colonia può raccogliere.',
   'col.d6': 'Il cibo ricresce', 'col.d6d': 'Il cibo torna poco a poco dove è stato messo, fino alla dimensione originale.',
   'col.d7': 'Pioggia', 'col.d7d': 'Ogni 1.500 tick piove per 300 tick. La pioggia lava via i feromoni e le formiche devono rifare le piste. L’avviso sopra la mappa conta i tick che mancano.',
   'col.d8': 'Soldati', 'col.d8d': 'Ogni morte in combattimento alza l’allarme della colonia. Con l’allarme alto, fino al 30% delle formiche diventa soldato passando dal nido: non prende cibo, pattuglia entro 40 celle dal nido e attacca con il doppio dell’aggressività. Senza combattimenti l’allarme cala e tornano a cercare cibo. Ha effetto solo con due o più colonie e aggressività sopra 0.',
   'col.d5': 'Collisione tra formiche', 'col.d5d': 'Con l’opzione attiva, in ogni cella sta una sola formica. Chi porta cibo ha la precedenza: una formica vuota della stessa colonia si sposta di lato o, senza spazio, si scambia di posto con lei. Le altre si spostano senza cambiare rotta, o aspettano. Vicino al nido (raggio di 10 celle) possono sovrapporsi, così l’ingresso non diventa un muro.',
-  'col.d4': 'Ricomincia con questi valori', 'col.d4d': 'Riparte da zero con il seme, le colonie e le formiche scelte. Le altre impostazioni valgono subito, senza ricominciare. Ciò che hai dipinto resta; <b>Cancella disegno</b> lo cancella.',
+  'col.d4': 'Ricomincia con questi valori', 'col.d4d': 'Riparte da zero con le colonie e le formiche scelte. Le altre impostazioni valgono subito, senza ricominciare. Ciò che hai dipinto resta; <b>Cancella disegno</b> lo cancella.',
   'col.cap': 'Dal vivo: 2 colonie si contendono il cibo al centro.',
 
   'comp.h': 'Comportamento',
@@ -80,8 +80,8 @@ export default {
   'faq.h': 'Domande frequenti',
   'faq.q1': 'Come trovano il cibo le formiche senza mappa?',
   'faq.a1': 'Ogni formica annusa solo il feromone davanti a sé, gira verso dove l’odore è più forte e lascia la propria traccia. Chi trova il cibo torna lasciando feromone di cibo; chi segue quell’odore ci arriva e rinforza la pista. I percorsi brevi vengono rinforzati più spesso prima di evaporare, per questo vincono.',
-  'faq.q2': 'Che cos’è il seme e perché il risultato si ripete?',
-  'faq.a2': 'Tutta la casualità della simulazione viene da un’estrazione che parte dal seme. Con lo stesso seme, le stesse impostazioni e lo stesso disegno, il risultato è identico. Così puoi rigiocare e confrontare.',
+  'faq.q2': 'Quante formiche posso usare?',
+  'faq.a2': 'Fino a 5.000 per colonia in modalità normale. Con <b>Usa la GPU</b>, fino a 1 milione in totale: più formiche ci sono, più è lenta, a seconda della scheda video. Con così tante formiche il cibo finisce in fretta: dipingine altro o attiva <b>Cibo ricresce</b>.',
   'faq.q3': 'Perché la mia colonia si è estinta?',
   'faq.a3': 'Con la crescita attiva, ogni formica consuma la riserva della colonia. Se il cibo consegnato non copre questo consumo, le formiche muoiono. Combattere molto (aggressività alta) lo accelera.',
   'faq.q5': 'Che cosa sono la linea e le fasce viola?',
@@ -91,7 +91,7 @@ export default {
   'faq.q7': 'Funziona sul telefono?',
   'faq.a7': 'Sì. La mappa accetta il tocco per dipingere, e i controlli stanno sotto.',
 
-  foot: 'ant_sim · simulazione deterministica in Rust + WebAssembly',
+  foot: 'ant_sim · simulazione in Rust + WebAssembly',
   'foot.gh': 'Codice su GitHub',
 
   'help.raio.title': 'Dimensione del pennello',

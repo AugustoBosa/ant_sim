@@ -37,14 +37,14 @@ export default {
   'pincel.cap': 'Live: alle paar Sekunden erscheint ein neuer Futterhaufen, und die Ameisen finden ihn.',
 
   'col.h': 'Kolonien',
-  'col.d1': 'Seed', 'col.d1d': 'Die Zahl, die den Zufall speist. Gleicher Seed mit gleichen Einstellungen und gleicher Zeichnung ergibt immer dasselbe Ergebnis.',
+  'col.d1': 'GPU nutzen', 'col.d1d': 'Berechnet die Simulation auf der Grafikkarte, mit insgesamt bis zu 1 Million Ameisen. Alle Einstellungen und Werkzeuge funktionieren gleich. Ein- oder Ausschalten startet die Simulation neu. Braucht einen Browser mit WebGPU.',
   'col.d2': 'Kolonien', 'col.d2d': 'Von 1 bis 4. Bei 1 liegt das Nest in der Mitte; bei mehr kämpfen die Kolonien (Blau, Orange, Türkis und Ocker) um dasselbe Futter.',
   'col.d3': 'Wachstum', 'col.d3d': 'Abgeliefertes Futter wird zu neuen Ameisen. Ohne Futter geht die Reserve aus und Ameisen sterben; die Kolonie kann aussterben. Jede tote Ameise wird zu einer Portion Futter am Boden, die jede Kolonie einsammeln kann.',
   'col.d6': 'Futter wächst nach', 'col.d6d': 'Futter kommt nach und nach dort zurück, wo es platziert wurde, bis zur ursprünglichen Größe.',
   'col.d7': 'Regen', 'col.d7d': 'Alle 1.500 Ticks regnet es 300 Ticks lang. Der Regen wäscht die Pheromone weg, und die Ameisen müssen ihre Spuren neu anlegen. Der Hinweis über der Karte zählt die verbleibenden Ticks.',
   'col.d8': 'Soldaten', 'col.d8d': 'Jeder Tod im Kampf erhöht den Alarm der Kolonie. Bei hohem Alarm werden bis zu 30 % der Ameisen beim Durchqueren des Nests zu Soldaten: Sie nehmen kein Futter, patrouillieren bis zu 40 Zellen vom Nest entfernt und greifen mit doppelter Aggressivität an. Ohne Kampf sinkt der Alarm, und sie suchen wieder Futter. Wirkt nur mit zwei oder mehr Kolonien und einer Aggressivität über 0.',
   'col.d5': 'Kollision zwischen Ameisen', 'col.d5d': 'Ist die Option an, passt nur eine Ameise in jede Zelle. Wer Futter trägt, hat Vorrang: Eine leere Ameise derselben Kolonie weicht zur Seite oder tauscht ohne Platz die Stelle mit ihr. Die anderen weichen aus, ohne die Richtung zu ändern, oder warten. In Nestnähe (Radius 10 Zellen) dürfen sie sich überlappen, damit der Eingang nicht zur Mauer wird.',
-  'col.d4': 'Mit diesen Werten neu starten', 'col.d4d': 'Fängt mit dem gewählten Seed, den Kolonien und den Ameisen von vorn an. Die anderen Einstellungen wirken sofort, ohne Neustart. Was du gemalt hast, bleibt; <b>Zeichnung löschen</b> löscht es.',
+  'col.d4': 'Mit diesen Werten neu starten', 'col.d4d': 'Fängt mit den gewählten Kolonien und Ameisen von vorn an. Die anderen Einstellungen wirken sofort, ohne Neustart. Was du gemalt hast, bleibt; <b>Zeichnung löschen</b> löscht es.',
   'col.cap': 'Live: 2 Kolonien kämpfen um das Futter in der Mitte.',
 
   'comp.h': 'Verhalten',
@@ -80,8 +80,8 @@ export default {
   'faq.h': 'Häufige Fragen',
   'faq.q1': 'Wie finden Ameisen ohne Karte Futter?',
   'faq.a1': 'Jede Ameise riecht nur das Pheromon vor sich, dreht dorthin, wo es am stärksten riecht, und hinterlässt ihre eigene Spur. Wer Futter findet, kehrt zurück und legt dabei Futterpheromon; wer diesem Geruch folgt, kommt dort an und verstärkt die Spur. Kurze Wege werden öfter verstärkt, bevor sie verdunsten, deshalb gewinnen sie.',
-  'faq.q2': 'Was ist der Seed und warum wiederholt sich das Ergebnis?',
-  'faq.a2': 'Aller Zufall der Simulation kommt aus einer Ziehung, die beim Seed beginnt. Mit gleichem Seed, gleichen Einstellungen und gleicher Zeichnung ist das Ergebnis identisch. So lässt sich alles wiederholen und vergleichen.',
+  'faq.q2': 'Wie viele Ameisen kann ich verwenden?',
+  'faq.a2': 'Bis zu 5.000 pro Kolonie im normalen Modus. Mit <b>GPU nutzen</b> insgesamt bis zu 1 Million: Je mehr Ameisen, desto langsamer läuft es, je nach Grafikkarte. Bei so vielen Ameisen geht das Futter schnell aus: Male mehr oder schalte <b>Futter wächst nach</b> ein.',
   'faq.q3': 'Warum ist meine Kolonie ausgestorben?',
   'faq.a3': 'Mit Wachstum verbraucht jede Ameise die Reserve der Kolonie. Deckt das abgelieferte Futter diesen Verbrauch nicht, sterben Ameisen. Viel Kämpfen (hohe Aggressivität) beschleunigt das.',
   'faq.q5': 'Was bedeuten die violette Linie und die violetten Bänder?',
@@ -91,7 +91,7 @@ export default {
   'faq.q7': 'Funktioniert es auf dem Handy?',
   'faq.a7': 'Ja. Die Karte nimmt Berührungen zum Malen an, und die Bedienelemente stehen darunter.',
 
-  foot: 'ant_sim · deterministische Simulation in Rust + WebAssembly',
+  foot: 'ant_sim · Simulation in Rust + WebAssembly',
   'foot.gh': 'Code auf GitHub',
 
   'help.raio.title': 'Pinselgröße',

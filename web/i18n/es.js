@@ -37,14 +37,14 @@ export default {
   'pincel.cap': 'En vivo: cada pocos segundos aparece un montón de comida nuevo, y las hormigas lo encuentran.',
 
   'col.h': 'Colonias',
-  'col.d1': 'Semilla', 'col.d1d': 'El número que alimenta el sorteo. La misma semilla con los mismos ajustes y el mismo dibujo da siempre el mismo resultado.',
+  'col.d1': 'Usar GPU', 'col.d1d': 'Ejecuta la simulación en la tarjeta gráfica, con hasta 1 millón de hormigas en total. Todos los ajustes y herramientas funcionan igual. Activarlo o desactivarlo reinicia la simulación. Necesita un navegador con WebGPU.',
   'col.d2': 'Colonias', 'col.d2d': 'De 1 a 4. Con 1, el nido está en el centro; con más, las colonias (azul, naranja, verde azulado y ocre) se disputan la misma comida.',
   'col.d3': 'Crecimiento', 'col.d3d': 'La comida entregada se convierte en hormigas nuevas. Sin comida, la reserva se agota y las hormigas mueren; la colonia puede extinguirse. Cada hormiga muerta se convierte en una porción de comida en el suelo, que cualquier colonia puede recoger.',
   'col.d6': 'La comida renace', 'col.d6d': 'La comida vuelve poco a poco donde se puso, hasta su tamaño original.',
   'col.d7': 'Lluvia', 'col.d7d': 'Cada 1.500 ticks llueve durante 300 ticks. La lluvia lava las feromonas y las hormigas deben rehacer los rastros. El aviso sobre el mapa cuenta los ticks que faltan.',
   'col.d8': 'Soldados', 'col.d8d': 'Cada muerte en combate aumenta la alarma de la colonia. Con la alarma alta, hasta el 30 % de las hormigas se vuelven soldados al pasar por el nido: no cogen comida, patrullan a un máximo de 40 celdas de él y atacan con el doble de agresividad. Sin combate, la alarma baja y vuelven a buscar comida. Solo tiene efecto con dos o más colonias y agresividad mayor que 0.',
   'col.d5': 'Colisión entre hormigas', 'col.d5d': 'Con la opción activada, solo cabe una hormiga por celda. La que lleva comida tiene prioridad: la vacía de su colonia se aparta o, sin espacio, cambia de lugar con ella. Las demás se desvían sin cambiar de rumbo o esperan. Cerca del nido (radio de 10 celdas) pueden superponerse, para que la entrada no sea una muralla.',
-  'col.d4': 'Reiniciar con estos valores', 'col.d4d': 'Empieza de cero con la semilla, las colonias y las hormigas elegidas. Los demás ajustes se aplican al momento, sin reiniciar. Lo que pintaste se conserva; <b>Borrar dibujo</b> lo borra.',
+  'col.d4': 'Reiniciar con estos valores', 'col.d4d': 'Empieza de cero con las colonias y las hormigas elegidas. Los demás ajustes se aplican al momento, sin reiniciar. Lo que pintaste se conserva; <b>Borrar dibujo</b> lo borra.',
   'col.cap': 'En vivo: 2 colonias disputando la comida del centro.',
 
   'comp.h': 'Comportamiento',
@@ -80,8 +80,8 @@ export default {
   'faq.h': 'Preguntas frecuentes',
   'faq.q1': '¿Cómo encuentran comida las hormigas sin mapa?',
   'faq.a1': 'Cada hormiga solo huele la feromona que tiene delante, gira hacia donde huele más y deja su propio rastro. Quien encuentra comida vuelve dejando feromona de comida; quien sigue ese olor llega allí y refuerza el rastro. Las rutas cortas se refuerzan más veces antes de evaporarse; por eso ganan.',
-  'faq.q2': '¿Qué es la semilla y por qué se repite el resultado?',
-  'faq.a2': 'Toda la aleatoriedad de la simulación viene de un sorteo que empieza en la semilla. Con la misma semilla, los mismos ajustes y el mismo dibujo, el resultado es idéntico. Así puedes repetir y comparar.',
+  'faq.q2': '¿Cuántas hormigas puedo usar?',
+  'faq.a2': 'Hasta 5.000 por colonia en el modo normal. Con <b>Usar GPU</b>, hasta 1 millón en total: cuantas más hormigas, más lenta va, según tu tarjeta gráfica. Con tantas hormigas la comida se acaba rápido: pinta más o activa <b>Comida renace</b>.',
   'faq.q3': '¿Por qué se extinguió mi colonia?',
   'faq.a3': 'Con el crecimiento activado, cada hormiga consume la reserva de la colonia. Si la comida entregada no cubre ese consumo, las hormigas mueren. Pelear mucho (agresividad alta) lo acelera.',
   'faq.q5': '¿Qué son la línea y las franjas moradas?',
@@ -91,7 +91,7 @@ export default {
   'faq.q7': '¿Funciona en el móvil?',
   'faq.a7': 'Sí. El mapa acepta toques para pintar, y los controles quedan debajo.',
 
-  foot: 'ant_sim · simulación determinista en Rust + WebAssembly',
+  foot: 'ant_sim · simulación en Rust + WebAssembly',
   'foot.gh': 'Código en GitHub',
 
   'help.raio.title': 'Tamaño del pincel',

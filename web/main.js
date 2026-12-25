@@ -10,11 +10,33 @@ import { createModel, controls, camera } from './maquete.js';
 import { createHistory, chart, pointAt } from './grafico.js';
 import { read, doing, reading, drawLens, drawFocus } from './lupa.js';
 import { locale, tr, translate } from './idioma.js';
+import { loadGpu, SLOTS } from './gpu.js';
 import { prefs, still } from './acesso.js';
 
 const $ = (id) => document.getElementById(id);
 const params = [...document.querySelectorAll('[data-param]')];
 const fmt = (n, d = 0) => n.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// Formigas por colônia. Com a GPU o slider vai até 1 milhão no total, em escala logarítmica: o valor dele é a
+// potência de 10, e o número é arredondado para dois algarismos.
+let gpu = false;
+const mostAnts = () => (gpu ? Math.floor(SLOTS / Number($('colonias').value)) : 5000);
+function antsOf() {
+  const v = Number($('formigas').value), unit = 10 ** (Math.floor(v) - 1);
+  if (!gpu) return v;
+  return v === 2 ? 0 : Math.min(mostAnts(), Math.round(10 ** v / unit) * unit);
+}
+function setAnts(n) {
+  Object.assign($('formigas'), gpu ? { min: 2, max: Math.log10(mostAnts()), step: 0.005 } : { min: 0, max: 5000, step: 100 });
+  $('formigas').value = gpu ? Math.log10(Math.max(100, n)) : n;
+  showOut($('formigas'));
+}
+// Cada slider mostra seu valor no <output> ao lado.
+function showOut(el) {
+  const text = el.id === 'formigas' ? fmt(antsOf()) : fmt(Number(el.value), Number(el.dataset.digits || 0));
+  document.querySelector(`output[for="${el.id}"]`).textContent = text;
+  if (el.id === 'formigas') el.setAttribute('aria-valuetext', text);
+}
 
 for (const [label, many] of [['Uma colônia', false], ['Várias colônias', true]]) {
   const group = document.createElement('optgroup');
@@ -26,12 +48,14 @@ function pickMap(id) {
   $('mapa').value = id;
   $('mapa-hint').textContent = id && tr(MAPS[id].hint);
 }
-/** Escolhe o mapa e volta os controles ao padrão, com os ajustes dele. Seed, velocidade e pincel ficam. */
+/** Escolhe o mapa e volta os controles ao padrão, com os ajustes dele. Velocidade e pincel ficam; com GPU, também o
+ *  número de formigas. */
 function useMap(id) {
   pickMap(id);
   const { nests = [0], set = {} } = MAPS[id] ?? {};
   $('colonias').value = nests.length;
-  for (const k of ['formigas', ...PARAMS]) $(k).value = set[k] ?? $(k).defaultValue;
+  setAnts(gpu ? antsOf() : set.formigas ?? 1000);
+  for (const k of PARAMS) $(k).value = set[k] ?? $(k).defaultValue;
   for (const k of SWITCHES) $(k).checked = set[k] ?? $(k).defaultChecked;
 }
 
@@ -46,12 +70,10 @@ const setVal = (id, v) => {
 // O número de colônias vem do mapa pronto, quando há um; o resto da URL vale por cima dele.
 if (preset.mapa) { useMap(preset.mapa); delete preset.colonias; }
 const pickParams = (o = {}) => Object.fromEntries(PARAMS.filter((k) => k in o).map((k) => [k, o[k]]));
-for (const k of ['seed', 'colonias', 'formigas', ...PARAMS]) setVal(k, preset[k]);
+for (const k of ['colonias', 'formigas', ...PARAMS]) setVal(k, preset[k]);
 setVal('velocidade', preset.vel);
 for (const k of SWITCHES) if (preset[k] !== undefined) $(k).checked = preset[k];
 
-// Cada slider mostra seu valor no <output> ao lado.
-const showOut = (el, text = fmt(Number(el.value), Number(el.dataset.digits || 0))) => { document.querySelector(`output[for="${el.id}"]`).textContent = text; };
 for (const el of document.querySelectorAll('input[type=range]')) {
   el.addEventListener('input', () => showOut(el));
   showOut(el);
@@ -142,7 +164,7 @@ function start(App) {
   // Ninhos movidos pelo usuário (ou vindos da URL): sobrevivem a "Reiniciar" e à troca de colônias.
   const kept = [0, 1, 2, 3].map((c) => (preset[`n${c}x`] !== undefined && preset[`n${c}y`] !== undefined ? [preset[`n${c}x`], preset[`n${c}y`]] : null));
   let history; // comida entregue por colônia ao longo do tempo
-  let app, seed = 0, paused = still(), frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0, first = [], born = 0; // first: tick da 1ª entrega de cada colônia; born: formigas no início
+  let app, paused = still(), frames = 0, fps = 0, last = performance.now(), n = 0, owed = 0, first = [], born = 0; // first: tick da 1ª entrega de cada colônia; born: formigas no início
   let marks = []; // combates recentes: [célula, instante]
   const drawing = createDrawing(); // o que o usuário pintou: refeito a cada "Reiniciar"
 
@@ -200,13 +222,18 @@ function start(App) {
     canvas.style.cursor = '';
     if (!on) { drawFocus($('foco').getContext('2d'), null, {}); return; }
     // Já abre com uma formiga: a de antes ou a mais perto do meio do mapa.
-    if (watched === null || !app.inspect(watched).length) watched = app.ant_near(128, 72, 300) ?? null;
+    if (watched === null || !app.inspect(watched).length) { watched = null; pick(128, 72, 300); }
+  }
+  /** Passa a acompanhar a formiga mais perto do ponto, se houver uma. Com GPU a resposta demora uns milissegundos. */
+  async function pick(x, y, r) {
+    const id = await app.ant_near(x, y, r);
+    if (id !== undefined) { watched = id; yielded = false; }
   }
   $('ver-lupa').onclick = () => openLens(!lensOn());
   $('lupa-fechar').onclick = () => { openLens(false); $('ver-lupa').focus(); };
   $('lupa').addEventListener('keydown', (e) => { if (e.key === 'Escape') $('lupa-fechar').click(); });
   $('leituras').innerHTML = ['Esquerda', 'Frente', 'Direita', 'Onde está'].map((t) => `<dt>${t}</dt><i></i><dd></dd>`).join('');
-  $('um-tick').onclick = () => { if (!paused) $('pausa').click(); tick(performance.now()); };
+  $('um-tick').onclick = () => { if (!paused) $('pausa').click(); advance(1, performance.now()); };
   function lens() {
     if (!lensOn()) return;
     const a = watched === null ? null : read(app.inspect(watched)), css = getComputedStyle(document.documentElement), color = (k) => css.getPropertyValue(k).trim();
@@ -216,7 +243,7 @@ function start(App) {
     for (const id of ['lupa-meta', 'leituras', 'arvore', 'um-tick']) $(id).hidden = !a;
     if (!a) { $('lupa-faz').textContent = watched === null ? tr('Nenhuma formiga aqui. Clique em outra no mapa.') : tr('Esta formiga morreu. Clique em outra no mapa.'); return; }
     $('lupa-cor').className = `sw ${SW[a.colony]}`;
-    drawLens($('lente').getContext('2d'), canvas, a, colors);
+    drawLens($('lente').getContext('2d'), gpu ? $('tela-gpu') : canvas, a, colors);
     $('lupa-faz').textContent = doing(a);
     $('lupa-meta').textContent = `${tr(a.carrying ? 'Pegou comida há {n} ticks' : 'Saiu do ninho há {n} ticks', { n: fmt(a.age) })} · ${tr('desvio {n}', { n: fmt(Math.abs(a.drift), 2) })}${a.ground ? ` · ${tr(a.ground)}` : ''}`;
     const values = [...a.sensors.map((s) => s.value), a.here], stuck = a.course === 'stuck';
@@ -293,9 +320,9 @@ function start(App) {
 
   function reset() {
     app?.free();
-    const k = Number($('colonias').value), map = $('mapa').value, ants = Number($('formigas').value);
-    seed = Number($('seed').value) >>> 0;
-    app = map ? startMap(App, map, seed, ants, kept) : App.with_colonies(seed, ants, k);
+    const k = Number($('colonias').value), map = $('mapa').value, ants = antsOf(), Engine = gpu ? board : App;
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0]; // cada simulação é diferente
+    app = map ? startMap(Engine, map, seed, ants, kept) : Engine.with_colonies(seed, ants, k);
     for (let c = 0; c < k; c++) applyParams(c);
     first = [];
     history = createHistory(k);
@@ -324,6 +351,31 @@ function start(App) {
     if (opened >= 0 && (k < 2 || opened >= k)) openCard(-1); else showParams();
     n = 0;
   }
+
+  // Modo GPU: a mesma simulação na placa de vídeo (gpu.js). `board` é a placa já carregada.
+  let board = null, cost = 0; // cost: ms por tick na placa
+  async function useGpu(on, ants = antsOf()) {
+    $('erro').textContent = '';
+    if (on && !board) {
+      $('gpu').disabled = true;
+      try { board = await loadGpu($('tela-gpu'), App); } catch (e) { console.warn(e); }
+      $('gpu').disabled = false;
+      if (!board) { $('erro').textContent = tr('Este navegador não tem WebGPU, que o modo GPU usa. O simulador continua no modo normal.'); return; }
+      board.lost.then(() => {
+        board = null;
+        if (!gpu) return;
+        useGpu(false);
+        $('erro').textContent = tr('A placa de vídeo parou de responder. O simulador voltou ao modo normal.');
+      });
+    }
+    gpu = on;
+    cost = 0;
+    $('gpu').setAttribute('aria-pressed', on);
+    $('tela-gpu').hidden = !on;
+    setAnts(Math.min(ants, mostAnts()));
+    reset();
+  }
+  $('gpu').onclick = async () => { await useGpu(!gpu); announce(tr(gpu ? 'Modo GPU ligado. Simulação reiniciada.' : 'Modo GPU desligado. Simulação reiniciada.')); };
 
   function setParam(el) {
     const c = Math.max(opened, 0);
@@ -368,7 +420,7 @@ function start(App) {
     n = 0;
   };
   canvas.addEventListener('pointerdown', (e) => {
-    if (lensOn()) { watched = app.ant_near(...cell(e), 8) ?? watched; yielded = false; return; }
+    if (lensOn()) { pick(...cell(e), 8); return; }
     canvas.setPointerCapture(e.pointerId);
     grab = nestAt(e);
     if (grab >= 0) { canvas.style.cursor = 'grabbing'; moveNest(e); } else paint(e, false);
@@ -388,7 +440,7 @@ function start(App) {
   showAim();
   canvas.addEventListener('focus', () => { if (canvas.matches(':focus-visible')) announce(`${paused ? tr('Em pausa.') : tr('Rodando.')} ${summary()}`); });
   canvas.addEventListener('blur', () => { grab = -1; });
-  canvas.addEventListener('keydown', (e) => {
+  canvas.addEventListener('keydown', async (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const [dx, dy] = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key] ?? [0, 0];
     if (dx || dy) {
@@ -401,7 +453,7 @@ function start(App) {
       if (grab >= 0) moveNest(atAim()); else if (paints) paint(atAim(), true);
     } else if (e.key === 'Enter' && !e.repeat) {
       line = false;
-      if (lensOn()) { watched = app.ant_near(...aim, 300) ?? watched; yielded = false; const a = read(app.inspect(watched ?? 0)); if (a) announce(doing(a)); return; }
+      if (lensOn()) { await pick(...aim, 300); const a = read(app.inspect(watched ?? 0)); if (a) announce(doing(a)); return; }
       if (grab >= 0) { grab = -1; announce(tr('Ninho solto.')); return; }
       grab = nestAt(atAim());
       if (grab >= 0) { announce(tr('Ninho na mão: mova com as setas e solte com Enter.')); return; }
@@ -425,8 +477,8 @@ function start(App) {
   // Link com o mapa e os ajustes gerais. Com 2+ colônias os ajustes são de cada uma, e a URL só sabe valer para todas.
   function link() {
     const set = MAPS[$('mapa').value]?.set ?? {}, solo = two() ? [] : PARAMS;
-    const now = { seed: Number($('seed').value), vel: Number($('velocidade').value) }, base = { seed: Number($('seed').defaultValue), vel: 0.5 };
-    for (const k of ['formigas', ...solo]) { now[k] = Number($(k).value); base[k] = Number(set[k] ?? $(k).defaultValue); }
+    const now = { gpu, formigas: antsOf(), vel: Number($('velocidade').value) }, base = { gpu: false, formigas: set.formigas ?? 1000, vel: 0.5 };
+    for (const k of solo) { now[k] = Number($(k).value); base[k] = Number(set[k] ?? $(k).defaultValue); }
     for (const k of SWITCHES) { now[k] = $(k).checked; base[k] = set[k] ?? false; }
     if ($('mapa').value) now.mapa = $('mapa').value; else { now.colonias = count(); base.colonias = 1; }
     kept.forEach((p, c) => { if (p && c < count()) [now[`n${c}x`], now[`n${c}y`]] = p; });
@@ -442,7 +494,6 @@ function start(App) {
   $('reiniciar').onclick = () => { reset(); announce(tr('Simulação reiniciada.')); };
   $('mapa').onchange = (e) => {
     useMap(e.target.value);
-    showOut($('formigas'));
     solo = readSolo();
     vals = profiles(pickParams(MAPS[e.target.value]?.set));
     kept.fill(null);
@@ -452,6 +503,7 @@ function start(App) {
   // Cada mapa pronto tem ninhos fixos: outro número de colônias volta ao mapa livre.
   $('colonias').onchange = () => {
     if ($('mapa').value) { pickMap(''); kept.fill(null); }
+    setAnts(Math.min(antsOf(), mostAnts()));
     reset();
   };
   $('crescimento').onchange = (e) => app.set_growth(e.target.checked);
@@ -459,7 +511,7 @@ function start(App) {
   $('renasce').onchange = (e) => app.set_regrow(e.target.checked);
   $('chuva').onchange = (e) => app.set_rain(e.target.checked);
   $('soldados').onchange = (e) => app.set_soldiers(e.target.checked);
-  $('formigas').addEventListener('input', (e) => app.set_ants(Number(e.target.value)));
+  $('formigas').addEventListener('input', () => app.set_ants(antsOf()));
   for (const el of params) el.addEventListener('input', () => setParam(el));
   addEventListener('theme', (e) => { app.set_dark(e.detail); n = 0; });
   addEventListener('camadas', () => { n = 0; });
@@ -560,28 +612,40 @@ function start(App) {
   $('ver-3d').onclick = () => show3d(!is3d);
   document.querySelector('.brushes').addEventListener('click', () => show3d(false)); // pintar é só no 2D
 
-  function tick(now) {
+  /** Avança `ticks` e lê o resultado. No modo normal é um por vez e na hora; com GPU, vários (ou nenhum, em pausa)
+   *  e a leitura da placa demora: ela lê o que a tela vai usar. */
+  async function advance(ticks, now) {
     // Com colisão, a formiga pode ter saído do passo que planejou para dar passagem.
-    const plan = lensOn() && watched !== null && $('colisao').checked ? read(app.inspect(watched)) : null;
-    app.step(1);
+    const plan = ticks === 1 && lensOn() && watched !== null && $('colisao').checked ? read(app.inspect(watched)) : null, was = app;
+    app.step(ticks);
+    if (app.sync) await app.sync({ fields: lensOn() || is3d || now >= n, ant: lensOn() ? watched : null, sample: is3d });
+    if (app !== was) return; // reiniciada durante a leitura
     const after = plan && read(app.inspect(watched));
-    yielded = !!after && (after.x !== plan.next[0] || after.y !== plan.next[1]);
+    if (ticks) yielded = !!after && (after.x !== plan.next[0] || after.y !== plan.next[1]);
     for (let c = 0; c < count(); c++) if (!first[c] && app.collected_by(c)) first[c] = app.tick();
     history.add(app.tick(), (c) => app.collected_by(c));
     if (layers.fights) for (const i of app.fights()) marks.push([i, now]);
   }
 
-  function frame(now) {
+  async function frame(now) {
     const dt = now - (frame.t ?? now);
     // Velocidade em ticks por quadro a 60 quadros/s (pode ser fração), medida pelo relógio.
     owed = Math.min(owed + dt * 0.06 * Number($('velocidade').value), 20);
     frame.t = now;
-    const ticks = Math.floor(owed);
+    let ticks = Math.floor(owed);
     owed -= ticks;
-    if (paused) owed = 0;
-    else for (let t = 0; t < ticks; t++) tick(now);
+    if (paused) owed = ticks = 0;
+    if (gpu) {
+      // Com muitas formigas a placa não acompanha a velocidade pedida: menos ticks por quadro, para a tela não travar.
+      if (cost) ticks = Math.min(ticks, Math.max(1, Math.floor(40 / cost)));
+      const start = performance.now();
+      await advance(ticks, now);
+      if (ticks) cost += ((performance.now() - start) / ticks - cost) * (cost ? 0.1 : 1);
+    } else for (let t = 0; t < ticks; t++) advance(1, now);
     // Na maquete, o mapa plano só é preciso para a lupa, que o amplia.
-    if (!is3d || lensOn()) ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
+    if (!is3d || lensOn()) {
+      if (gpu) app.draw(); else ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
+    }
     lens();
     drawFights(now);
     if (is3d) drawModel();
@@ -591,10 +655,11 @@ function start(App) {
     if (now >= n) { legend(); if ($('comparar').open) compare(); n = now + 500; }
     for (let c = 0; c < count(); c++) team(c);
     rain(dt);
-    $('info').textContent = `seed ${seed} · tick ${fmt(app.tick())} · ${fps} FPS`;
+    $('info').textContent = `tick ${fmt(app.tick())} · ${fps} FPS`;
     requestAnimationFrame(frame);
   }
 
   reset();
+  if (preset.gpu) useGpu(true, preset.formigas);
   requestAnimationFrame(frame);
 }

@@ -4,7 +4,6 @@ export default {
   // Comum
   'Início': ['Home', 'Inicio', 'Accueil', 'Start', 'Home'],
   'Simulação': ['Simulation', 'Simulación', 'Simulation', 'Simulation', 'Simulazione'],
-  'GPU': ['GPU', 'GPU', 'GPU', 'GPU', 'GPU'],
   'Guia': ['Guide', 'Guía', 'Guide', 'Anleitung', 'Guida'],
   'Páginas': ['Pages', 'Páginas', 'Pages', 'Seiten', 'Pagine'],
   'Mapa noturno': ['Night map', 'Mapa nocturno', 'Carte de nuit', 'Nachtkarte', 'Mappa notturna'],
@@ -60,7 +59,7 @@ export default {
   'Diagrama: a formiga cheira três pontos à frente': ['Diagram: the ant smells three points ahead', 'Diagrama: la hormiga huele tres puntos delante', 'Schéma : la fourmi sent trois points devant elle', 'Diagramm: Die Ameise riecht drei Punkte voraus', 'Diagramma: la formica annusa tre punti davanti'],
   'Diagrama: a formiga vira na direção do cheiro': ['Diagram: the ant turns toward the scent', 'Diagrama: la hormiga gira hacia el olor', 'Schéma : la fourmi tourne vers l’odeur', 'Diagramm: Die Ameise dreht sich zum Geruch', 'Diagramma: la formica gira verso l’odore'],
   'Diagrama: o rastro evapora com o tempo': ['Diagram: the trail evaporates over time', 'Diagrama: el rastro se evapora con el tiempo', 'Schéma : la trace s’évapore avec le temps', 'Diagramm: Die Spur verfliegt mit der Zeit', 'Diagramma: la traccia evapora nel tempo'],
-  'ant_sim · simulação determinística em Rust + WebAssembly': ['ant_sim · deterministic simulation in Rust + WebAssembly', 'ant_sim · simulación determinista en Rust + WebAssembly', 'ant_sim · simulation déterministe en Rust + WebAssembly', 'ant_sim · deterministische Simulation in Rust + WebAssembly', 'ant_sim · simulazione deterministica in Rust + WebAssembly'],
+  'ant_sim · simulação em Rust + WebAssembly': ['ant_sim · simulation in Rust + WebAssembly', 'ant_sim · simulación en Rust + WebAssembly', 'ant_sim · simulation en Rust + WebAssembly', 'ant_sim · Simulation in Rust + WebAssembly', 'ant_sim · simulazione in Rust + WebAssembly'],
   'Código no GitHub': ['Code on GitHub', 'Código en GitHub', 'Code sur GitHub', 'Code auf GitHub', 'Codice su GitHub'],
   'Perguntas frequentes': ['Frequently asked questions', 'Preguntas frecuentes', 'Questions fréquentes', 'Häufige Fragen', 'Domande frequenti'],
 
@@ -97,7 +96,6 @@ export default {
   'Tamanho': ['Size', 'Tamaño', 'Taille', 'Größe', 'Misura'],
   'Colônias': ['Colonies', 'Colonias', 'Colonies', 'Kolonien', 'Colonie'],
   'Colônia': ['Colony', 'Colonia', 'Colonie', 'Kolonie', 'Colonia'],
-  'Seed': ['Seed', 'Semilla', 'Graine', 'Seed', 'Seme'],
   'Formigas por colônia': ['Ants per colony', 'Hormigas por colonia', 'Fourmis par colonie', 'Ameisen pro Kolonie', 'Formiche per colonia'],
   'Regras': ['Rules', 'Reglas', 'Règles', 'Regeln', 'Regole'],
   'Crescimento': ['Growth', 'Crecimiento', 'Croissance', 'Wachstum', 'Crescita'],
@@ -354,14 +352,11 @@ export default {
   // Abas do simulador no celular
   'Configurações': ['Settings', 'Ajustes', 'Réglages', 'Einstellungen', 'Impostazioni'],
   'Mapa e pincel': ['Map and brush', 'Mapa y pincel', 'Carte et pinceau', 'Karte und Pinsel', 'Mappa e pennello'],
-  // Laboratório GPU
-  'Reiniciar': ['Restart', 'Reiniciar', 'Redémarrer', 'Neu starten', 'Riavvia'],
-  'Laboratório GPU': ['GPU lab', 'Laboratorio GPU', 'Laboratoire GPU', 'GPU-Labor', 'Laboratorio GPU'],
-  'ant_sim — laboratório GPU': ['ant_sim — GPU lab', 'ant_sim — laboratorio GPU', 'ant_sim — laboratoire GPU', 'ant_sim — GPU-Labor', 'ant_sim — laboratorio GPU'],
-  'As mesmas regras do simulador calculadas na placa de vídeo, para ver de mil a um milhão de formigas. O resultado muda um pouco a cada execução. Aqui não há soldados, lupa, maquete 3D nem mapas prontos: para isso, use o simulador.': ['The same rules as the simulator, computed on the graphics card, to watch from a thousand to a million ants. Results vary slightly on every run. There are no soldiers, magnifier, 3D model or ready-made maps here: use the simulator for those.', 'Las mismas reglas del simulador calculadas en la tarjeta gráfica, para ver de mil a un millón de hormigas. El resultado cambia un poco en cada ejecución. Aquí no hay soldados, lupa, maqueta 3D ni mapas listos: para eso, usa el simulador.', 'Les mêmes règles que le simulateur, calculées sur la carte graphique, pour observer de mille à un million de fourmis. Le résultat varie un peu à chaque exécution. Ici, pas de soldats, de loupe, de maquette 3D ni de cartes prêtes : pour cela, utilisez le simulateur.', 'Dieselben Regeln wie im Simulator, auf der Grafikkarte berechnet, für tausend bis eine Million Ameisen. Das Ergebnis ist bei jedem Lauf etwas anders. Soldaten, Lupe, 3D-Modell und fertige Karten gibt es hier nicht: Nutze dafür den Simulator.', 'Le stesse regole del simulatore calcolate sulla scheda video, per osservare da mille a un milione di formiche. Il risultato cambia un po’ a ogni esecuzione. Qui non ci sono soldati, lente, plastico 3D né mappe pronte: per quelli usa il simulatore.'],
-  'Este navegador não tem WebGPU.': ['This browser does not support WebGPU.', 'Este navegador no tiene WebGPU.', 'Ce navigateur ne prend pas en charge WebGPU.', 'Dieser Browser unterstützt WebGPU nicht.', 'Questo browser non supporta WebGPU.'],
-  'O simulador principal continua funcionando normalmente.': ['The main simulator still works normally.', 'El simulador principal sigue funcionando con normalidad.', 'Le simulateur principal fonctionne toujours normalement.', 'Der Hauptsimulator funktioniert weiterhin normal.', 'Il simulatore principale continua a funzionare normalmente.'],
-  'Comparar com a CPU': ['Compare with the CPU', 'Comparar con la CPU', 'Comparer avec le CPU', 'Mit der CPU vergleichen', 'Confronta con la CPU'],
-  'Rodando...': ['Running...', 'Ejecutando...', 'En cours...', 'Läuft...', 'In esecuzione...'],
-  'Comida entregue em {n} ticks': ['Food delivered in {n} ticks', 'Comida entregada en {n} ticks', 'Nourriture livrée en {n} ticks', 'Gelieferte Nahrung in {n} Ticks', 'Cibo consegnato in {n} tick'],
+  // Modo GPU
+  'Usar GPU': ['Use GPU', 'Usar GPU', 'Utiliser le GPU', 'GPU nutzen', 'Usa la GPU'],
+  'Simula na placa de vídeo, com até 1 milhão de formigas. Recomeça a simulação.': ['Simulates on the graphics card, with up to 1 million ants. Restarts the simulation.', 'Simula en la tarjeta gráfica, con hasta 1 millón de hormigas. Reinicia la simulación.', 'Simule sur la carte graphique, avec jusqu’à 1 million de fourmis. Redémarre la simulation.', 'Simuliert auf der Grafikkarte, mit bis zu 1 Million Ameisen. Startet die Simulation neu.', 'Simula sulla scheda video, con un massimo di 1 milione di formiche. Riavvia la simulazione.'],
+  'Modo GPU ligado. Simulação reiniciada.': ['GPU mode on. Simulation restarted.', 'Modo GPU activado. Simulación reiniciada.', 'Mode GPU activé. Simulation redémarrée.', 'GPU-Modus an. Simulation neu gestartet.', 'Modalità GPU attiva. Simulazione riavviata.'],
+  'Modo GPU desligado. Simulação reiniciada.': ['GPU mode off. Simulation restarted.', 'Modo GPU desactivado. Simulación reiniciada.', 'Mode GPU désactivé. Simulation redémarrée.', 'GPU-Modus aus. Simulation neu gestartet.', 'Modalità GPU disattivata. Simulazione riavviata.'],
+  'Este navegador não tem WebGPU, que o modo GPU usa. O simulador continua no modo normal.': ['This browser does not support WebGPU, which GPU mode needs. The simulator stays in normal mode.', 'Este navegador no tiene WebGPU, que el modo GPU necesita. El simulador sigue en modo normal.', 'Ce navigateur ne prend pas en charge WebGPU, nécessaire au mode GPU. Le simulateur reste en mode normal.', 'Dieser Browser unterstützt WebGPU nicht, das der GPU-Modus braucht. Der Simulator bleibt im normalen Modus.', 'Questo browser non supporta WebGPU, necessario per la modalità GPU. Il simulatore resta in modalità normale.'],
+  'A placa de vídeo parou de responder. O simulador voltou ao modo normal.': ['The graphics card stopped responding. The simulator is back in normal mode.', 'La tarjeta gráfica dejó de responder. El simulador volvió al modo normal.', 'La carte graphique ne répond plus. Le simulateur est revenu au mode normal.', 'Die Grafikkarte reagiert nicht mehr. Der Simulator ist wieder im normalen Modus.', 'La scheda video ha smesso di rispondere. Il simulatore è tornato alla modalità normale.'],
 };

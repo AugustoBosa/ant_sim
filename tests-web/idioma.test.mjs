@@ -32,14 +32,14 @@ test('detect: salvo > navegador (prefixo) > inglês destacado', () => {
 
 const file = (name) => readFileSync(new URL(`../web/${name}`, import.meta.url), 'utf8');
 
-test('app.js: toda frase do início, do simulador e do laboratório GPU tem as 5 traduções, com os mesmos {campos}', () => {
+test('app.js: toda frase do início e do simulador tem as 5 traduções, com os mesmos {campos}', () => {
   const used = new Set(['Personalizada', 'Valores escolhidos por você.']);
-  for (const name of ['index.html', 'sim.html', 'gpu.html']) {
+  for (const name of ['index.html', 'sim.html']) {
     const page = file(name).replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, '');
     for (const m of page.matchAll(/>([^<>]+)</g)) if (/\p{L}{2}/u.test(m[1]) && m[1].trim() !== 'ant_sim') used.add(m[1].trim());
     for (const m of page.matchAll(/(?:title|aria-label)="([^"]+)"/g)) if (m[1] !== 'ant_sim') used.add(m[1]);
   }
-  for (const name of ['main.js', 'lupa.js', 'ajuda.js', 'grafico.js', 'site.js', 'gpu-page.js']) {
+  for (const name of ['main.js', 'lupa.js', 'ajuda.js', 'grafico.js', 'site.js']) {
     for (const m of file(name).matchAll(/\btr\((?:[^'()]*\? )?'([^']+)'(?: : '([^']+)')?/g)) for (const s of m.slice(1)) if (s) used.add(s);
     for (const m of file(name).matchAll(/'((?:Recolher|Mostrar) a coluna [^']+|n[ao]s? (?:lama|areia|mato|espinhos))'/g)) used.add(m[1]);
   }
