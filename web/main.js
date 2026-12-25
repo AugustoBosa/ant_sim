@@ -11,6 +11,7 @@ import { createHistory, chart, pointAt } from './grafico.js';
 import { read, doing, reading, drawLens, drawFocus } from './lupa.js';
 import { locale, tr, translate } from './idioma.js';
 import { loadGpu, SLOTS } from './gpu.js';
+import { createGuard, LEAST, measure } from './capacidade.js';
 import { prefs, still } from './acesso.js';
 
 const $ = (id) => document.getElementById(id);
@@ -31,8 +32,43 @@ function setAnts(n) {
   $('formigas').value = gpu ? Math.log10(Math.max(100, n)) : n;
   showOut($('formigas'));
 }
+// Auto: a quantidade sugerida (a do mapa; com GPU, 100 mil no total), ou menos se o aparelho não aguentar.
+// `fits` é quantas formigas ele aguenta no total em cada modo, medido uma vez por visita.
+const fits = {}, mode = () => (gpu ? 'gpu' : 'cpu');
+function fitsEach() {
+  const n = (fits[mode()] ?? Infinity) / Number($('colonias').value), unit = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1);
+  return n === Infinity ? n : Math.floor(n / unit) * unit;
+}
+const suggested = () => (gpu ? 100000 / Number($('colonias').value) : MAPS[$('mapa').value]?.set?.formigas ?? 1000);
+const autoAnts = () => Math.min(suggested(), fitsEach());
+function saveFits(m, n) {
+  fits[m] = n;
+  try { sessionStorage.setItem(`ant_sim.capacidade.${m}`, n); } catch { /* sem storage: mede de novo na próxima página */ }
+}
+/** Mede o aparelho com a `Engine` do modo `m` (ou usa a medida desta visita). */
+async function findFits(m, Engine) {
+  try { fits[m] ??= Number(sessionStorage.getItem(`ant_sim.capacidade.${m}`)) || undefined; } catch { /* idem */ }
+  if (fits[m]) return;
+  let sim;
+  try {
+    saveFits(m, await measure(async (n, fresh) => {
+      if (fresh) { sim?.free(); sim = Engine.with_colonies(1, n, 1); sim.step(20); await sim.sync?.(); }
+      const start = performance.now();
+      sim.step(1);
+      if (sim.sync) { sim.draw(); await sim.sync(); } else sim.render();
+      const ms = performance.now() - start;
+      if (!sim.sync) await new Promise((done) => setTimeout(done)); // no processador, a página respira entre os ticks
+      return ms;
+    }, 5000, m === 'gpu' ? SLOTS : 20000));
+  } finally { sim?.free(); }
+}
+
 // Cada slider mostra seu valor no <output> ao lado.
 function showOut(el) {
+  if (el.id === 'formigas') {
+    $('muitas').hidden = antsOf() <= fitsEach() * 1.02; // folga: o slider anda em passos de 1%
+    $('muitas').textContent = tr('Acima de {n} pode ficar lento neste aparelho.', { n: fmt(fitsEach()) });
+  }
   const text = el.id === 'formigas' ? fmt(antsOf()) : fmt(Number(el.value), Number(el.dataset.digits || 0));
   document.querySelector(`output[for="${el.id}"]`).textContent = text;
   if (el.id === 'formigas') el.setAttribute('aria-valuetext', text);
@@ -54,7 +90,8 @@ function useMap(id) {
   pickMap(id);
   const { nests = [0], set = {} } = MAPS[id] ?? {};
   $('colonias').value = nests.length;
-  setAnts(gpu ? antsOf() : set.formigas ?? 1000);
+  if (!gpu) $('auto').checked = true;
+  setAnts($('auto').checked ? autoAnts() : antsOf());
   for (const k of PARAMS) $(k).value = set[k] ?? $(k).defaultValue;
   for (const k of SWITCHES) $(k).checked = set[k] ?? $(k).defaultChecked;
 }
@@ -72,6 +109,7 @@ if (preset.mapa) { useMap(preset.mapa); delete preset.colonias; }
 const pickParams = (o = {}) => Object.fromEntries(PARAMS.filter((k) => k in o).map((k) => [k, o[k]]));
 for (const k of ['colonias', 'formigas', ...PARAMS]) setVal(k, preset[k]);
 setVal('velocidade', preset.vel);
+$('auto').checked = preset.formigas === undefined; // o link pede a quantidade dele
 for (const k of SWITCHES) if (preset[k] !== undefined) $(k).checked = preset[k];
 
 for (const el of document.querySelectorAll('input[type=range]')) {
@@ -358,7 +396,7 @@ function start(App) {
     $('erro').textContent = '';
     if (on && !board) {
       $('gpu').disabled = true;
-      try { board = await loadGpu($('tela-gpu'), App); } catch (e) { console.warn(e); }
+      try { board = await loadGpu($('tela-gpu'), App); if (board) await findFits('gpu', board); } catch (e) { console.warn(e); board = null; }
       $('gpu').disabled = false;
       if (!board) { $('erro').textContent = tr('Este navegador não tem WebGPU, que o modo GPU usa. O simulador continua no modo normal.'); return; }
       board.lost.then(() => {
@@ -370,9 +408,10 @@ function start(App) {
     }
     gpu = on;
     cost = 0;
+    heavy = createGuard();
     $('gpu').setAttribute('aria-pressed', on);
     $('tela-gpu').hidden = !on;
-    setAnts(Math.min(ants, mostAnts()));
+    setAnts($('auto').checked ? autoAnts() : Math.min(ants, mostAnts()));
     reset();
   }
   $('gpu').onclick = async () => { await useGpu(!gpu); announce(tr(gpu ? 'Modo GPU ligado. Simulação reiniciada.' : 'Modo GPU desligado. Simulação reiniciada.')); };
@@ -477,7 +516,8 @@ function start(App) {
   // Link com o mapa e os ajustes gerais. Com 2+ colônias os ajustes são de cada uma, e a URL só sabe valer para todas.
   function link() {
     const set = MAPS[$('mapa').value]?.set ?? {}, solo = two() ? [] : PARAMS;
-    const now = { gpu, formigas: antsOf(), vel: Number($('velocidade').value) }, base = { gpu: false, formigas: set.formigas ?? 1000, vel: 0.5 };
+    // Em Auto o link não leva a quantidade: quem abre recebe a do próprio aparelho.
+    const now = { gpu, formigas: $('auto').checked ? null : antsOf(), vel: Number($('velocidade').value) }, base = { gpu: false, formigas: null, vel: 0.5 };
     for (const k of solo) { now[k] = Number($(k).value); base[k] = Number(set[k] ?? $(k).defaultValue); }
     for (const k of SWITCHES) { now[k] = $(k).checked; base[k] = set[k] ?? false; }
     if ($('mapa').value) now.mapa = $('mapa').value; else { now.colonias = count(); base.colonias = 1; }
@@ -503,7 +543,7 @@ function start(App) {
   // Cada mapa pronto tem ninhos fixos: outro número de colônias volta ao mapa livre.
   $('colonias').onchange = () => {
     if ($('mapa').value) { pickMap(''); kept.fill(null); }
-    setAnts(Math.min(antsOf(), mostAnts()));
+    setAnts($('auto').checked ? autoAnts() : Math.min(antsOf(), mostAnts()));
     reset();
   };
   $('crescimento').onchange = (e) => app.set_growth(e.target.checked);
@@ -511,7 +551,20 @@ function start(App) {
   $('renasce').onchange = (e) => app.set_regrow(e.target.checked);
   $('chuva').onchange = (e) => app.set_rain(e.target.checked);
   $('soldados').onchange = (e) => app.set_soldiers(e.target.checked);
-  $('formigas').addEventListener('input', () => app.set_ants(antsOf()));
+  $('formigas').addEventListener('input', () => { $('auto').checked = false; app.set_ants(antsOf()); });
+  $('auto').onchange = (e) => { if (e.target.checked) { setAnts(autoAnts()); app.set_ants(antsOf()); } };
+
+  // Ficou pesado (formigas amontoadas, bateria fraca): em Auto, segue com 20% menos, sem reiniciar. Só tira formigas:
+  // com Crescimento ou depois de mortes a quantidade já é outra. Com a lupa aberta, espera.
+  let heavy = createGuard();
+  function lighten() {
+    const total = Math.round(antsOf() * 0.8) * count();
+    if (!$('auto').checked || $('crescimento').checked || lensOn() || total < LEAST) return;
+    for (let c = 0; c < count(); c++) if (app.ants_of(c) * count() < total) return;
+    saveFits(mode(), total);
+    setAnts(autoAnts());
+    app.set_ants(antsOf());
+  }
   for (const el of params) el.addEventListener('input', () => setParam(el));
   addEventListener('theme', (e) => { app.set_dark(e.detail); n = 0; });
   addEventListener('camadas', () => { n = 0; });
@@ -635,6 +688,7 @@ function start(App) {
     let ticks = Math.floor(owed);
     owed -= ticks;
     if (paused) owed = ticks = 0;
+    const began = performance.now();
     if (gpu) {
       // Com muitas formigas a placa não acompanha a velocidade pedida: menos ticks por quadro, para a tela não travar.
       if (cost) ticks = Math.min(ticks, Math.max(1, Math.floor(40 / cost)));
@@ -646,6 +700,7 @@ function start(App) {
     if (!is3d || lensOn()) {
       if (gpu) app.draw(); else ctx.putImageData(new ImageData(new Uint8ClampedArray(app.render()), canvas.width, canvas.height), 0, 0);
     }
+    if (ticks && heavy((performance.now() - began) / ticks)) lighten();
     lens();
     drawFights(now);
     if (is3d) drawModel();
@@ -661,5 +716,9 @@ function start(App) {
 
   reset();
   if (preset.gpu) useGpu(true, preset.formigas);
+  findFits('cpu', App).then(() => {
+    if (gpu) return;
+    if ($('auto').checked && autoAnts() < antsOf()) { setAnts(autoAnts()); app.set_ants(antsOf()); } else showOut($('formigas'));
+  }, console.warn);
   requestAnimationFrame(frame);
 }

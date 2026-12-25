@@ -77,6 +77,9 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 312px minmax(0, 
 .field > :first-child { grid-column: 1; }
 .field input[type=range] { grid-column: 1 / -1; }
 .field output { font-weight: 600; }
+.field #formigas { grid-column: 1; }
+.field .check { grid-column: 2 / -1; justify-self: end; gap: 6px; }
+output[for=formigas] { min-width: 8.5ch; text-align: right; } /* o slider ao lado não muda de largura ao arrastar */
 .field.linha { grid-template-columns: auto minmax(0, 1fr) 2ch auto; }
 .field.linha input { grid-column: auto; }
 .field.linha output { text-align: right; }
@@ -115,6 +118,7 @@ body.sim { height: 100vh; display: grid; grid-template-columns: 312px minmax(0, 
 .canto button[aria-expanded=false], .canto button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
 .aviso { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); margin: 0; font-size: 13px; line-height: 22px; color: var(--ink-2); white-space: nowrap; }
 .aviso.baixo { top: auto; bottom: 1px; }
+#muitas { top: 24px; }
 .aviso.agora { color: var(--blue); font-weight: 600; }
 /* Título com uma ação pequena ao lado: não ocupa altura da coluna. */
 .titulo { display: flex; align-items: center; justify-content: space-between; }

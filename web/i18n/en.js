@@ -81,7 +81,7 @@ export default {
   'faq.q1': 'How do ants find food without a map?',
   'faq.a1': 'Each ant only smells the pheromone ahead, turns toward where it smells most and leaves its own trace. Ants that find food return laying food pheromone; ants that follow that scent get there and reinforce the trail. Short routes are reinforced more often before they evaporate, which is why they win.',
   'faq.q2': 'How many ants can I use?',
-  'faq.a2': 'Up to 5,000 per colony in normal mode. With <b>Use GPU</b> on, up to 1 million in total: the more ants, the slower it runs, depending on your graphics card. With this many ants the food runs out fast: paint more or turn on <b>Food regrows</b>.',
+  'faq.a2': 'Up to 5,000 per colony in normal mode. With <b>Use GPU</b> on, up to 1 million in total: the more ants, the slower it runs, depending on your graphics card. With this many ants the food runs out fast: paint more or turn on <b>Food regrows</b>. With <b>Auto</b>, the simulator tests the device and starts with a number it can handle (up to 100,000 with the GPU); if it gets heavy, it goes on with fewer. Moving the slider turns Auto off.',
   'faq.q3': 'Why did my colony go extinct?',
   'faq.a3': 'With growth on, each ant consumes the colony reserve. If the food delivered does not cover that consumption, ants die. Fighting a lot (high aggression) speeds this up.',
   'faq.q5': 'What are the purple line and bands?',

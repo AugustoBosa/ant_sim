@@ -81,7 +81,7 @@ export default {
   'faq.q1': '¿Cómo encuentran comida las hormigas sin mapa?',
   'faq.a1': 'Cada hormiga solo huele la feromona que tiene delante, gira hacia donde huele más y deja su propio rastro. Quien encuentra comida vuelve dejando feromona de comida; quien sigue ese olor llega allí y refuerza el rastro. Las rutas cortas se refuerzan más veces antes de evaporarse; por eso ganan.',
   'faq.q2': '¿Cuántas hormigas puedo usar?',
-  'faq.a2': 'Hasta 5.000 por colonia en el modo normal. Con <b>Usar GPU</b>, hasta 1 millón en total: cuantas más hormigas, más lenta va, según tu tarjeta gráfica. Con tantas hormigas la comida se acaba rápido: pinta más o activa <b>Comida renace</b>.',
+  'faq.a2': 'Hasta 5.000 por colonia en el modo normal. Con <b>Usar GPU</b>, hasta 1 millón en total: cuantas más hormigas, más lenta va, según tu tarjeta gráfica. Con tantas hormigas la comida se acaba rápido: pinta más o activa <b>Comida renace</b>. Con <b>Auto</b>, el simulador prueba el dispositivo y empieza con una cantidad que soporta (hasta 100.000 con la GPU); si va lento, sigue con menos. Mover el control desactiva Auto.',
   'faq.q3': '¿Por qué se extinguió mi colonia?',
   'faq.a3': 'Con el crecimiento activado, cada hormiga consume la reserva de la colonia. Si la comida entregada no cubre ese consumo, las hormigas mueren. Pelear mucho (agresividad alta) lo acelera.',
   'faq.q5': '¿Qué son la línea y las franjas moradas?',

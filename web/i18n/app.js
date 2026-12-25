@@ -352,6 +352,10 @@ export default {
   // Abas do simulador no celular
   'Configurações': ['Settings', 'Ajustes', 'Réglages', 'Einstellungen', 'Impostazioni'],
   'Mapa e pincel': ['Map and brush', 'Mapa y pincel', 'Carte et pinceau', 'Karte und Pinsel', 'Mappa e pennello'],
+  // Quantidade automática
+  'Auto': ['Auto', 'Auto', 'Auto', 'Auto', 'Auto'],
+  'Ajusta a quantidade de formigas à velocidade deste aparelho': ['Fits the number of ants to the speed of this device', 'Ajusta la cantidad de hormigas a la velocidad de este dispositivo', 'Adapte le nombre de fourmis à la vitesse de cet appareil', 'Passt die Zahl der Ameisen an die Geschwindigkeit dieses Geräts an', 'Adatta il numero di formiche alla velocità di questo dispositivo'],
+  'Acima de {n} pode ficar lento neste aparelho.': ['Above {n} it may run slowly on this device.', 'Con más de {n} puede ir lento en este dispositivo.', 'Au-delà de {n}, cela peut ralentir sur cet appareil.', 'Über {n} kann es auf diesem Gerät langsam werden.', 'Oltre {n} può rallentare su questo dispositivo.'],
   // Modo GPU
   'Usar GPU': ['Use GPU', 'Usar GPU', 'Utiliser le GPU', 'GPU nutzen', 'Usa la GPU'],
   'Simula na placa de vídeo, com até 1 milhão de formigas. Recomeça a simulação.': ['Simulates on the graphics card, with up to 1 million ants. Restarts the simulation.', 'Simula en la tarjeta gráfica, con hasta 1 millón de hormigas. Reinicia la simulación.', 'Simule sur la carte graphique, avec jusqu’à 1 million de fourmis. Redémarre la simulation.', 'Simuliert auf der Grafikkarte, mit bis zu 1 Million Ameisen. Startet die Simulation neu.', 'Simula sulla scheda video, con un massimo di 1 milione di formiche. Riavvia la simulazione.'],

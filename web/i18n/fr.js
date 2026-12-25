@@ -81,7 +81,7 @@ export default {
   'faq.q1': 'Comment les fourmis trouvent-elles la nourriture sans carte ?',
   'faq.a1': 'Chaque fourmi ne sent que la phéromone devant elle, tourne vers là où l’odeur est la plus forte et laisse sa propre trace. Celles qui trouvent de la nourriture reviennent en déposant de la phéromone de nourriture ; celles qui suivent cette odeur y arrivent et renforcent la piste. Les routes courtes sont renforcées plus souvent avant de s’évaporer : c’est pour cela qu’elles gagnent.',
   'faq.q2': 'Combien de fourmis puis-je utiliser ?',
-  'faq.a2': 'Jusqu’à 5 000 par colonie en mode normal. Avec <b>Utiliser le GPU</b>, jusqu’à 1 million au total : plus il y a de fourmis, plus c’est lent, selon votre carte graphique. Avec autant de fourmis, la nourriture s’épuise vite : peignez-en plus ou activez <b>Repousse</b>.',
+  'faq.a2': 'Jusqu’à 5 000 par colonie en mode normal. Avec <b>Utiliser le GPU</b>, jusqu’à 1 million au total : plus il y a de fourmis, plus c’est lent, selon votre carte graphique. Avec autant de fourmis, la nourriture s’épuise vite : peignez-en plus ou activez <b>Repousse</b>. Avec <b>Auto</b>, le simulateur teste l’appareil et commence avec un nombre qu’il supporte (jusqu’à 100 000 avec le GPU) ; si cela ralentit, il continue avec moins. Bouger le curseur désactive Auto.',
   'faq.q3': 'Pourquoi ma colonie s’est-elle éteinte ?',
   'faq.a3': 'Avec la croissance activée, chaque fourmi consomme la réserve de la colonie. Si la nourriture livrée ne couvre pas cette consommation, les fourmis meurent. Se battre beaucoup (agressivité élevée) accélère cela.',
   'faq.q5': 'Que sont la ligne et les bandes violettes ?',

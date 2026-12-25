@@ -81,7 +81,7 @@ export default {
   'faq.q1': 'Wie finden Ameisen ohne Karte Futter?',
   'faq.a1': 'Jede Ameise riecht nur das Pheromon vor sich, dreht dorthin, wo es am stärksten riecht, und hinterlässt ihre eigene Spur. Wer Futter findet, kehrt zurück und legt dabei Futterpheromon; wer diesem Geruch folgt, kommt dort an und verstärkt die Spur. Kurze Wege werden öfter verstärkt, bevor sie verdunsten, deshalb gewinnen sie.',
   'faq.q2': 'Wie viele Ameisen kann ich verwenden?',
-  'faq.a2': 'Bis zu 5.000 pro Kolonie im normalen Modus. Mit <b>GPU nutzen</b> insgesamt bis zu 1 Million: Je mehr Ameisen, desto langsamer läuft es, je nach Grafikkarte. Bei so vielen Ameisen geht das Futter schnell aus: Male mehr oder schalte <b>Futter wächst nach</b> ein.',
+  'faq.a2': 'Bis zu 5.000 pro Kolonie im normalen Modus. Mit <b>GPU nutzen</b> insgesamt bis zu 1 Million: Je mehr Ameisen, desto langsamer läuft es, je nach Grafikkarte. Bei so vielen Ameisen geht das Futter schnell aus: Male mehr oder schalte <b>Futter wächst nach</b> ein. Mit <b>Auto</b> testet der Simulator das Gerät und startet mit einer Zahl, die es schafft (bis 100.000 mit der GPU); wird es langsam, geht es mit weniger weiter. Wer den Regler bewegt, schaltet Auto aus.',
   'faq.q3': 'Warum ist meine Kolonie ausgestorben?',
   'faq.a3': 'Mit Wachstum verbraucht jede Ameise die Reserve der Kolonie. Deckt das abgelieferte Futter diesen Verbrauch nicht, sterben Ameisen. Viel Kämpfen (hohe Aggressivität) beschleunigt das.',
   'faq.q5': 'Was bedeuten die violette Linie und die violetten Bänder?',

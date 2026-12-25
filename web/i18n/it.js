@@ -81,7 +81,7 @@ export default {
   'faq.q1': 'Come trovano il cibo le formiche senza mappa?',
   'faq.a1': 'Ogni formica annusa solo il feromone davanti a sé, gira verso dove l’odore è più forte e lascia la propria traccia. Chi trova il cibo torna lasciando feromone di cibo; chi segue quell’odore ci arriva e rinforza la pista. I percorsi brevi vengono rinforzati più spesso prima di evaporare, per questo vincono.',
   'faq.q2': 'Quante formiche posso usare?',
-  'faq.a2': 'Fino a 5.000 per colonia in modalità normale. Con <b>Usa la GPU</b>, fino a 1 milione in totale: più formiche ci sono, più è lenta, a seconda della scheda video. Con così tante formiche il cibo finisce in fretta: dipingine altro o attiva <b>Cibo ricresce</b>.',
+  'faq.a2': 'Fino a 5.000 per colonia in modalità normale. Con <b>Usa la GPU</b>, fino a 1 milione in totale: più formiche ci sono, più è lenta, a seconda della scheda video. Con così tante formiche il cibo finisce in fretta: dipingine altro o attiva <b>Cibo ricresce</b>. Con <b>Auto</b>, il simulatore prova il dispositivo e parte con un numero che regge (fino a 100.000 con la GPU); se rallenta, continua con meno. Spostare il cursore disattiva Auto.',
   'faq.q3': 'Perché la mia colonia si è estinta?',
   'faq.a3': 'Con la crescita attiva, ogni formica consuma la riserva della colonia. Se il cibo consegnato non copre questo consumo, le formiche muoiono. Combattere molto (aggressività alta) lo accelera.',
   'faq.q5': 'Che cosa sono la linea e le fasce viola?',

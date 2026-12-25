@@ -47,7 +47,7 @@
       <div class="field"><label for="colonias">Colônias</label><select id="colonias"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
       <button id="gpu" aria-pressed="false" title="Simula na placa de vídeo, com até 1 milhão de formigas. Recomeça a simulação.">Usar GPU</button>
       </div>
-      <div class="field" data-help="formigas"><label for="formigas">Formigas por colônia</label><output for="formigas" class="num">1000</output><input id="formigas" type="range" min="0" max="5000" step="100" value="1000"></div>
+      <div class="field" data-help="formigas"><label for="formigas">Formigas por colônia</label><output for="formigas" class="num">1000</output><input id="formigas" type="range" min="0" max="5000" step="100" value="1000"><label class="check" title="Ajusta a quantidade de formigas à velocidade deste aparelho"><input id="auto" type="checkbox" checked><span>Auto</span></label></div>
     </section>
     <section>
       <h2>Regras</h2>
@@ -71,7 +71,7 @@
       <ul></ul>
     </details>
     <details class="menu acesso">
-      <summary title="Acessibilidade" aria-label="Acessibilidade"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="3.4" r="1.7"/><path d="M3.5 7.2 10 8.4l6.5-1.2M10 8.4v4M6.8 18l3.2-5.6 3.2 5.6"/></svg></summary>
+      <summary title="Acessibilidade" aria-label="Acessibilidade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/><path d="M18 19v-5.78a1 1 0 0 0-1.196-.98L13 13"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="m5 8 2.527-2.527a1 1 0 0 1 1.091-.215l4.802 2a.5.5 0 0 1 .215.753L11.14 11.5"/><circle cx="16" cy="4" r="1" fill="currentColor"/></svg></summary>
       <div role="group" aria-label="Acessibilidade">
         <label class="check"><input type="checkbox" data-acesso="cores"><span>Modo daltônico<small>Cores mais fáceis de diferenciar.</small></span></label>
         <label class="check"><input type="checkbox" data-acesso="contraste"><span>Mais contraste<small>Textos e linhas mais fortes.</small></span></label>
@@ -80,6 +80,7 @@
     </details>
   </div>
   <p class="aviso num" id="aviso-chuva" hidden></p>
+  <p class="aviso num" id="muitas" hidden></p>
   <div class="canto dir">
     <button id="pausa-mini"></button>
     <button id="ver-lupa" aria-pressed="false" title="Lupa: acompanhar uma formiga (L)" aria-label="Lupa: acompanhar uma formiga"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="m10 10 4.5 4.5"/></svg></button>
